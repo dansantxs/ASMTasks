@@ -1,6 +1,6 @@
 # Dashboard: padrões de atendimento
 
-- **Status:** rascunho
+- **Status:** aprovada (2026-12-02)
 - **Pedido por:** Daniel, 2026-10-09
 - **Branch:** `feat/dashboard-padroes-atendimento`
 - **Versão:** <!-- preencher ao implementar -->
@@ -63,3 +63,12 @@ atendimentos se concentram e quais são os assuntos mais comuns.
    *Recomendação:* agrupar pelo título agora e avaliar o cadastro na versão das mudanças de banco.
 3. **Domingo entra?** A spec do dia da semana mostra de segunda a domingo.
    *Recomendação:* seguir a mesma, de segunda a domingo, mesmo que domingo fique quase sempre vazio.
+
+## Decisões
+
+- **2026-12-02 (Daniel):** a seção tem janela própria (3, 6 ou 12 meses; padrão 6), e o gráfico
+  do dia da semana ([spec de 2026-10-30](../2026-10-30-dashboard-dia-semana-atendimentos/spec.md))
+  vem para esta seção, usando a mesma janela (pergunta 1).
+- **2026-12-02 (Daniel):** o motivo é o título agrupado, ignorando maiúsculas, acentos e espaços.
+  O cadastro de tipo de atendimento fica para avaliar na versão das mudanças de banco (pergunta 2).
+- **2026-12-02 (Daniel):** de segunda a domingo, como na spec do dia da semana (pergunta 3).

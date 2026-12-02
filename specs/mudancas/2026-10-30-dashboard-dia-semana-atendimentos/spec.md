@@ -27,3 +27,7 @@ selecionado, destacando o dia com mais atendimentos.
 ## Decisões
 
 - **2026-10-30 (Daniel):** conta a data marcada, porque mostra a demanda de cada dia (CA-5).
+- **2026-12-02 (Daniel):** o indicador vai para a seção "Padrões de Atendimento" e usa a janela
+  dela (3, 6 ou 12 meses), e não o período do Início. Isso substitui o "período selecionado" do
+  comportamento esperado e do CA-4. Ver
+  [dashboard-padroes-atendimento](../2026-12-02-dashboard-padroes-atendimento/spec.md).

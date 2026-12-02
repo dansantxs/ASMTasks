@@ -1,6 +1,6 @@
 # Pausa automática da tarefa quando a sessão expira
 
-- **Status:** rascunho
+- **Status:** aprovada (2026-12-02)
 - **Pedido por:** Daniel, 2026-09-29 (tarefa esquecida ficou 14h rodando; a sessão dura 12h)
 - **Branch:** `fix/pausa-automatica-sessao`
 - **Versão:** <!-- preencher ao implementar -->
@@ -76,3 +76,11 @@ percebeu.
    ninguém passa do limite.
 3. **Novo login com a tarefa rodando renova o limite?** Hoje, sim: vale a sessão mais recente.
    *Recomendação:* manter assim. Se a pessoa entrou de novo, ela está trabalhando.
+
+## Decisões
+
+- **2026-12-02 (Daniel):** o limite conta a partir do **login** (pergunta 1). Precisa guardar a
+  expiração da sessão no banco, então entra na versão das mudanças de banco.
+- **2026-12-02 (Daniel):** no logout explícito a tarefa não é pausada na hora; ela continua até o
+  limite da sessão e é pausada nele (pergunta 2).
+- **2026-12-02 (Daniel):** um novo login renova o limite; vale a sessão mais recente (pergunta 3).

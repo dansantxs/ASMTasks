@@ -1,6 +1,6 @@
 # Dashboard: tarefas concluídas nos últimos 6 meses
 
-- **Status:** rascunho
+- **Status:** aprovada (2026-12-02)
 - **Pedido por:** Daniel, 2026-11-03
 - **Branch:** `feat/dashboard-tarefas-ultimos-6-meses`
 - **Versão:** 1.15.0
@@ -39,3 +39,10 @@ Um gráfico igual, na seção de Tarefas do Início: "Concluídas — Últimos 6
    atendimentos, ou o mesmo gráfico com duas barras por mês (tarefas e atendimentos).
    *Recomendação:* um gráfico novo, igual ao de hoje, na seção de Tarefas; duas barras no mesmo
    gráfico ficam difíceis de ler com a lista ao passar o mouse.
+
+## Decisões
+
+- **2026-12-02 (Daniel):** com o filtro de colaborador, a tarefa conta para quem a elaborou, o
+  crédito da Comissão (COM-10) (pergunta 1).
+- **2026-12-02 (Daniel):** um gráfico novo na seção de Tarefas, igual ao dos atendimentos
+  (pergunta 2).
