@@ -1,6 +1,6 @@
 # Apelido do colaborador
 
-- **Status:** rascunho
+- **Status:** aprovada (2026-12-02)
 - **Pedido por:** Daniel, 2026-12-02
 - **Branch:** `feat/colaborador-apelido`
 - **Versão:** <!-- preencher ao implementar -->
@@ -57,3 +57,10 @@ mostra o apelido; sem apelido, mostra o nome, como hoje.
    Histórico usam o apelido, como a tela.
 2. **Precisa de coluna nova no banco.** *Recomendação:* não esperar a versão das mudanças de banco.
    É só uma coluna opcional, sem dado a migrar, e o script vem junto da mudança.
+
+## Decisões
+
+- **2026-12-02 (Daniel):** as exportações da Comissão usam o nome completo; a tela da Comissão,
+  o Histórico (tela e exportações) e o resto do sistema usam o apelido (pergunta 1).
+- **2026-12-02 (Daniel):** não espera a versão das mudanças de banco; o script da coluna vem junto
+  da mudança (pergunta 2).

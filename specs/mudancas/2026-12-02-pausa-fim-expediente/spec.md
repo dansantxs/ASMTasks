@@ -1,6 +1,6 @@
 # Pausa automática no fim do expediente
 
-- **Status:** rascunho
+- **Status:** aprovada (2026-12-02)
 - **Pedido por:** Daniel, 2026-12-02
 - **Branch:** `feat/pausa-fim-expediente`
 - **Versão:** <!-- preencher ao implementar -->
@@ -58,3 +58,10 @@ se cada responsável tivesse clicado em pausar naquele horário.
 3. **Ligar e desligar?** *Recomendação:* sem opção por enquanto; a pausa vale sempre. Uma opção
    na configuração exigiria mudar o banco e só faz sentido se aparecer um caso real de precisar
    desligar.
+
+## Decisões
+
+- **2026-12-02 (Daniel):** vale o **Fim da agenda** da configuração, com o rótulo renomeado para
+  "Fim do expediente (agenda e pausa automática)". Não muda o banco (pergunta 1).
+- **2026-12-02 (Daniel):** a pausa vale todos os dias, inclusive sábado e domingo (pergunta 2).
+- **2026-12-02 (Daniel):** sem opção de ligar e desligar por enquanto (pergunta 3).
