@@ -118,6 +118,8 @@ Todas de 2026-11-17 (Daniel): valem as recomendações.
 5. **(E)** Desempate dentro do mesmo cliente: lançamento, mais recente primeiro (CA-E2).
 6. **(E)** "Cliente" é o padrão (CA-E3).
 7. **(F)** Item incluído em 2026-11-18 a pedido de Daniel, junto com o pedido do plano.
+8. **(D e E)** Daniel pediu os dois de novo em 2026-12-02 ("filtro de etapa só traz o que ainda
+   está naquela etapa" e "no Início, trocar etapa + tarefa por cliente"). Seguem como estão.
 
 ## Onde está no código
 
