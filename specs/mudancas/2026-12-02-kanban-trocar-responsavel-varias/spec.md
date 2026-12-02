@@ -1,6 +1,6 @@
 # Kanban: trocar o responsável de várias tarefas sem mudar a etapa
 
-- **Status:** rascunho
+- **Status:** aprovada (2026-12-02)
 - **Pedido por:** Daniel, 2026-12-02
 - **Branch:** `feat/kanban-trocar-responsavel-varias`
 - **Versão:** <!-- preencher ao implementar -->
@@ -64,3 +64,8 @@ novo responsável e continuam na etapa em que estavam.
 1. **Dá para deixar as tarefas sem responsável?** A troca individual permite, fora do Atendimento.
    *Recomendação:* não, no lote. Tirar o responsável de várias tarefas de uma vez é raro e fácil de
    fazer por engano. Quem precisar faz uma por uma.
+
+## Decisões
+
+- **2026-12-02 (Daniel):** no lote não dá para deixar as tarefas sem responsável; quem precisar
+  faz uma por uma (pergunta 1, CA-2).

@@ -1,6 +1,6 @@
 # Kanban: resumo de tarefas por colaborador e etapa
 
-- **Status:** rascunho
+- **Status:** aprovada (2026-12-02)
 - **Pedido por:** diretor, via Daniel, 2026-12-02
 - **Branch:** `feat/kanban-resumo-por-colaborador`
 - **Versão:** <!-- preencher ao implementar -->
@@ -66,3 +66,10 @@ Exemplo:
    Colaborador" do Início.
 3. **Painel acima do quadro ou janela?** *Recomendação:* painel que abre acima do quadro e empurra
    as colunas para baixo. Assim dá para comparar com os cartões sem fechar nada.
+
+## Decisões
+
+- **2026-12-02 (Daniel):** todos veem o resumo (pergunta 1).
+- **2026-12-02 (Daniel):** a etapa final não entra; o resumo mostra só o que está em aberto
+  (pergunta 2, CA-1).
+- **2026-12-02 (Daniel):** painel acima do quadro, que empurra as colunas para baixo (pergunta 3).
