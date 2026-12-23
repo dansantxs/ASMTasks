@@ -106,7 +106,7 @@ export default function KanbanPage() {
   // mover, trocar, iniciar e pausar já invalidam, e tem a forma dos filtros do quadro: quando o quadro
   // também está sem filtro, o React Query reaproveita a mesma leitura. O filtro de cliente entra no M02c.
   const filtrosDoResumo = useMemo(() => ({ colaboradorIds: [], clienteIds: [] }), []);
-  const { data: tarefasDoResumo = [], isLoading: carregandoResumo } = useQuery({
+  const { data: tarefasDoResumo = [], isLoading: carregandoResumo, isLoadingError: erroNoResumo } = useQuery({
     queryKey: ['kanban-tarefas', filtrosDoResumo],
     queryFn: () => getTarefasKanban(filtrosDoResumo),
     enabled: resumoAberto,
@@ -416,7 +416,7 @@ export default function KanbanPage() {
         </div>
 
         {/* ETP-18: o painel fica entre a barra de filtros e o quadro, e empurra as colunas para baixo. */}
-        {resumoAberto && <ResumoKanban resumo={resumo} carregando={carregandoResumo} />}
+        {resumoAberto && <ResumoKanban resumo={resumo} carregando={carregandoResumo} erro={erroNoResumo} />}
 
         {isLoading ? (
           <div className="flex items-center justify-center h-48 text-muted-foreground">

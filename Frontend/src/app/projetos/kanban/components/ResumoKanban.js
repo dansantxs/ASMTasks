@@ -43,7 +43,7 @@ function NumeroDaCelula({ celula }) {
  * ETP-18: painel do resumo por colaborador e etapa, acima do quadro. Só mostra o que
  * utils/resumoKanban.js (montarResumoDoKanban) monta; a regra fica lá.
  */
-export default function ResumoKanban({ resumo, carregando = false }) {
+export default function ResumoKanban({ resumo, carregando = false, erro = false }) {
   return (
     <div id="tour-kanban-resumo" className="mb-4 p-4 bg-white border border-gray-200 rounded-xl">
       <div className="flex items-center gap-1.5 mb-3 text-sm font-medium text-gray-600">
@@ -53,6 +53,10 @@ export default function ResumoKanban({ resumo, carregando = false }) {
 
       {carregando ? (
         <p className="py-4 text-sm text-center text-muted-foreground">Carregando resumo...</p>
+      ) : erro ? (
+        // Falha na primeira leitura: não afirmar "Nenhuma tarefa em aberto." (M02-27) sem ter lido.
+        // Se só uma releitura falhar, a tabela anterior continua.
+        <p className="py-4 text-sm text-center text-red-600">Não foi possível carregar o resumo.</p>
       ) : resumo.mensagem ? (
         <p className="py-4 text-sm text-center text-muted-foreground">{resumo.mensagem}</p>
       ) : (
