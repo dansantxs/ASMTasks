@@ -40,9 +40,9 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-04 | A suíte já rodou uma vez | Ela roda de novo, logo em seguida, na mesma máquina | O resultado é o mesmo: nenhum teste depende de dado deixado por outro ou pela execução anterior | — |
 | M01-05 | A suíte existe | O marco termina | O comando dela está em `testes` do `.claude/fabrica.json`, e `specs/processo.md` (seção Testes) diz como rodá-la e deixa de dizer que não há testes | — |
 
-### Regras do Relatório de Comissão (M01b)
+### Regras do Relatório de Comissão (M01e a M01g)
 
-**Período e o que entra**
+**Período e o que entra (M01e)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-20 | Tarefa concluída em novembro que nunca passou por Aprovação | O relatório de novembro é gerado com o tipo "Aprovação" | A tarefa não aparece (COM-05, COM-15) | — |
 | M01-21 | Nenhuma tarefa nem atendimento concluído em novembro | O relatório de novembro é gerado | O relatório sai vazio, sem seções, com total zero no Resumo, e sem erro | — |
 
-**Montagem de cada item**
+**Montagem de cada item (M01f)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-29 | Tarefa com 3h de cronômetro, das quais 1h com a tarefa na Aprovação | O relatório é gerado | O realizado de execução é 3h e o de teste é 1h (COM-09) | — |
 | M01-30 | Atendimento concluído em novembro | O item é montado | O item não tem tempo previsto nem realizado (COM-09) | — |
 
-**Crédito**
+**Crédito (M01f)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -94,7 +94,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-41 | Tarefas e atendimentos concluídos em novembro | O relatório é gerado com o tipo "Aprovação" | Só tarefas aparecem, agrupadas pelo aprovador (COM-15) | — |
 | M01-42 | A etapa "Aprovação" renomeada para "Homologação", mantendo a flag "Etapa de Teste" | O relatório é gerado com o tipo "Aprovação" | O aprovador continua o mesmo de antes da renomeação ("Dependências do cadastro") | — |
 
-**Filtros e visões**
+**Filtros e visões (M01g)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -111,9 +111,9 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-53 | Tarefa creditada a Ana por elaboração, com 3h de execução e 1h de teste | O Resumo por elaboração e o por aprovação são gerados | Ana soma 3h no por elaboração; o aprovador soma 1h no por aprovação; o previsto não entra (COM-21) | — |
 | M01-54 | Atendimento agendado das 09:00 às 10:30 e outro sem horário de fim | O Resumo é gerado | O primeiro soma 1h 30min e o segundo zero (COM-21) | — |
 
-### Regras de mover, permissão e histórico do Kanban (M01c)
+### Regras de mover, permissão e histórico do Kanban (M01b a M01d)
 
-**Quem pode mover**
+**Quem pode mover (M01b)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -126,7 +126,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-61 | Tarefa no Atendimento | Adm a move para a Análise com Ana | A tarefa vai para a Análise com Ana (ETP-15) | — |
 | M01-62 | Tarefa na Elaboração com Ana como responsável | Adm a devolve para o Atendimento e confirma | A tarefa fica no Atendimento sem responsável (ETP-04) | — |
 
-**O que é gravado ao mover e ao trocar o responsável**
+**O que é gravado ao mover e ao trocar o responsável (M01b)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-68 | Tarefa na Elaboração com Ana | Caio, que não é administrador, tenta trocar o responsável | A troca é recusada com "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa." e nada é gravado (ETP-17) | — |
 | M01-69 | Tarefa na Elaboração com Ana | Ana "troca" o responsável para ela mesma | Nada muda e nada é gravado no histórico (ETP-17) | — |
 
-**Responsável sugerido e seletor**
+**Responsável sugerido e seletor (M01d)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -154,7 +154,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-79 | Nenhum colaborador ativo no Suporte | O seletor de responsável da Aprovação abre | O diálogo avisa que não há ninguém no Suporte (ETP-07) | — |
 | M01-80 | O setor "Suporte" renomeado para "Atendimento ao Cliente" | O seletor de responsável da Aprovação abre | A lista fica vazia, sem erro ("Dependências do cadastro") | — |
 
-**Mover várias de uma vez**
+**Mover várias de uma vez (M01d)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -163,7 +163,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-83 | Três tarefas movidas juntas, e o servidor recusa a segunda | A movimentação termina | A primeira e a terceira são movidas, e o aviso final diz que a segunda ficou (ETP-16) | — |
 | M01-84 | Duas tarefas com sugestões de responsável diferentes para a etapa de destino | O diálogo de mover várias abre | O seletor vem em "Manter o sugerido de cada tarefa" (ETP-16) | — |
 
-**Situação da tarefa**
+**Situação da tarefa (M01c)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -183,7 +183,7 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-98 | Tarefa de Ana em andamento | Caio, que não é administrador, tenta pausá-la | A pausa é recusada com "Apenas o responsável ou um administrador pode pausar esta tarefa.", e a tarefa continua em andamento (ETP-12) | — |
 | M01-99 | Tarefa de Ana em andamento | Ana a pausa | O cronômetro fecha e o histórico ganha um `P` (ETP-12) | — |
 
-**Conclusão do projeto**
+**Conclusão do projeto (M01b)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
