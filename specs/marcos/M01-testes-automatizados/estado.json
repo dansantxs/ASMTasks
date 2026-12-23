@@ -1,25 +1,30 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "AGUARDANDO_G2",
-  "branch": "docs/M01-spec",
+  "etapa": "AGUARDANDO_MERGE",
+  "branch": "feat/M01a-infraestrutura",
   "pr": {
     "id": null,
-    "numero": 44
+    "numero": 45
   },
   "feitos": [],
   "contadores": {
     "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 0
+    "rodadasNoPr": 1
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
   ],
   "portoes": {
     "G1": "\"pode seguir a recomendação, M01 testes automatizados\" (Daniel, 2026-12-23)",
-    "G2": null
+    "G2": "PR #44 mesclado (2026-12-23)"
   },
-  "ressalvas": [],
+  "ressalvas": [
+    "Testador: M01-01 e a parte de banco do M01-04 só ficam confirmados com o check do backend verde no CI do PR (antes do G3).",
+    "Testador: no M01-03, quebrar ETP-03 no servidor ainda não derruba teste; os casos de backend chegam no M01b.",
+    "Testador: a ação arrastar do executor repete a separação de QuadroKanban.handleDragEnd até a extração do M01d.",
+    "Testador: no M01-02 os testes conferem o texto dos workflows; o check vermelho de fato só se vê no CI."
+  ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

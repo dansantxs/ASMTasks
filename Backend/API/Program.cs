@@ -223,3 +223,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
+
+// Torna a classe Program visível para o WebApplicationFactory dos testes (Backend/API.Testes,
+// ADR 0002, item 5). Não muda o comportamento da API.
+public partial class Program;

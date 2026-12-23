@@ -1,7 +1,7 @@
 # Guia único de PowerShell — ASMTasks
 
 Todos os comandos PowerShell usados no dia a dia do projeto: setup local,
-subir/atualizar containers, backup, restore e console SQL. Substitui os
+subir/atualizar containers, backup, restore, console SQL e testes automatizados. Substitui os
 antigos `BANCO-LOCAL-DOCKER.md`, `BACKUP-AUTOMATICO.md` e `DB-CONSOLE.md`
 (o conteúdo deles foi incorporado aqui).
 
@@ -280,3 +280,56 @@ docker exec asmtasks-test-sqlserver-1 /opt/mssql-tools18/bin/sqlcmd -S localhost
 # Forçar leitura UTF-8 no sqlcmd (se acento sair errado)
 docker exec asmtasks-test-sqlserver-1 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "SENHA" -d ASMTasksTest -i /tmp/meu_script.sql -No -f 65001
 ```
+
+---
+
+## 8. Rodar os testes
+
+Testes automatizados das regras de negócio ([ADR 0002](specs/adr/0002-testes-automatizados.md)).
+Os casos de teste ficam em `Testes\casos\` (JSON, lidos pelo backend e pelo frontend); os
+testes do backend em `Backend\API.Testes\` e os do frontend em `Frontend\testes\`.
+
+Pré-requisitos:
+
+- **Docker Desktop aberto**: os testes de banco sobem sozinhos um SQL Server em container
+  (mesma imagem do `docker-compose.yml`), criam um banco novo a partir do `schema.sql` e o
+  descartam no fim. Nunca usam o banco `ASMTasks` nem o da produção, e não precisam do
+  `.env.dev` nem de dado nenhum. A primeira execução baixa a imagem (cerca de 1,5 GB).
+- **.NET 9 SDK** e **Node.js 20.19+ ou 22.12+** (a versão que o Vite dos testes exige), com o
+  `npm ci` (ou `npm install`) já rodado em `Frontend`.
+
+Na raiz do repositório (são os três comandos que o CI e a fábrica rodam):
+
+```powershell
+dotnet test Backend/ASMTasks-Backend.sln
+npm --prefix Frontend run build
+npm --prefix Frontend test
+```
+
+```powershell
+# Só os testes do backend que não usam o banco (sem Docker)
+dotnet test Backend/ASMTasks-Backend.sln --filter "Categoria!=Banco"
+
+# Um teste pelo nome (o nome começa pela regra e pelo cenário, ex.: ETP-03 · M01-56 · ...)
+dotnet test Backend/ASMTasks-Backend.sln --filter "DisplayName~M01-56"
+npm --prefix Frontend test -- -t "M01-03"
+
+# Testes do frontend em modo observação, enquanto edita
+npm --prefix Frontend run test:watch
+```
+
+**SQL Server já rodando, no lugar do container:** defina `ASMTASKS_TESTES_SQL` com a string de
+conexão de um servidor (por exemplo, o do `docker compose` da seção 2). Os testes criam nele um
+banco próprio (`ASMTasks_Testes_...`) e o apagam no fim:
+
+```powershell
+$env:ASMTASKS_TESTES_SQL = "Server=localhost,1433;User Id=sa;Password=SUA_SENHA;TrustServerCertificate=True;"
+dotnet test Backend/ASMTasks-Backend.sln
+Remove-Item Env:ASMTASKS_TESTES_SQL
+```
+
+> Sem o Docker e sem a variável, os testes de banco **falham** com uma mensagem que explica o
+> pré-requisito (não são pulados). Use o filtro `Categoria!=Banco` para rodar só os outros.
+> Os testes contam com o fuso `America/Sao_Paulo` (o do container e o do CI), porque a API grava
+> a hora local. No Windows vale o fuso da máquina (Brasília); no Linux ou macOS, rode com
+> `TZ=America/Sao_Paulo`.

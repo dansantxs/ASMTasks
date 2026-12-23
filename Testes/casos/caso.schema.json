@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://asmtasks/testes/casos/caso.schema.json",
+  "title": "Caso de teste de regra de negócio (ADR 0002, item 7)",
+  "description": "Um arquivo por cenário em Testes/casos/<área>/<cenário>.json, lido pelos executores do backend (Backend/API.Testes) e do frontend (Frontend/testes). O nome do teste sai do caso: '<regras> · <cenário> · <descrição>' (ADR 0002, item 9). Os testes de verificação dos dois lados conferem as regras abaixo; este arquivo serve também para o editor validar o caso.",
+  "type": "object",
+  "required": ["cenario", "regras", "descricao", "dado", "quando", "entao"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comentario": { "type": "string" },
+    "cenario": {
+      "description": "Id do cenário na spec do marco. O arquivo se chama <cenario>.json.",
+      "type": "string",
+      "pattern": "^M[0-9]{2}-[0-9]{2,3}$"
+    },
+    "regras": {
+      "description": "IDs das regras da spec de domínio que o caso verifica, na ordem em que aparecem no nome do teste. Pode ficar vazio só quando o cenário não cita ID (por exemplo, 'Dependências do cadastro').",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z]{2,4}-[0-9]{2}$" },
+      "uniqueItems": true
+    },
+    "descricao": {
+      "description": "Frase curta, em português, que completa o nome do teste.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^·]+$"
+    },
+    "dado": {
+      "description": "Cadastro e histórico em termos do domínio, com chaves legíveis no lugar de ids. Antes do 'dado' vale o cadastro de cadastro-padrao.json (setores, colaboradores, etapas, clientes e projetos), salvo com 'cadastroPadrao': false. Em cada seção do cadastro, uma chave nova acrescenta o item, uma chave que já existe altera só os campos escritos e o valor null remove o item. Datas locais sem fuso ('2026-11-05T10:00:00'), como a API devolve.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cadastroPadrao": { "type": "boolean", "default": true },
+        "setores": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "nome": { "type": "string" },
+              "ativo": { "type": "boolean", "default": true }
+            }
+          }
+        },
+        "colaboradores": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "nome": { "type": "string" },
+              "setor": { "description": "Chave de 'setores'.", "type": "string" },
+              "administrador": { "type": "boolean", "default": false },
+              "ativo": { "type": "boolean", "default": true }
+            }
+          }
+        },
+        "etapas": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "nome": { "type": "string" },
+              "ordem": { "type": "integer" },
+              "teste": { "description": "Flag 'Etapa de Teste'.", "type": "boolean", "default": false },
+              "final": { "description": "Flag 'Etapa Final'.", "type": "boolean", "default": false },
+              "ativo": { "type": "boolean", "default": true }
+            }
+          }
+        },
+        "clientes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "nome": { "description": "Razão social.", "type": "string" },
+              "nomeFantasia": { "type": "string" }
+            }
+          }
+        },
+        "projetos": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "properties": {
+              "titulo": { "type": "string" },
+              "cliente": { "description": "Chave de 'clientes'.", "type": "string" },
+              "concluido": { "type": "boolean", "default": false }
+            }
+          }
+        },
+        "tarefas": {
+          "description": "Tarefas do caso (sem padrão).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "titulo": { "description": "Padrão: a própria chave.", "type": "string" },
+              "projeto": { "description": "Chave de 'projetos'. Padrão: 'projeto'.", "type": "string" },
+              "etapa": { "description": "Chave de 'etapas'; null = Atendimento.", "type": ["string", "null"] },
+              "responsavel": { "description": "Chave de 'colaboradores'; null = sem responsável.", "type": ["string", "null"] },
+              "setor": { "description": "Chave de 'setores'; padrão: sem setor.", "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "quando": {
+      "description": "A ação e seus parâmetros. A ação precisa estar em camadas.json. 'por' é a chave do colaborador que age.",
+      "type": "object",
+      "required": ["acao"],
+      "properties": {
+        "acao": { "type": "string" },
+        "por": { "type": "string" }
+      },
+      "additionalProperties": true,
+      "$comment": "Parâmetros por ação. arrastar: 'por', 'tarefas' (chaves, na ordem do pacote arrastado) e 'para' (chave da etapa de destino; null = Atendimento)."
+    },
+    "entao": {
+      "description": "Resultado esperado, conferido por subconjunto: num objeto só as chaves escritas são conferidas; numa lista, o tamanho e cada item, na ordem (cada item também por subconjunto). Cada chave de primeiro nível é uma 'parte' e precisa de camada em camadas.json para a ação do caso. A parte 'servidor' (ADR 0002, item 8) declara o que a API devolve e o frontend usa como entrada; sem ela vale o recorte implícito da ação: no relatório (gerarComissao), todas as tarefas e eventos do 'dado' e os tempos realizados zero; no Kanban, as tarefas do 'dado' com etapa e responsável do próprio 'dado'.",
+      "type": "object",
+      "minProperties": 1,
+      "$comment": "Partes por ação. arrastar: 'liberadas' (chaves das tarefas que seguem para o diálogo de mover) e 'bloqueadas' (lista de { tarefa, motivo }, as que aparecem riscadas)."
+    }
+  }
+}

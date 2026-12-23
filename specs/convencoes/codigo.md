@@ -26,14 +26,43 @@
 - Componentes de formulário em `components/ui/form/` (por exemplo, `combobox`).
 - Preferência guardada no navegador (`localStorage`) sempre com valor padrão quando não existir.
 
-## Build
+## Testes
 
-Os dois builds precisam passar antes do PR (é o que o CI roda):
+Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/processo.md`, seção Testes.
+
+- **Onde ficam:** casos das regras em `Testes/casos/<área>/<cenário>.json` (um arquivo por
+  cenário); backend em `Backend/API.Testes/` (xUnit, infraestrutura em `Infra/`); frontend em
+  `Frontend/testes/` (Vitest, ambiente `node`, fora de `src/`).
+- **Regra de negócio se testa por caso**, não por teste escrito à mão: o caso traz `cenario`,
+  `regras`, `descricao`, `dado` (chaves legíveis; o `Testes/casos/cadastro-padrao.json` vale antes
+  dele), `quando` (a ação) e `entao`, conferido por subconjunto. Formato em
+  `Testes/casos/caso.schema.json`. Cada parte do `entao` tem a camada que a confere em
+  `Testes/casos/camadas.json`; ação nova entra lá e no executor da camada
+  (`Backend/API.Testes/Infra/ExecutorDoBackend.cs` ou `Frontend/testes/casos/executor.js`).
+- **Nome do teste:** `<regras> · <cenário> · <descrição>` (ex.: `ETP-03 · M01-56 · Caio não move a
+  tarefa de Ana`), gerado do caso. Teste de infraestrutura, escrito em código, começa pelo
+  cenário (`M01-04 · ...`): no backend, no `DisplayName` do `[Fact]`; no frontend, no `it`. Um
+  teste de verificação de cada lado confere o padrão.
+- **Regra do frontend em função pura**, sem React, chamada pelo hook ou componente; o executor
+  chama a função. A extração vai no PR do teste e não muda comportamento.
+- **Backend pela API HTTP** (`WebApplicationFactory`, token de `Infra/TokenDeTeste.cs`), com o
+  cadastro gravado pelo `Infra/MontadorDeCadastro.cs` (ADO.NET, SQL parametrizado). Teste que usa
+  o SQL Server herda de `TesteDeBanco`, leva `[Collection(ColecaoDoBanco.Nome)]` e
+  `[Trait("Categoria", "Banco")]`, e não depende de dado de outro teste (os dados são zerados
+  antes de cada um).
+
+## Build e testes
+
+Antes do PR (é o que o CI roda; o `dotnet test` também compila a solução):
 
 ```bash
-dotnet build Backend/ASMTasks-Backend.sln
+dotnet test Backend/ASMTasks-Backend.sln
 ```
 
 ```bash
 npm --prefix Frontend run build
+```
+
+```bash
+npm --prefix Frontend test
 ```

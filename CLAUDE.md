@@ -7,7 +7,9 @@ histórico e de comissão.
   `DB/DAOs`, DTOs, Models). Scripts SQL em `Backend/Database` (`schema.sql` + `migration_*.sql`).
 - **Frontend:** Next.js (App Router) + React Query — `Frontend/src/app/<tela>/` com `api/` por tela.
 - **Build (é o que o CI roda):** `dotnet build Backend/ASMTasks-Backend.sln` e, em `Frontend/`,
-  `npm run build`. Ainda não há testes automatizados.
+  `npm run build`. Testes (o CI roda os mesmos): `dotnet test Backend/ASMTasks-Backend.sln` e,
+  em `Frontend/`, `npm test`. Os testes de banco precisam do Docker; ver
+  [GUIA-POWERSHELL.md](GUIA-POWERSHELL.md), seção 8, e `specs/processo.md`, seção Testes.
 - Comandos de ambiente (setup, containers, deploy, backup): [GUIA-POWERSHELL.md](GUIA-POWERSHELL.md).
 
 ## Fluxo: fábrica agêntica

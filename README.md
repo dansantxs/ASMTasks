@@ -5,7 +5,7 @@ Sistema de gerenciamento de tarefas, projetos e atendimentos.
 ## Pré-requisitos
 
 - [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [Node.js 20+](https://nodejs.org/) com npm
+- [Node.js 20.19+ ou 22.12+](https://nodejs.org/) com npm
 - SQL Server (local ou remoto)
 
 ## Instalação rápida
@@ -173,6 +173,24 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.
 
 ---
 
+## Testes automatizados
+
+As regras de negócio têm testes automatizados ([ADR 0002](specs/adr/0002-testes-automatizados.md)):
+xUnit no backend, pela API em processo e com um SQL Server em container (precisa do Docker
+Desktop aberto), e Vitest no frontend, sem navegador. Os casos de teste ficam em `Testes/casos/`,
+em JSON, lidos pelos dois lados. Na raiz do repositório:
+
+```powershell
+dotnet test Backend/ASMTasks-Backend.sln
+npm --prefix Frontend run build
+npm --prefix Frontend test
+```
+
+O CI roda os mesmos comandos. Pré-requisitos, filtros e como usar um SQL Server já rodando:
+[`GUIA-POWERSHELL.md`, seção 8](GUIA-POWERSHELL.md#8-rodar-os-testes).
+
+---
+
 ## Acesso inicial
 
 Após rodar o `seed.sql`, o sistema terá um usuário administrador padrão:
@@ -192,11 +210,14 @@ Troque a senha após o primeiro acesso.
 ASMTasks-MVC/
 ├── Backend/
 │   ├── API/                    # ASP.NET Core 9 — API REST
+│   ├── API.Testes/             # Testes do backend (xUnit, API em processo, SQL Server em container)
 │   ├── Database/
 │   │   ├── schema.sql          # Criação do banco e tabelas (fonte única da estrutura)
 │   │   └── seed.sql            # Dados iniciais
 │   └── Dockerfile              # Imagem do backend
-├── Frontend/                   # Next.js 16 — interface web (+ Dockerfile)
+├── Frontend/                   # Next.js 16 — interface web (+ Dockerfile); testes em Frontend/testes/ (Vitest)
+├── Testes/
+│   └── casos/                  # Casos de teste das regras (JSON), lidos pelo backend e pelo frontend
 ├── Documentação/               # ERS, diagramas de classe e BD
 ├── docker-compose.yml          # Base (SQL Server + backend + frontend)
 ├── docker-compose.dev.yml      # Override de desenvolvimento

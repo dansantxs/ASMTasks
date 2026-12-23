@@ -1,0 +1,9 @@
+{
+  "$comentario": "Qual camada confere cada parte do 'entao' de cada ação (ADR 0002, item 7). 'backend' = executor de Backend/API.Testes (pela API HTTP); 'frontend' = executor de Frontend/testes (função pura). Levar uma regra ao servidor (issues #41 e #43) é trocar a camada aqui e implementar a ação no executor do backend; os casos não mudam. A parte 'servidor' (D8) é sempre do backend.",
+  "acoes": {
+    "arrastar": {
+      "liberadas": "frontend",
+      "bloqueadas": "frontend"
+    }
+  }
+}
