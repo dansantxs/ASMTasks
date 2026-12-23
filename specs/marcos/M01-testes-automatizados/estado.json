@@ -2,7 +2,7 @@
   "marco": "M01",
   "issue": 28,
   "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M01f-comissao-credito",
+  "branch": "feat/M01g-comissao-filtros",
   "pr": {
     "id": null,
     "numero": null
@@ -32,6 +32,11 @@
       "pr": "M01e",
       "numero": 54,
       "cenarios": "M01-06 a M01-21, M01-103 a M01-105"
+    },
+    {
+      "pr": "M01f",
+      "numero": 60,
+      "cenarios": "M01-22 a M01-42, sem o M01-38"
     }
   ],
   "contadores": {
@@ -49,13 +54,12 @@
       "M01b: PR #46 mesclado (2026-12-23)",
       "M01c: PR #47 mesclado (2026-12-23)",
       "M01d: PR #49 mesclado (2026-12-23)",
-      "M01e: PR #54 mesclado (2026-12-23)"
+      "M01e: PR #54 mesclado (2026-12-23)",
+      "M01f: PR #60 mesclado (2026-12-23)"
     ]
   },
   "ressalvas": [
-    "Atendimento reaberto e concluído em outro mês entra também no mês antigo, com o crédito da conclusão nova (COM-04, COM-12; issue #59).",
-    "M01-38 fora do marco (P7, issue #58).",
-    "COM-14 sem cenário para várias etapas de teste (o cadastro só permite uma)."
+    "Para o decisor: no decrescente da visão Detalhada, o desempate pelo cliente também se inverte (M01-49); a COM-19 não diz o sentido."
   ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"

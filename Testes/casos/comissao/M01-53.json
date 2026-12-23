@@ -1,0 +1,139 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O histórico de M01-29 (2h de cronômetro na Elaboração e 1h na Aprovação: 3h de execução, das quais 1h de teste), com previsto de 5h de execução e 2h de teste no cadastro. Os minutos do servidor seguem a conta de M01-29. O previsto não entra nas horas do Resumo.",
+  "cenario": "M01-53",
+  "regras": [
+    "COM-21"
+  ],
+  "descricao": "o Resumo soma 3h de execução para quem elaborou e 1h de teste para quem aprovou sem o previsto",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "tempoExecucao": {
+          "valor": 5,
+          "unidade": "H"
+        },
+        "tempoTeste": {
+          "valor": 2,
+          "unidade": "H"
+        },
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "F",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T08:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-04T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    },
+    "totalizarPor": "elaboracao",
+    "variacoes": [
+      {
+        "totalizarPor": "teste"
+      }
+    ]
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "minutosElaboracao": 180,
+          "minutosTeste": 60,
+          "elaboracaoIniciadaDesde": 2
+        }
+      }
+    },
+    "itens": {
+      "t1": {
+        "desenvolvedor": "ana",
+        "aprovador": "beto",
+        "previsto": {
+          "execucao": 300,
+          "teste": 120
+        }
+      }
+    },
+    "resumo": {
+      "linhas": [
+        {
+          "colaborador": "ana",
+          "total": 1,
+          "minutos": 180
+        }
+      ],
+      "total": {
+        "total": 1,
+        "minutos": 180
+      }
+    },
+    "variacoes": [
+      {
+        "resumo": {
+          "linhas": [
+            {
+              "colaborador": "beto",
+              "total": 1,
+              "minutos": 60
+            }
+          ],
+          "total": {
+            "total": 1,
+            "minutos": 60
+          }
+        }
+      }
+    ]
+  }
+}

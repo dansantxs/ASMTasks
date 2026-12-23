@@ -1,0 +1,260 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Ana com t1, t2 e t3; Caio com t4 e t5 e o atendimento a1 (1h agendada); Beto com o atendimento a2 (30min agendados). t4, de Caio, é a mais recente e chega primeiro na montagem, então o empate só sai por nome se a regra desempatar. Por ordem alfabética seria Ana, Beto, Caio. As seções da Detalhada, com os mesmos filtros, têm os mesmos números. Ana é recadastrada como anaDepois, com id maior que o de Caio: a ordem por nome e a por id discordam. Com o filtro Caio, o Resumo e a Detalhada seguem com o mesmo número.",
+  "cenario": "M01-51",
+  "regras": [
+    "COM-20"
+  ],
+  "descricao": "o Resumo por elaboração vai do maior total para o menor com empate por nome e bate com a Detalhada",
+  "dado": {
+    "colaboradores": {
+      "ana": null,
+      "anaDepois": {
+        "nome": "Ana",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "anaDepois",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "anaDepois",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "anaDepois",
+            "etapa": "concluido",
+            "dataHora": "2026-11-03T10:00:00"
+          }
+        ]
+      },
+      "t2": {
+        "etapa": "concluido",
+        "responsavel": "anaDepois",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "anaDepois",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "anaDepois",
+            "etapa": "concluido",
+            "dataHora": "2026-11-05T10:00:00"
+          }
+        ]
+      },
+      "t3": {
+        "etapa": "concluido",
+        "responsavel": "anaDepois",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "anaDepois",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "anaDepois",
+            "etapa": "concluido",
+            "dataHora": "2026-11-07T10:00:00"
+          }
+        ]
+      },
+      "t4": {
+        "etapa": "concluido",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-20T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-20T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "concluido",
+            "dataHora": "2026-11-25T10:00:00"
+          }
+        ]
+      },
+      "t5": {
+        "etapa": "concluido",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-08T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-08T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "concluido",
+            "dataHora": "2026-11-09T10:00:00"
+          }
+        ]
+      }
+    },
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "caio"
+        ],
+        "inicio": "2026-11-12T09:00:00",
+        "fim": "2026-11-12T10:00:00",
+        "status": "R",
+        "concluidoPor": "caio",
+        "dataHoraConclusao": "2026-11-12T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "caio",
+            "dataHora": "2026-11-12T10:00:00"
+          }
+        ]
+      },
+      "a2": {
+        "colaboradores": [
+          "beto"
+        ],
+        "inicio": "2026-11-13T14:00:00",
+        "fim": "2026-11-13T14:30:00",
+        "status": "R",
+        "concluidoPor": "beto",
+        "dataHoraConclusao": "2026-11-13T14:30:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "beto",
+            "dataHora": "2026-11-13T14:30:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    },
+    "totalizarPor": "elaboracao",
+    "variacoes": [
+      {
+        "colaborador": "caio"
+      }
+    ]
+  },
+  "entao": {
+    "resumo": {
+      "linhas": [
+        {
+          "colaborador": "anaDepois",
+          "total": 3,
+          "minutos": 0
+        },
+        {
+          "colaborador": "caio",
+          "total": 3,
+          "minutos": 60
+        },
+        {
+          "colaborador": "beto",
+          "total": 1,
+          "minutos": 30
+        }
+      ],
+      "total": {
+        "total": 7,
+        "minutos": 90
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "anaDepois",
+        "itens": [
+          "t1",
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "colaborador": "beto",
+        "itens": [
+          "a2"
+        ]
+      },
+      {
+        "colaborador": "caio",
+        "itens": [
+          "t5",
+          "a1",
+          "t4"
+        ]
+      }
+    ],
+    "variacoes": [
+      {
+        "resumo": {
+          "linhas": [
+            {
+              "colaborador": "caio",
+              "total": 3,
+              "minutos": 60
+            }
+          ],
+          "total": {
+            "total": 3,
+            "minutos": 60
+          }
+        },
+        "secoes": [
+          {
+            "colaborador": "caio",
+            "itens": [
+              "t5",
+              "a1",
+              "t4"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
