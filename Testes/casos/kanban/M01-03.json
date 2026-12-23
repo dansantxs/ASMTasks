@@ -1,0 +1,17 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Caso de exemplo da infraestrutura (M01a): é o caso de ETP-03 que o teste de M01-03 quebra de propósito (Frontend/testes/regraQuebrada.test.js).",
+  "cenario": "M01-03",
+  "regras": ["ETP-03"],
+  "descricao": "Caio não arrasta a tarefa de Ana, que aparece riscada",
+  "dado": {
+    "tarefas": {
+      "t1": { "etapa": "analise", "responsavel": "ana", "setor": "desenvolvimento" }
+    }
+  },
+  "quando": { "acao": "arrastar", "por": "caio", "tarefas": ["t1"], "para": "elaboracao" },
+  "entao": {
+    "liberadas": [],
+    "bloqueadas": [{ "tarefa": "t1", "motivo": "está com Ana" }]
+  }
+}
