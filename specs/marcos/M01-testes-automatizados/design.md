@@ -156,7 +156,7 @@ Decisões de implementação (sem portão):
   script `"test": "vitest run"`; `vitest` em `devDependencies`. Os testes ficam em
   `Frontend/testes/`, fora de `src/`, para não entrarem no build do Next.
 - **Extrações no frontend** (sem mudar comportamento; cada função com o comentário do ID):
-  - M01d: em `kanban/utils/regrasMover.js`, `separarPorPermissao` (hoje em
+  - M01d: em `kanban/utils/regrasMover.js`, `separarPorPermissao` (feita no M01b; hoje em
     `QuadroKanban.handleDragEnd`), `valorInicialDoSeletor` (hoje em `DialogoMoverTarefa`, o
     "Manter o sugerido") e o aviso de Suporte vazio; em `kanban/utils/moverVarias.js`,
     `moverEmSequencia(lista, moverUma)` e o texto do aviso final (hoje em
@@ -281,3 +281,9 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   `Testes/casos/cadastro-padrao.json`: o cadastro básico que vale antes do `dado` de cada caso,
   complementando o "cada caso monta o próprio cadastro" do ADR 0002, item 4. O `CLAUDE.md` foi
   trocado pelo orquestrador com o aval dado no merge do PR #44. Testes de banco (3) só pelo CI.
+- 23/12 — **M01b** (Kanban, mover e gravar; M01-55 a M01-69, M01-100 a M01-102). A extração de
+  `separarPorPermissao` para `kanban/utils/regrasMover.js`, prevista no M01d, veio para este PR
+  (D6: a extração vai no PR do teste): sem ela, o M01-60 (ETP-15) passaria mesmo com o quadro
+  deixando quem não é administrador devolver ao Atendimento (devolução do testador). O
+  `handleDragEnd` chama a função, sem mudança de comportamento. A ação `arrastar` passou a rodar
+  também no backend, que confere o recorte implícito (ADR 0002, item 8).

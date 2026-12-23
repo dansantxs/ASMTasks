@@ -72,3 +72,22 @@ o orquestrador e o testador.
   (`ProjetosController`: `MoverEtapa`, `TrocarColaborador`, `ObterPorId`, `ObterHistoricoTarefa`,
   `ObterHistoricoProjeto`, `ObterKanban`), os SQL do `ProjetosDAO` que elas usam e as colunas do
   `schema.sql` que o montador grava (`ProjetoTarefa.DataHoraInicio`, `datetime`).
+
+## Devolução 1 (testador: M01-60 não pegava a regra do quadro)
+
+- **Extração antecipada do M01d (D6):** `separarPorPermissao(tarefas, { ehAdmin, colaboradorLogadoId,
+  etapaDestinoId }, motivo = motivoParaNaoMover)` em `Frontend/src/app/projetos/kanban/utils/regrasMover.js`,
+  com ETP-03, ETP-15 e ETP-04 no comentário. Devolve `liberadas`, `bloqueadas` (`{ tarefa, motivo }`) e
+  `paraConfirmarAtendimento`, já sem as tarefas que estão na coluna de destino. Sem React.
+- **`QuadroKanban.handleDragEnd`** passou a chamá-la, sem mudar comportamento: Atendimento abre a
+  confirmação só quando há tarefas (antes, `aMover` vazio saía antes, e só o administrador chegava ao
+  `setPendenteAtendimento`); nas outras colunas, o toast "Nenhuma das tarefas pode ser movida por
+  você: …" sai quando nenhuma é liberada e há bloqueada (antes, `aMover` vazio saía em silêncio, o que
+  continua igual porque aí não há bloqueada); o diálogo recebe as mesmas `liberadas` e `bloqueadas`.
+- **Executor (`arrastar`)** chama a mesma função, injetável em `REGRAS_DO_FRONTEND`, passando
+  `motivoParaNaoMover` (o que o teste de M01-03 troca); a cópia da separação foi apagada.
+- **Mutação conferida:** trocar `if (ehAdmin) paraConfirmarAtendimento.push(...aMover)` por
+  `paraConfirmarAtendimento.push(...aMover)` derrubou só o `ETP-15 · M01-60` (1 falha, 14 passaram);
+  a mutação foi desfeita e a suíte voltou a 15 de 15.
+- Item 7 das premissas e a ressalva "a separação continua repetida no executor até o M01d" deixam de
+  valer para a separação; `separarPorPermissao` já existe para o M01d reaproveitar.
