@@ -109,18 +109,18 @@ regras próprias desses relatórios não são verificadas aqui.
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-43 | Tarefas e atendimentos concluídos em novembro | O tipo escolhido é "Elaboração" | Só tarefas aparecem, por quem elaborou (COM-16) | — |
-| M01-44 | Tarefas e atendimentos concluídos em novembro | O tipo escolhido é "Atendimentos" | Só atendimentos aparecem (COM-16) | — |
-| M01-45 | Tarefa X elaborada por Ana e testada por Beto; tarefa Y elaborada por Caio e testada por Ana; atendimento concluído por Ana | O filtro de colaborador é Ana | Entram X e o atendimento; Y não entra; no item X a linha de Aprovação de Beto continua visível (COM-02, COM-17) | — |
-| M01-46 | As tarefas X e Y de M01-45 | O filtro é Ana com o tipo "Aprovação" | Entra só X (escolhida pela elaboração de Ana), na seção de Beto (COM-17) | — |
-| M01-47 | Colaborador sem nenhum crédito em novembro | O filtro de colaborador é esse colaborador | O relatório sai vazio, sem erro (COM-17) | — |
-| M01-48 | Itens creditados a Caio e a Ana | A visão Detalhada é gerada | As seções saem em ordem alfabética (Ana, depois Caio), e os itens de cada seção são numerados a partir de 1 (COM-19) | — |
-| M01-49 | Dois itens da mesma seção com clientes diferentes | A ordem escolhida é Data de conclusão, crescente e depois decrescente | Os itens saem pela mais recente das passagens, nos dois sentidos; com a mesma data, o cliente desempata (COM-19) | — |
-| M01-50 | Cliente com razão social "Zeta Comércio Ltda" e nome fantasia "Alfa Lojas", e outro com razão social "Beta Serviços" e fantasia "Beta" | A ordem escolhida é Cliente, com a configuração "Exibição do nome do cliente" em razão social e depois em nome fantasia | Com razão social, "Beta Serviços" vem antes; com nome fantasia, "Alfa Lojas" vem antes; o nome mostrado segue a configuração (COM-19) | — |
-| M01-51 | Ana com 3 itens, Caio com 3 e Beto com 1 | O Resumo por elaboração é gerado | Ana e Caio (empate, por nome) vêm antes de Beto, com uma linha final de total 7, e cada número é o mesmo da visão Detalhada com os mesmos filtros (COM-20) | — |
-| M01-52 | Tarefas e atendimentos concluídos em novembro | O Resumo por aprovação é gerado | Só tarefas contam (COM-20) | — |
-| M01-53 | Tarefa creditada a Ana por elaboração, com 3h de execução e 1h de teste | O Resumo por elaboração e o por aprovação são gerados | Ana soma 3h no por elaboração; o aprovador soma 1h no por aprovação; o previsto não entra (COM-21) | — |
-| M01-54 | Atendimento agendado das 09:00 às 10:30 e outro sem horário de fim | O Resumo é gerado | O primeiro soma 1h 30min e o segundo zero (COM-21) | — |
+| M01-43 | Tarefas e atendimentos concluídos em novembro | O tipo escolhido é "Elaboração" | Só tarefas aparecem, por quem elaborou (COM-16) | `backend + frontend · Testes/casos/comissao/M01-43.json` |
+| M01-44 | Tarefas e atendimentos concluídos em novembro | O tipo escolhido é "Atendimentos" | Só atendimentos aparecem (COM-16) | `backend + frontend · Testes/casos/comissao/M01-44.json` |
+| M01-45 | Tarefa X elaborada por Ana e testada por Beto; tarefa Y elaborada por Caio e testada por Ana; atendimento concluído por Ana | O filtro de colaborador é Ana | Entram X e o atendimento; Y não entra; no item X a linha de Aprovação de Beto continua visível (COM-02, COM-17) | `backend + frontend · Testes/casos/comissao/M01-45.json` |
+| M01-46 | As tarefas X e Y de M01-45 | O filtro é Ana com o tipo "Aprovação" | Entra só X (escolhida pela elaboração de Ana), na seção de Beto (COM-17) | `backend + frontend · Testes/casos/comissao/M01-46.json` |
+| M01-47 | Colaborador sem nenhum crédito em novembro | O filtro de colaborador é esse colaborador | O relatório sai vazio, sem erro (COM-17) | `backend + frontend · Testes/casos/comissao/M01-47.json` |
+| M01-48 | Itens creditados a Caio e a Ana | A visão Detalhada é gerada | As seções saem em ordem alfabética (Ana, depois Caio), e os itens de cada seção são numerados a partir de 1 (COM-19) | `backend + frontend · Testes/casos/comissao/M01-48.json` |
+| M01-49 | Dois itens da mesma seção com clientes diferentes | A ordem escolhida é Data de conclusão, crescente e depois decrescente | Os itens saem pela mais recente das passagens, nos dois sentidos; com a mesma data, o cliente desempata (COM-19) | `backend + frontend · Testes/casos/comissao/M01-49.json` |
+| M01-50 | Cliente com razão social "Zeta Comércio Ltda" e nome fantasia "Alfa Lojas", e outro com razão social "Beta Serviços" e fantasia "Beta" | A ordem escolhida é Cliente, com a configuração "Exibição do nome do cliente" em razão social e depois em nome fantasia | Com razão social, "Beta Serviços" vem antes; com nome fantasia, "Alfa Lojas" vem antes; o nome mostrado segue a configuração (COM-19) | `backend + frontend · Testes/casos/comissao/M01-50.json` |
+| M01-51 | Ana com 3 itens, Caio com 3 e Beto com 1 | O Resumo por elaboração é gerado | Ana e Caio (empate, por nome) vêm antes de Beto, com uma linha final de total 7, e cada número é o mesmo da visão Detalhada com os mesmos filtros (COM-20) | `backend + frontend · Testes/casos/comissao/M01-51.json` |
+| M01-52 | Tarefas e atendimentos concluídos em novembro | O Resumo por aprovação é gerado | Só tarefas contam (COM-20) | `backend + frontend · Testes/casos/comissao/M01-52.json` |
+| M01-53 | Tarefa creditada a Ana por elaboração, com 3h de execução e 1h de teste | O Resumo por elaboração e o por aprovação são gerados | Ana soma 3h no por elaboração; o aprovador soma 1h no por aprovação; o previsto não entra (COM-21) | `backend + frontend · Testes/casos/comissao/M01-53.json` |
+| M01-54 | Atendimento agendado das 09:00 às 10:30 e outro sem horário de fim | O Resumo é gerado | O primeiro soma 1h 30min e o segundo zero (COM-21) | `backend + frontend · Testes/casos/comissao/M01-54.json` |
 
 ### Regras de mover, permissão e histórico do Kanban (M01b a M01d)
 

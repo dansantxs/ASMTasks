@@ -1,0 +1,116 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "As tarefas x e y de M01-45. No tipo Aprovação o filtro Ana continua escolhendo pela elaboração (x, e não y, que Ana testou), mas a seção e o Resumo saem por quem testou x: Beto.",
+  "cenario": "M01-46",
+  "regras": [
+    "COM-17"
+  ],
+  "descricao": "o filtro Ana no tipo Aprovação traz x na seção de Beto",
+  "dado": {
+    "tarefas": {
+      "x": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T10:00:00"
+          }
+        ]
+      },
+      "y": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-08T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-09T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-09T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-11T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-11T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "concluido",
+            "dataHora": "2026-11-13T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    },
+    "tipo": "teste",
+    "colaborador": "ana"
+  },
+  "entao": {
+    "entram": [
+      "x"
+    ],
+    "secoes": [
+      {
+        "colaborador": "beto",
+        "itens": [
+          "x"
+        ]
+      }
+    ],
+    "resumo": {
+      "linhas": [
+        {
+          "colaborador": "beto",
+          "total": 1
+        }
+      ],
+      "total": {
+        "total": 1
+      }
+    }
+  }
+}

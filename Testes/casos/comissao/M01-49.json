@@ -1,0 +1,163 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Três tarefas de Ana, cada uma de um cliente. ta (Alfa) entrou primeiro na Elaboração, em 02/11, mas foi concluída por último, em 20/11: a data que vale é a mais recente das passagens. tb (Zeta) e tc (Beta) foram concluídas no mesmo instante, e o cliente desempata, no sentido da ordem escolhida. Por cliente a ordem seria outra (ta, tc, tb).",
+  "cenario": "M01-49",
+  "regras": [
+    "COM-19"
+  ],
+  "descricao": "por data de conclusão os itens saem pela passagem mais recente nos dois sentidos e o cliente desempata",
+  "dado": {
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa Ltda"
+      },
+      "beta": {
+        "nome": "Beta Ltda"
+      },
+      "zeta": {
+        "nome": "Zeta Ltda"
+      }
+    },
+    "projetos": {
+      "pAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "pBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      },
+      "pZeta": {
+        "titulo": "Projeto Zeta",
+        "cliente": "zeta"
+      }
+    },
+    "tarefas": {
+      "ta": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "pAlfa",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "concluido",
+            "dataHora": "2026-11-20T10:00:00"
+          }
+        ]
+      },
+      "tb": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "pZeta",
+        "dataCadastro": "2026-11-04T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "concluido",
+            "dataHora": "2026-11-10T10:00:00"
+          }
+        ]
+      },
+      "tc": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "pBeta",
+        "dataCadastro": "2026-11-05T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "concluido",
+            "dataHora": "2026-11-10T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    },
+    "ordem": "data",
+    "direcao": "asc",
+    "variacoes": [
+      {
+        "direcao": "desc"
+      }
+    ]
+  },
+  "entao": {
+    "secoes": [
+      {
+        "colaborador": "ana",
+        "itens": [
+          "tc",
+          "tb",
+          "ta"
+        ],
+        "numeros": [
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "variacoes": [
+      {
+        "secoes": [
+          {
+            "colaborador": "ana",
+            "itens": [
+              "ta",
+              "tb",
+              "tc"
+            ],
+            "numeros": [
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

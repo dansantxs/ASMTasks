@@ -1,0 +1,81 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "a1 agendado das 09:00 às 10:30 e concluído por Bia; a2 sem horário de fim e concluído por Caio. Atendimento não tem cronômetro: a hora do Resumo é a agendada, e sem fim é zero, mesmo com a conclusão registrada.",
+  "cenario": "M01-54",
+  "regras": [
+    "COM-21"
+  ],
+  "descricao": "o atendimento soma no Resumo a duração agendada e o sem horário de fim soma zero",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:30:00",
+        "status": "R",
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-11-10T10:30:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-10T10:30:00"
+          }
+        ]
+      },
+      "a2": {
+        "colaboradores": [
+          "caio"
+        ],
+        "inicio": "2026-11-12T09:00:00",
+        "status": "R",
+        "concluidoPor": "caio",
+        "dataHoraConclusao": "2026-11-12T11:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "caio",
+            "dataHora": "2026-11-12T11:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "itens": {
+      "a1": {
+        "duracaoAgendada": 90
+      },
+      "a2": {
+        "duracaoAgendada": 0
+      }
+    },
+    "resumo": {
+      "linhas": [
+        {
+          "colaborador": "bia",
+          "total": 1,
+          "minutos": 90
+        },
+        {
+          "colaborador": "caio",
+          "total": 1,
+          "minutos": 0
+        }
+      ],
+      "total": {
+        "total": 2,
+        "minutos": 90
+      }
+    }
+  }
+}

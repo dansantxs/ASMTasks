@@ -65,6 +65,7 @@
       "itens": "frontend",
       "secoes": "frontend",
       "resumo": "frontend",
+      "variacoes": "frontend",
       "servidor": "backend"
     },
     "montarHistoricoTarefas": {

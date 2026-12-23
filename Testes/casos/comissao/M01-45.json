@@ -1,0 +1,169 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "x elaborada por Ana e testada por Beto; y elaborada por Caio e testada por Ana; a1 concluído por Ana. O filtro escolhe pelo crédito de elaboração: y, em que Ana só testou, fica de fora. Dentro de x as linhas de Beto continuam. O Resumo, com o mesmo filtro, conta os mesmos dois itens.",
+  "cenario": "M01-45",
+  "regras": [
+    "COM-02",
+    "COM-17"
+  ],
+  "descricao": "o filtro Ana traz o que ela elaborou ou concluiu, com as linhas dos outros no item",
+  "dado": {
+    "tarefas": {
+      "x": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T10:00:00"
+          }
+        ]
+      },
+      "y": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-08T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-09T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-09T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-11T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-11T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "concluido",
+            "dataHora": "2026-11-13T10:00:00"
+          }
+        ]
+      }
+    },
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "ana"
+        ],
+        "inicio": "2026-11-20T09:00:00",
+        "fim": "2026-11-20T10:00:00",
+        "status": "R",
+        "concluidoPor": "ana",
+        "dataHoraConclusao": "2026-11-20T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "ana",
+            "dataHora": "2026-11-20T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    },
+    "colaborador": "ana"
+  },
+  "entao": {
+    "entram": [
+      "a1",
+      "x"
+    ],
+    "itens": {
+      "x": {
+        "desenvolvedor": "ana",
+        "aprovador": "beto",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-01T08:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "ana",
+            "data": "2026-11-02T09:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "data": "2026-11-04T10:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "data": "2026-11-06T10:00:00",
+            "observacao": null
+          }
+        ]
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "ana",
+        "itens": [
+          "x",
+          "a1"
+        ]
+      }
+    ],
+    "resumo": {
+      "linhas": [
+        {
+          "colaborador": "ana",
+          "total": 2
+        }
+      ],
+      "total": {
+        "total": 2
+      }
+    }
+  }
+}
