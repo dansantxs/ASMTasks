@@ -58,7 +58,7 @@ Kanban mostra).
 | M02-09 | Uma tarefa sem responsável na Análise (fora do Atendimento) | O resumo abre | Ela é contada numa linha "Sem responsável", que fica depois de todos os colaboradores (CA-3) | — |
 | M02-10 | O exemplo da spec antiga: Ana 2 na Análise e 5 na Elaboração, Bruno 3 na Elaboração e 1 na Aprovação, uma sem responsável na Análise | O resumo abre | A última linha é a de totais: Análise 3, Elaboração 8, Aprovação 1 e total geral 12 (CA-4) | — |
 | M02-11 | Ana sem nenhuma tarefa na Aprovação | O resumo abre | O cruzamento de Ana com a Aprovação mostra "—", e não "0" (CA-5) | — |
-| M02-12 | Ana com 5 tarefas na Elaboração: 2 nunca iniciadas (Reservadas, ETP-09) e 3 já iniciadas | A pessoa passa o mouse sobre o 5 | Aparece quantas estão Reservadas (2) e quantas não (3); ver P1 para o rótulo da segunda parte (CA-6) | — |
+| M02-12 | Ana com 5 tarefas na Elaboração: 2 nunca iniciadas (Reservadas, ETP-09) e 3 já iniciadas | A pessoa passa o mouse sobre o 5 | Aparece a divisão pelas faixas da coluna: "Reservado" 2 e "Em elaboração" 3 (já iniciadas, qualquer status), que somam o número (CA-6, decisão P1) | — |
 | M02-13 | Ana com tarefas na Análise | A pessoa passa o mouse sobre o número da Análise | Não aparece a divisão Reservado / demais: ela é só da etapa de elaboração (CA-6) | — |
 | M02-14 | Uma etapa inativa no cadastro com tarefas de Ana | O resumo abre | A etapa não vira coluna e essas tarefas não entram no total de Ana, como no quadro, que não mostra a coluna (CA-1, CA-9) | — |
 | M02-15 | Um colaborador inativo que ainda é responsável por uma tarefa na Análise | O resumo abre | Ele aparece com a sua linha, como aparece hoje no filtro de colaborador do quadro (CA-2) | — |
@@ -73,7 +73,7 @@ Kanban mostra).
 | M02-19 | Tarefas de Ana no cliente Alfa, de Caio no cliente Beta e de Duda num terceiro cliente, e o quadro filtrado pelos clientes Alfa e Beta | O resumo abre | Ana e Caio aparecem e Duda não: com mais de um cliente no filtro, contam as tarefas de todos eles (CA-7) | — |
 | M02-20 | Tarefas de projeto concluído ou inativo | O resumo abre | Elas não são contadas, como não aparecem no quadro (CA-9) | — |
 | M02-21 | O resumo aberto e o quadro filtrado pelo cliente Alfa | A pessoa clica no nome de Ana | O filtro de colaborador do quadro passa a ser só Ana, o filtro de cliente continua Alfa, e o painel fecha (CA-8) | — |
-| M02-22 | O resumo aberto, com a linha "Sem responsável" | A pessoa clica em "Sem responsável" | Ver P4 (CA-8 não trata essa linha) | — |
+| M02-22 | O resumo aberto, com a linha "Sem responsável" | A pessoa clica em "Sem responsável" | O filtro de colaborador do quadro passa a ser só "Sem responsável", os outros filtros continuam, e o painel fecha (CA-8, decisão P4) | — |
 | M02-23 | O resumo mostra Ana com 2 na Análise e 5 na Elaboração | O quadro é filtrado só por Ana | A coluna Análise tem 2 cartões e a Elaboração tem 5: os números do resumo batem com os do quadro (CA-9) | — |
 | M02-24 | O resumo aberto, com Ana com 2 na Análise | Uma tarefa de Ana é movida da Análise para a Elaboração (por ela ou por outra pessoa, e o quadro se atualiza) | O resumo passa a mostrar Ana com 1 na Análise e mais 1 na Elaboração, sem precisar fechar e abrir de novo (CA-9) | — |
 | M02-25 | A pessoa deixou o painel aberto e saiu do Kanban | Ela volta ao Kanban no mesmo navegador | O painel já abre aberto (CA-10) | — |
@@ -83,7 +83,7 @@ Kanban mostra).
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M02-27 | Nenhuma tarefa fora do Atendimento e da etapa final (no escopo do filtro de cliente) | O resumo abre | Ver P3: o painel abre sem erro e mostra que não há tarefas em aberto | — |
+| M02-27 | Nenhuma tarefa fora do Atendimento e da etapa final (no escopo do filtro de cliente) | O resumo abre | O painel abre sem erro e mostra "Nenhuma tarefa em aberto." no lugar da tabela (decisão P3) | — |
 | M02-28 | A etapa "Elaboração" renomeada para "Produção" (o nome deixa de conter "elabora" ou "desenvolv") | A pessoa passa o mouse sobre o número da coluna "Produção" | A divisão Reservado / demais não aparece em nenhuma coluna, sem erro; os números da tabela não mudam. É a dependência do nome já registrada em "Dependências do cadastro" de etapas-e-fluxo.md | — |
 | M02-29 | Nenhuma etapa com a flag "Etapa Final" no cadastro | O resumo abre | Todas as etapas ativas viram colunas, e nenhuma tarefa fora do Atendimento é deixada de fora (CA-1) | — |
 | M02-30 | Só a etapa final cadastrada e ativa | O resumo abre | Não há coluna de etapa; o resumo se comporta como em M02-27 | — |
@@ -126,7 +126,7 @@ escolhido.
 | M02-39 | Caio, que não é administrador, marca uma tarefa sem responsável na Análise | Caio confirma com Ana | A tarefa passa para Ana: tarefa sem responsável pode ser alterada por qualquer pessoa (ETP-03, CA-4) | — |
 | M02-40 | Adm marca tarefas de Ana e de Caio na Análise | Adm confirma com Bruno | As duas passam para Bruno: o administrador troca o responsável de qualquer tarefa (ETP-03, CA-4) | — |
 | M02-41 | Adm marca duas tarefas de Ana e uma de Caio | Adm confirma com Ana | A de Caio passa para Ana; as duas que já eram de Ana não são enviadas, não ganham nada no histórico e não aparecem como falha no aviso final (CA-5) | — |
-| M02-42 | Caio, que não é administrador, marca só tarefas de Ana | Caio clica em "Trocar responsável" | Ver P5: nenhuma tarefa é alterada e Caio vê o motivo de cada uma | — |
+| M02-42 | Caio, que não é administrador, marca só tarefas de Ana | Caio clica em "Trocar responsável" | O diálogo abre com todas as tarefas riscadas e o motivo de cada uma, o confirmar fica desabilitado e nenhuma tarefa é alterada (decisão P5) | — |
 
 **Seletor de responsável**
 
@@ -148,7 +148,7 @@ escolhido.
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
 | M02-53 | Duas tarefas de Ana na Elaboração, com o cronômetro fechado | Adm confirma com Caio | Cada uma ganha no histórico um `A` com Caio, continua na Elaboração e não ganha `E` nem `F` (CA-9, ETP-17) | — |
-| M02-54 | Uma tarefa de Ana na Elaboração com o cronômetro aberto | Adm a troca, no lote, para Caio | O cronômetro fecha, e o histórico ganha um `P` com a observação "Troca de colaborador" antes do `A` com Caio, como na troca de uma tarefa só; ver P2 (CA-9, ETP-17) | — |
+| M02-54 | Uma tarefa de Ana na Elaboração com o cronômetro aberto | Adm a troca, no lote, para Caio | O cronômetro fecha, e o histórico ganha um `P` com a observação "Troca de colaborador" antes do `A` com Caio, como na troca de uma tarefa só; o cenário não confere colaborador e etapa do `P` (CA-9, ETP-17, decisão P2) | — |
 | M02-55 | Três tarefas alteráveis; a segunda é recusada pelo servidor (por exemplo, Ana a pegou antes de o quadro se atualizar, e quem troca não é administrador) | A pessoa confirma | A primeira e a terceira são trocadas, e o aviso final diz quantas foram trocadas e qual ficou, com o motivo do servidor (CA-10, como em ETP-16) | — |
 | M02-56 | Todas as tarefas enviadas são recusadas pelo servidor | A pessoa confirma | Nenhuma muda, e o aviso final diz que nenhuma foi trocada, com o motivo de cada uma (CA-10) | — |
 | M02-57 | A troca em lote terminou | O aviso final aparece | A seleção está limpa e o quadro mostra os novos responsáveis (CA-11) | — |
@@ -164,10 +164,10 @@ escolhido.
   (teste só com o Suporte). Hoje `TrocarColaborador` confere só ETP-03, como o mover (issue #41,
   dentro de "Regras de negócio no servidor", #43). O lote segue a troca de uma tarefa só e confere
   essas duas regras na tela.
-- Igualar o `P` da troca de responsável (ETP-17) ao do diálogo de mover (ETP-05): issue #42 (ver P2).
+- Igualar o `P` da troca de responsável (ETP-17) ao do diálogo de mover (ETP-05): issue #42 (decisão P2).
 - Gravar o responsável, e não quem está logado, no `I` e no `P` de iniciar e pausar: issue #48.
   Não muda o resumo (o status vem dos tipos de evento, não do colaborador gravado) nem a troca em lote.
-- Issue #50 (seletor do diálogo de mover quando o responsável atual é de outro setor): ver P6.
+- Issue #50 (seletor do diálogo de mover quando o responsável atual é de outro setor): decisão P6.
 - Filtro de projeto de outras telas (relatórios, Início): a #38 tira só o do Kanban.
 - ETP-09 com o início feito fora da Elaboração: a contagem de Reservadas do resumo segue o quadro
   e herda o problema conhecido, que tem mudança própria
@@ -190,14 +190,16 @@ Entram na spec de domínio no fechamento do marco (`aoConcluirMarco`), com estes
   só colaboradores com ao menos uma tarefa nas colunas mostradas, em ordem alfabética, e as tarefas
   sem responsável fora do Atendimento ficam numa linha "Sem responsável", no fim. Zero aparece como
   "—". Na etapa de elaboração, o número mostra, ao passar o mouse, quantas tarefas estão Reservadas
-  (ETP-09) e quantas não. O resumo conta as mesmas tarefas que o quadro mostra com os filtros de
+  (ETP-09) e quantas estão na faixa "Em elaboração", como as faixas da coluna no quadro. Sem tarefa
+  nas colunas, o painel mostra "Nenhuma tarefa em aberto.". O resumo conta as mesmas tarefas que o quadro mostra com os filtros de
   cliente (ETP-20), ignora o filtro de colaborador e é visível para todos. Clicar no nome de um
-  colaborador filtra o quadro por ele e fecha o painel. O navegador lembra se o painel ficou aberto.
+  colaborador, ou em "Sem responsável", filtra o quadro por ele e fecha o painel. O navegador lembra se o painel ficou aberto.
 - **ETP-19. Trocar o responsável de várias tarefas.** Com tarefas marcadas (ETP-16), o botão
   "Trocar responsável" da barra de seleção troca o responsável de todas sem mudar a etapa. É
   obrigatório escolher alguém (não há "Sem responsável" no lote). Ficam de fora, riscadas e com o
   motivo: as do Atendimento (ETP-04), as que a pessoa não pode alterar (ETP-03) e, se o escolhido
   não for do Suporte, as da etapa de teste (ETP-07). As que já estão com o escolhido são ignoradas.
+  Se nenhuma pode ser alterada, o diálogo abre com todas riscadas e o confirmar desabilitado.
   O seletor segue ETP-07 quando todas estão no teste, ETP-08 quando nenhuma está (todos os setores
   se forem de setores diferentes) e mostra todos os setores quando a seleção mistura as duas. Cada
   tarefa é trocada como se fosse sozinha (ETP-17), uma depois da outra; uma falha não interrompe as
@@ -207,32 +209,30 @@ Entram na spec de domínio no fechamento do marco (`aoConcluirMarco`), com estes
   clientes, o filtro de Colaborador lista só os responsáveis por tarefas desses clientes. O resumo
   (ETP-18) segue o filtro de cliente e ignora o de colaborador.
 
-## 5. Perguntas em aberto
+## 5. Decisões
 
-Divergências e lacunas das specs antigas; cada uma com a recomendação do analista. Os cenários
-citados seguem a recomendação até o Daniel decidir.
+Respondidas por Daniel em 23/12/2026 ("Sim", à pergunta "Sigo as recomendações nas seis
+perguntas?").
 
-- **P1. Divisão da coluna de elaboração (CA-6, M02-12).** A spec antiga pede "quantas estão
-  Reservadas e quantas estão em andamento ou pausadas". Mas uma tarefa já iniciada pode estar
-  **Ociosa** (ETP-10: voltou do teste sem pausa depois da última mudança de etapa) e não entraria
-  em nenhuma das duas partes; a soma não bateria com o número. *Recomendação:* dividir como as
-  faixas da própria coluna no quadro, "Reservado" e "Em elaboração" (já iniciadas, qualquer
-  status), que sempre somam o número.
-- **P2. Histórico da troca em lote (CA-9, M02-54).** A spec antiga diz que o lote grava "o mesmo
-  histórico da troca individual" e cita ETP-05 para o `P` "Troca de colaborador". A troca
-  individual, porém, é ETP-17, e o `P` dela sai sem colaborador e sem etapa, diferente do `P` de
-  ETP-05 (pergunta em aberto de etapas-e-fluxo.md, issue #42). *Recomendação:* o lote grava
-  exatamente o que a troca de uma tarefa só grava (ETP-17), sem conferir colaborador e etapa do
-  `P`; quando a #42 for feita, vale para os dois.
-- **P3. Resumo sem nenhuma tarefa (M02-27, M02-30).** A spec antiga não diz. *Recomendação:* o
-  painel abre e mostra "Nenhuma tarefa em aberto." no lugar da tabela.
-- **P4. Clicar em "Sem responsável" (M02-22).** CA-8 fala só do nome de um colaborador.
-  *Recomendação:* a linha também é clicável e filtra o quadro por "Sem responsável", opção que o
-  filtro de colaborador já tem.
-- **P5. Lote em que nenhuma tarefa pode ser alterada (M02-42).** A spec antiga não diz. No mover
-  várias, quando nenhuma pode ser movida, o quadro só avisa com a primeira tarefa e o motivo dela.
-  *Recomendação:* o diálogo abre mesmo assim, com todas riscadas e o motivo de cada uma, e o
-  confirmar fica desabilitado.
-- **P6. Issue #50 fora do marco.** A #50 trata do seletor do **diálogo de mover**, quando o
-  responsável atual é de outro setor (ETP-06, ETP-08). O lote usa um diálogo próprio, então ela não
-  muda nenhum cenário deste marco. *Recomendação:* fica fora do M02.
+- **P1. Divisão da coluna de elaboração (CA-6, M02-12): pelas faixas do quadro.** A spec antiga
+  pedia "Reservadas" e "em andamento ou pausadas", mas uma tarefa já iniciada pode estar Ociosa
+  (ETP-10) e não entraria em nenhuma das duas. Ao passar o mouse, a divisão é "Reservado" e
+  "Em elaboração" (já iniciadas, qualquer status), como as faixas da coluna, e sempre soma o número.
+- **P2. Histórico da troca em lote (CA-9, M02-54): o mesmo da troca de uma tarefa só (ETP-17).** A
+  spec antiga citava ETP-05 para o `P` "Troca de colaborador", mas a troca individual segue ETP-17,
+  cujo `P` sai sem colaborador e sem etapa. O lote grava o mesmo que a troca individual, e o
+  cenário não confere esses dois campos do `P`; quando a issue #42 for feita, vale para os dois.
+- **P3. Resumo sem nenhuma tarefa (M02-27, M02-30).** O painel abre e mostra "Nenhuma tarefa em
+  aberto." no lugar da tabela.
+- **P4. Clicar em "Sem responsável" (M02-22).** A linha também é clicável e filtra o quadro por
+  "Sem responsável", opção que o filtro de colaborador já tem.
+- **P5. Lote em que nenhuma tarefa pode ser alterada (M02-42).** O diálogo abre mesmo assim, com
+  todas riscadas e o motivo de cada uma, e o confirmar fica desabilitado (no mover várias, o quadro
+  só avisa com a primeira tarefa).
+- **P6. Issue #50 fora do marco.** A #50 trata do seletor do diálogo de mover quando o responsável
+  atual é de outro setor (ETP-06, ETP-08). O lote usa um diálogo próprio, e ela não muda nenhum
+  cenário do M02.
+
+## 6. Perguntas em aberto
+
+Nenhuma.

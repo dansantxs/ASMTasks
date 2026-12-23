@@ -1,7 +1,7 @@
 {
   "marco": "M02",
   "issue": 63,
-  "etapa": "ESPECIFICANDO",
+  "etapa": "PROJETANDO",
   "branch": "docs/M02-spec",
   "pr": {
     "id": null,
@@ -9,7 +9,7 @@
   },
   "feitos": [],
   "contadores": {
-    "devolucoesNaEtapa": 1,
+    "devolucoesNaEtapa": 0,
     "rodadasNoPr": 0
   },
   "verificacao": [
