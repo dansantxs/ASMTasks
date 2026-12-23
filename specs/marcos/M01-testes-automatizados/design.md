@@ -326,4 +326,9 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   entrega `colaboradoresIds` em ordem de id, como a API. M01-38 fora (P7, #58). Reforços do testador
   em M01-24, M01-25, M01-31 e M01-42. Sem cobertura: COM-14 com várias etapas de teste (o cadastro
   só permite uma). Pergunta nova em `comissao.md`: atendimento reaberto em outro mês (#59).
+- 23/12 — **M01g** (Comissão, filtros e visões; M01-43 a M01-54). Sem extração: as regras já
+  estavam em funções puras desde o M01e. Executor do frontend: `quando.variacoes` (o mesmo
+  relatório gerado de novo com outra opção da tela; trocar o período é recusado), `itens.<chave>.cliente`
+  e `secoes[].numeros`. Reforços do testador em M01-48, M01-50 e M01-51 e o teste das variações.
+  Fecha o marco: spec Concluída, issue #28.
 

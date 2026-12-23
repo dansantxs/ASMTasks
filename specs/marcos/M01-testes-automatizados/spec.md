@@ -4,10 +4,10 @@ O **quê** o marco entrega. O **como** fica em [design.md](design.md). Processo:
 
 | | |
 |---|---|
-| **Status** | Aprovada |
+| **Status** | Concluída |
 | **Data** | 23/12/2026 |
 | **Requisitos** | COM-01 a COM-17, COM-19 a COM-21 ([comissao.md](../../dominio/comissao.md)); ETP-03 a ETP-07, ETP-09 a ETP-17 ([etapas-e-fluxo.md](../../dominio/etapas-e-fluxo.md)); ETP-17 é nova neste marco |
-| **ADRs** | 0001 |
+| **ADRs** | 0001, 0002 (criado neste marco) |
 | **Issue** | #28 |
 | **Design** | [design.md](design.md) |
 

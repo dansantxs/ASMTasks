@@ -1,7 +1,7 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "IMPLEMENTANDO",
+  "etapa": "AGUARDANDO_MERGE",
   "branch": "feat/M01g-comissao-filtros",
   "pr": {
     "id": null,
@@ -41,7 +41,7 @@
   ],
   "contadores": {
     "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 0
+    "rodadasNoPr": 1
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
@@ -58,7 +58,9 @@
       "M01f: PR #60 mesclado (2026-12-23)"
     ]
   },
-  "ressalvas": [],
+  "ressalvas": [
+    "Para o decisor: no decrescente da visão Detalhada, o desempate pelo cliente também se inverte (M01-49); a COM-19 não diz o sentido."
+  ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

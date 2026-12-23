@@ -147,7 +147,7 @@ namespace API.Testes.Infra
         /// que também conclui os agendamentos vencidos sem histórico), depois GET
         /// api/projetos/tarefas/relatorio-historico com o período e historicoCompleto=true e GET
         /// api/atendimentos/historico-acoes com o período e tipo=C. O período vai como a tela o envia: o
-        /// início do primeiro dia e o fim do último em UTC (toIsoStartOfDay e toIsoEndOfDay de
+        /// início do primeiro dia e o fim do último em hora local, sem fuso, desde a #52 (toIsoStartOfDay e toIsoEndOfDay de
         /// regrasComissao.js, conferidas no frontend pela parte `pedido`), ou o `pedido` declarado.
         /// Por tarefa: `eventos` (quantos vêm, se são os primeiros do histórico do `dado`, na ordem; senão a
         /// lista dos que vieram), `minutosElaboracao` e `minutosTeste` (null vale zero, como na tela) e
