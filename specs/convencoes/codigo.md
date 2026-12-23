@@ -25,6 +25,12 @@
 - Nome do cliente sempre pelos utilitários de `utils/nomeCliente.js`, conforme a configuração.
 - Componentes de formulário em `components/ui/form/` (por exemplo, `combobox`).
 - Preferência guardada no navegador (`localStorage`) sempre com valor padrão quando não existir.
+- **Ação em lote** (várias tarefas marcadas de uma vez): a tela chama o endpoint de uma tarefa
+  só, uma vez por tarefa e em sequência (`moverEmSequencia`, `kanban/utils/moverVarias.js`), sem
+  endpoint de lote. Cada tarefa passa pelas mesmas regras e pelo mesmo histórico de quando é
+  alterada sozinha, uma recusa não interrompe as outras, e o aviso final diz quais ficaram. As
+  regras que forem para o servidor (#43) passam a valer para o lote sem mudar nada nele. Origem:
+  [design do M02](../marcos/M02-kanban-diretor/design.md), D2.
 
 ## Testes
 

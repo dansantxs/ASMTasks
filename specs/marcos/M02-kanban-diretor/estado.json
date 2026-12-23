@@ -1,0 +1,25 @@
+{
+  "marco": "M02",
+  "issue": 63,
+  "etapa": "AGUARDANDO_G2",
+  "branch": "docs/M02-spec",
+  "pr": {
+    "id": null,
+    "numero": null
+  },
+  "feitos": [],
+  "contadores": {
+    "devolucoesNaEtapa": 0,
+    "rodadasNoPr": 0
+  },
+  "verificacao": [
+    "node <raiz do plugin>/scripts/conferir-specs.mjs"
+  ],
+  "portoes": {
+    "G1": "\"Marco 2\" (Daniel, 2026-12-23)",
+    "G2": null
+  },
+  "ressalvas": [],
+  "bloqueios": [],
+  "atualizadoEm": "2026-12-23"
+}
