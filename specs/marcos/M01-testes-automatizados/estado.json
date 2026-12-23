@@ -1,7 +1,7 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "ESPECIFICANDO",
+  "etapa": "PROJETANDO",
   "branch": "docs/M01-spec",
   "pr": {
     "id": null,
@@ -21,7 +21,7 @@
   },
   "ressalvas": [],
   "bloqueios": [
-    "NEEDS_CLARIFICATION do analista: P1 (escopo inclui a lógica do frontend?), P2 (ETP-15/04/07 só no frontend), P3 (pausa da troca de responsável). Ver spec §4."
+    "Aguardando o decisor: manter o M01 como decidido e levar as regras ao servidor num M02 (caminho 1) ou inverter a ordem (caminho 2)."
   ],
   "atualizadoEm": "2026-12-23"
 }

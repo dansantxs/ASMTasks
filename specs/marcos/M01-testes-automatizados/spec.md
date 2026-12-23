@@ -121,8 +121,8 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-56 | Tarefa na Análise com Ana como responsável | Caio, que não é administrador, tenta movê-la | A mudança é recusada com "Apenas o responsável ou um administrador pode mover esta tarefa.", a tarefa continua na Análise com Ana e nada é gravado no histórico (ETP-03) | — |
 | M01-57 | Tarefa na Análise com Ana como responsável | Adm a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | — |
 | M01-58 | Tarefa na Análise sem responsável | Caio, que não é administrador, a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | — |
-| M01-59 | Tarefa no Atendimento | Caio, que não é administrador, tenta tirá-la de lá | O sistema não deixa (ETP-15). Ver pergunta P2 sobre em que ponto isso é verificado | — |
-| M01-60 | Tarefa na Análise com Caio como responsável | Caio, que não é administrador, tenta devolvê-la para o Atendimento | O sistema não deixa (ETP-15). Ver pergunta P2 | — |
+| M01-59 | Tarefa no Atendimento | Caio, que não é administrador, tenta tirá-la de lá | O quadro não deixa: a regra é verificada onde está hoje, no frontend (ETP-15; decisão P2) | — |
+| M01-60 | Tarefa na Análise com Caio como responsável | Caio, que não é administrador, tenta devolvê-la para o Atendimento | O quadro não deixa: a regra é verificada onde está hoje, no frontend (ETP-15; decisão P2) | — |
 | M01-61 | Tarefa no Atendimento | Adm a move para a Análise com Ana | A tarefa vai para a Análise com Ana (ETP-15) | — |
 | M01-62 | Tarefa na Elaboração com Ana como responsável | Adm a devolve para o Atendimento e confirma | A tarefa fica no Atendimento sem responsável (ETP-04) | — |
 
@@ -193,7 +193,12 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 
 ## 3. Fora de escopo
 
-- Testes de interface no navegador e ponta a ponta (E2E).
+- Testes de interface no navegador e ponta a ponta (E2E). A lógica do frontend onde estão as
+  regras (crédito, sugestão de responsável, permissão de mover) **entra**, com testes que rodam
+  sem navegador (decisão P1).
+- Conferir no servidor ETP-15, ETP-04 e ETP-07: issue #41 (decisão P2).
+- Igualar o `P` gravado pela troca de responsável (ETP-17) ao do diálogo de mover: issue #42
+  (decisão P3).
 - Testes dos relatórios de histórico e do Dashboard (inclusive o ranking que usa
   `TarefaSql.CreditoElaboracao`).
 - Mudar qualquer regra de negócio. Divergência entre código e spec de domínio fica como pergunta
@@ -205,28 +210,19 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 - Filtro de colaborador do Início e do Kanban (caso obrigatório do projeto): não é regra COM nem
   ETP coberta por este marco.
 
-## 4. Perguntas em aberto
+## 4. Decisões
 
-- **P1. Testes da lógica que está no frontend.** A maior parte das regras COM (COM-01, COM-03,
-  COM-05 a COM-08, COM-10 a COM-17, COM-19 a COM-21) e parte das ETP (ETP-06, ETP-07, ETP-15 e
-  ETP-16) é calculada no frontend (`useItensAgrupados.js`, `regrasMover.js`,
-  `opcoesResponsavel.js`), não no backend. Um projeto de testes só no backend, como propõe a
-  issue #28, verifica COM-02, COM-04 (parte), COM-09 (tempo realizado) e as ETP do servidor, e
-  deixa sem teste o crédito do relatório, que a issue cita. Opções:
-  - **(a)** a suíte cobre também a lógica do frontend, com testes que rodam sem navegador (não
-    são E2E); M01-06 a M01-54 e M01-59, M01-60, M01-70 a M01-84 ficam no marco;
-  - **(b)** o marco fica só no backend; os cenários que dependem do frontend saem desta spec e
-    viram um marco seguinte.
-  - *Recomendação:* (a). Sem ela o crédito por elaboração, motivo principal da issue, continua
-    só com conferência manual.
-- **P2. ETP-15 (e ETP-04, ETP-07) só no frontend.** O servidor confere só ETP-03: pela API, um
-  não administrador tira do Atendimento uma tarefa sem responsável, ou devolve para lá uma dele;
-  o servidor também não força "sem responsável" ao voltar para o Atendimento nem "só Suporte" na
-  Aprovação. Opções: **(a)** M01-59 e M01-60 verificam a regra onde ela está hoje (o quadro) e a
-  conferência no servidor vira uma issue `bug` à parte; **(b)** o marco passa a incluir a
-  correção no servidor (muda comportamento da API, contra o "nenhuma regra muda" do objetivo).
-  *Recomendação:* (a).
-- **P3. Pausa gravada pela troca de responsável.** A troca de responsável fora do diálogo de
-  mover (ETP-17) grava o `P` "Troca de colaborador" sem colaborador e sem etapa; pelo diálogo de
-  mover (ETP-05) ele sai com o responsável de antes e a etapa. M01-67 não confere esses dois
-  campos. Fica como está, ou vira issue para igualar? *Recomendação:* issue `melhoria` à parte.
+Respondidas por Daniel em 2026-12-23 ("Seguir as recomendações").
+
+- **P1. Testes da lógica que está no frontend: opção (a).** A maior parte das regras COM (COM-01,
+  COM-03, COM-05 a COM-08, COM-10 a COM-17, COM-19 a COM-21) e parte das ETP (ETP-06, ETP-07,
+  ETP-15 e ETP-16) é calculada no frontend (`useItensAgrupados.js`, `regrasMover.js`,
+  `opcoesResponsavel.js`). A suíte cobre também essa lógica, com testes que rodam sem navegador
+  (não são E2E). M01-06 a M01-54, M01-59, M01-60 e M01-70 a M01-84 ficam no marco.
+- **P2. ETP-15, ETP-04 e ETP-07 só no frontend: opção (a).** O servidor confere só ETP-03 ao mover.
+  Cada regra é testada onde está hoje (M01-59 e M01-60 no quadro), e a conferência no servidor é
+  a issue #41 (`bug`), fora deste marco.
+- **P3. Pausa gravada pela troca de responsável: fora do M01.** A troca fora do diálogo de mover
+  (ETP-17) grava o `P` "Troca de colaborador" sem colaborador e sem etapa; pelo diálogo de mover
+  (ETP-05) ele sai com o responsável de antes e a etapa. M01-67 não confere esses dois campos.
+  Igualar é a issue #42 (`melhoria`).

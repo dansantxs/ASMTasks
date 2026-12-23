@@ -126,9 +126,10 @@ o trabalho". Detalhes e exemplos em
 - **ETP-15, ETP-04 e ETP-07 só no frontend.** O servidor confere só ETP-03 ao mover: pela API, um
   não administrador tira do Atendimento uma tarefa sem responsável ou devolve para lá uma dele, e
   o servidor não força "sem responsável" ao voltar para o Atendimento nem "só Suporte" no teste.
-  Levantado no M01 (pergunta P2 da [spec](../marcos/M01-testes-automatizados/spec.md)).
+  Levantado no M01 (decisão P2 da [spec](../marcos/M01-testes-automatizados/spec.md)); correção na
+  issue #41.
 - **`P` da troca de responsável (ETP-17).** Sai sem colaborador e sem etapa, enquanto o `P` da
-  troca pelo diálogo de mover (ETP-05) sai com o responsável de antes e a etapa. Pergunta P3 do M01.
+  troca pelo diálogo de mover (ETP-05) sai com o responsável de antes e a etapa. Decisão P3 do M01; correção na issue #42.
 
 ## Onde está no código
 
