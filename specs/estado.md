@@ -21,4 +21,4 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Próxima versão (changelog acumulado)
 
-Nenhuma linha ainda.
+- Comissão e Históricos: o período escolhido passa a valer do primeiro ao último segundo do dia; antes, o que acontecia entre meia-noite e 3h caía no mês errado (#52).
