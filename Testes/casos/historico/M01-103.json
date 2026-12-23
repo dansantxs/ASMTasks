@@ -1,0 +1,619 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Não regressão do Histórico de Tarefas, visão Agrupada (M01-103): eventos fixos, montados com as opções da tela (somenteConcluidas false, tipoItem 'tarefa'). A saída em entao.saida foi gerada uma vez, com o useItensAgrupados da main antes da extração (Frontend/testes/referencias/gerar.mjs; origem em Frontend/testes/referencias/origem.json), e é comparada por igualdade completa. Não regere: regerar apagaria a não regressão. O recorte (quando.servidor) é entrada fixa: as regras do Histórico estão fora do M01 (spec, seção 3), e o backend não roda este caso.",
+  "cenario": "M01-103",
+  "regras": [],
+  "descricao": "o Histórico de Tarefas agrupado sai igual ao de antes da extração",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "titulo": "Tarefa concluída",
+        "descricao": "Ajustar o cadastro",
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "cadastradoPor": "beto",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "tempoExecucao": {
+          "valor": 2,
+          "unidade": "H"
+        },
+        "tempoTeste": {
+          "valor": 30,
+          "unidade": "M"
+        },
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T12:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-05T08:00:00"
+          },
+          {
+            "tipo": "F",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-05T10:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-05T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-05T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T15:00:00"
+          }
+        ]
+      },
+      "t2": {
+        "titulo": "Passagem repetida pela mesma etapa",
+        "etapa": "aprovacao",
+        "responsavel": "bia",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-03T07:30:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-03T08:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T08:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-04T08:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T08:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-06T08:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-06T08:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-07T08:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-07T08:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "bia",
+            "dataHora": "2026-11-09T08:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-09T08:00:00"
+          }
+        ]
+      },
+      "t3": {
+        "titulo": "Sem passagem pela Elaboração",
+        "etapa": "concluido",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "cadastradoPor": "beto",
+        "dataCadastro": "2026-11-04T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "concluido",
+            "dataHora": "2026-11-05T11:00:00"
+          }
+        ]
+      },
+      "t4": {
+        "titulo": "Ainda não concluída",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-08T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-08T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-08T09:00:00"
+          }
+        ]
+      },
+      "t5": {
+        "titulo": "Sem responsável em nenhuma passagem",
+        "etapa": "analise",
+        "responsavel": null,
+        "dataCadastro": "2026-11-09T08:00:00",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-09T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "montarHistoricoTarefas",
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "elaboracaoIniciadaDesde": 4,
+          "minutosElaboracao": 240
+        },
+        "t2": {},
+        "t3": {},
+        "t4": {},
+        "t5": {}
+      }
+    }
+  },
+  "entao": {
+    "saida": [
+      {
+        "tarefaId": 2,
+        "itemTipo": "tarefa",
+        "clienteNome": "Cliente de Teste",
+        "projetoTitulo": "Projeto de Teste",
+        "tarefaTitulo": "Passagem repetida pela mesma etapa",
+        "itens": [
+          {
+            "id": "2-lancamento",
+            "itemTipo": "tarefa",
+            "tarefaId": 2,
+            "colaboradorId": 5,
+            "colaboradorNome": "Adm",
+            "etapaId": null,
+            "etapaNome": "Atendimento",
+            "rawDataHoraAcao": "2026-11-03T10:30:00.000Z",
+            "dataHoraAcao": "03/11/2026, 07:30",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Passagem repetida pela mesma etapa",
+            "descricao": null
+          },
+          {
+            "id": "2-13",
+            "itemTipo": "tarefa",
+            "tarefaId": 2,
+            "colaboradorId": 4,
+            "colaboradorNome": "Caio",
+            "etapaId": 1,
+            "etapaNome": "Análise",
+            "rawDataHoraAcao": "2026-11-03T11:00:00.000Z",
+            "dataHoraAcao": "03/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Passagem repetida pela mesma etapa"
+          },
+          {
+            "id": "2-19",
+            "itemTipo": "tarefa",
+            "tarefaId": 2,
+            "colaboradorId": 4,
+            "colaboradorNome": "Caio",
+            "etapaId": 2,
+            "etapaNome": "Elaboração",
+            "rawDataHoraAcao": "2026-11-07T11:00:00.000Z",
+            "dataHoraAcao": "07/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Passagem repetida pela mesma etapa"
+          },
+          {
+            "id": "2-21",
+            "itemTipo": "tarefa",
+            "tarefaId": 2,
+            "colaboradorId": 3,
+            "colaboradorNome": "Bia",
+            "etapaId": 3,
+            "etapaNome": "Aprovação",
+            "rawDataHoraAcao": "2026-11-09T11:00:00.000Z",
+            "dataHoraAcao": "09/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Passagem repetida pela mesma etapa"
+          }
+        ],
+        "descricao": null,
+        "execucaoPrevistaMin": 0,
+        "testePrevistoMin": 0,
+        "execucaoRealizadaMin": 0,
+        "testeRealizadoMin": 0,
+        "desenvolvedorId": 4,
+        "desenvolvedorNome": "Caio",
+        "elaboracaoDeduzidaDe": null,
+        "aprovadorId": 3,
+        "aprovadorNome": "Bia",
+        "participantesIds": [
+          4,
+          3,
+          5
+        ],
+        "dataConclusao": "2026-11-09T11:00:00.000Z"
+      },
+      {
+        "tarefaId": 4,
+        "itemTipo": "tarefa",
+        "clienteNome": "Cliente de Teste",
+        "projetoTitulo": "Projeto de Teste",
+        "tarefaTitulo": "Ainda não concluída",
+        "itens": [
+          {
+            "id": "4-lancamento",
+            "itemTipo": "tarefa",
+            "tarefaId": 4,
+            "colaboradorId": 5,
+            "colaboradorNome": "Adm",
+            "etapaId": null,
+            "etapaNome": "Atendimento",
+            "rawDataHoraAcao": "2026-11-08T11:00:00.000Z",
+            "dataHoraAcao": "08/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Ainda não concluída",
+            "descricao": null
+          },
+          {
+            "id": "4-26",
+            "itemTipo": "tarefa",
+            "tarefaId": 4,
+            "colaboradorId": 1,
+            "colaboradorNome": "Ana",
+            "etapaId": 1,
+            "etapaNome": "Análise",
+            "rawDataHoraAcao": "2026-11-08T12:00:00.000Z",
+            "dataHoraAcao": "08/11/2026, 09:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Ainda não concluída"
+          },
+          {
+            "id": "4-elaboracao-deduzida",
+            "itemTipo": "tarefa",
+            "tarefaId": 4,
+            "colaboradorId": 1,
+            "colaboradorNome": "Ana",
+            "etapaId": null,
+            "etapaNome": "Elaboração",
+            "rawDataHoraAcao": "2026-11-08T12:00:00.000Z",
+            "dataHoraAcao": "08/11/2026, 09:00",
+            "observacao": "Sem passagem pela elaboração — creditado pela etapa Análise",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Ainda não concluída",
+            "descricao": null
+          }
+        ],
+        "descricao": null,
+        "execucaoPrevistaMin": 0,
+        "testePrevistoMin": 0,
+        "execucaoRealizadaMin": 0,
+        "testeRealizadoMin": 0,
+        "desenvolvedorId": 1,
+        "desenvolvedorNome": "Ana",
+        "elaboracaoDeduzidaDe": {
+          "id": "4-26",
+          "itemTipo": "tarefa",
+          "tarefaId": 4,
+          "colaboradorId": 1,
+          "colaboradorNome": "Ana",
+          "etapaId": 1,
+          "etapaNome": "Análise",
+          "rawDataHoraAcao": "2026-11-08T12:00:00.000Z",
+          "dataHoraAcao": "08/11/2026, 09:00",
+          "observacao": " ",
+          "clienteNome": "Cliente de Teste",
+          "projetoTitulo": "Projeto de Teste",
+          "tarefaTitulo": "Ainda não concluída"
+        },
+        "aprovadorId": null,
+        "aprovadorNome": null,
+        "participantesIds": [
+          1,
+          5
+        ],
+        "dataConclusao": "2026-11-08T12:00:00.000Z"
+      },
+      {
+        "tarefaId": 1,
+        "itemTipo": "tarefa",
+        "clienteNome": "Cliente de Teste",
+        "projetoTitulo": "Projeto de Teste",
+        "tarefaTitulo": "Tarefa concluída",
+        "itens": [
+          {
+            "id": "1-lancamento",
+            "itemTipo": "tarefa",
+            "tarefaId": 1,
+            "colaboradorId": 2,
+            "colaboradorNome": "Beto",
+            "etapaId": null,
+            "etapaNome": "Atendimento",
+            "rawDataHoraAcao": "2026-11-02T11:00:00.000Z",
+            "dataHoraAcao": "02/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Tarefa concluída",
+            "descricao": "Ajustar o cadastro"
+          },
+          {
+            "id": "1-2",
+            "itemTipo": "tarefa",
+            "tarefaId": 1,
+            "colaboradorId": 4,
+            "colaboradorNome": "Caio",
+            "etapaId": 1,
+            "etapaNome": "Análise",
+            "rawDataHoraAcao": "2026-11-02T12:00:00.000Z",
+            "dataHoraAcao": "02/11/2026, 09:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Tarefa concluída"
+          },
+          {
+            "id": "1-4-reservado",
+            "itemTipo": "tarefa",
+            "tarefaId": 1,
+            "colaboradorId": 1,
+            "colaboradorNome": "Ana",
+            "etapaId": null,
+            "etapaNome": "Reservado",
+            "rawDataHoraAcao": "2026-11-03T12:00:00.000Z",
+            "dataHoraAcao": "03/11/2026, 09:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Tarefa concluída"
+          },
+          {
+            "id": "1-4",
+            "itemTipo": "tarefa",
+            "tarefaId": 1,
+            "colaboradorId": 1,
+            "colaboradorNome": "Ana",
+            "etapaId": 2,
+            "etapaNome": "Elaboração",
+            "rawDataHoraAcao": "2026-11-04T13:00:00.000Z",
+            "dataHoraAcao": "04/11/2026, 10:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Tarefa concluída"
+          },
+          {
+            "id": "1-10",
+            "itemTipo": "tarefa",
+            "tarefaId": 1,
+            "colaboradorId": 2,
+            "colaboradorNome": "Beto",
+            "etapaId": 3,
+            "etapaNome": "Aprovação",
+            "rawDataHoraAcao": "2026-11-05T13:00:00.000Z",
+            "dataHoraAcao": "05/11/2026, 10:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Tarefa concluída"
+          },
+          {
+            "id": "1-11",
+            "itemTipo": "tarefa",
+            "tarefaId": 1,
+            "colaboradorId": 2,
+            "colaboradorNome": "Beto",
+            "etapaId": 4,
+            "etapaNome": "Concluído",
+            "rawDataHoraAcao": "2026-11-06T18:00:00.000Z",
+            "dataHoraAcao": "06/11/2026, 15:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Tarefa concluída"
+          }
+        ],
+        "descricao": "Ajustar o cadastro",
+        "execucaoPrevistaMin": 120,
+        "testePrevistoMin": 30,
+        "execucaoRealizadaMin": 240,
+        "testeRealizadoMin": 0,
+        "desenvolvedorId": 1,
+        "desenvolvedorNome": "Ana",
+        "elaboracaoDeduzidaDe": null,
+        "aprovadorId": 2,
+        "aprovadorNome": "Beto",
+        "participantesIds": [
+          4,
+          1,
+          2
+        ],
+        "dataConclusao": "2026-11-06T18:00:00.000Z"
+      },
+      {
+        "tarefaId": 3,
+        "itemTipo": "tarefa",
+        "clienteNome": "Cliente de Teste",
+        "projetoTitulo": "Projeto de Teste",
+        "tarefaTitulo": "Sem passagem pela Elaboração",
+        "itens": [
+          {
+            "id": "3-lancamento",
+            "itemTipo": "tarefa",
+            "tarefaId": 3,
+            "colaboradorId": 2,
+            "colaboradorNome": "Beto",
+            "etapaId": null,
+            "etapaNome": "Atendimento",
+            "rawDataHoraAcao": "2026-11-04T11:00:00.000Z",
+            "dataHoraAcao": "04/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Sem passagem pela Elaboração",
+            "descricao": null
+          },
+          {
+            "id": "3-23",
+            "itemTipo": "tarefa",
+            "tarefaId": 3,
+            "colaboradorId": 4,
+            "colaboradorNome": "Caio",
+            "etapaId": 1,
+            "etapaNome": "Análise",
+            "rawDataHoraAcao": "2026-11-04T12:00:00.000Z",
+            "dataHoraAcao": "04/11/2026, 09:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Sem passagem pela Elaboração"
+          },
+          {
+            "id": "3-elaboracao-deduzida",
+            "itemTipo": "tarefa",
+            "tarefaId": 3,
+            "colaboradorId": 4,
+            "colaboradorNome": "Caio",
+            "etapaId": null,
+            "etapaNome": "Elaboração",
+            "rawDataHoraAcao": "2026-11-04T12:00:00.000Z",
+            "dataHoraAcao": "04/11/2026, 09:00",
+            "observacao": "Sem passagem pela elaboração — creditado pela etapa Análise",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Sem passagem pela Elaboração",
+            "descricao": null
+          },
+          {
+            "id": "3-24",
+            "itemTipo": "tarefa",
+            "tarefaId": 3,
+            "colaboradorId": 4,
+            "colaboradorNome": "Caio",
+            "etapaId": 4,
+            "etapaNome": "Concluído",
+            "rawDataHoraAcao": "2026-11-05T14:00:00.000Z",
+            "dataHoraAcao": "05/11/2026, 11:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "Projeto de Teste",
+            "tarefaTitulo": "Sem passagem pela Elaboração"
+          }
+        ],
+        "descricao": null,
+        "execucaoPrevistaMin": 0,
+        "testePrevistoMin": 0,
+        "execucaoRealizadaMin": 0,
+        "testeRealizadoMin": 0,
+        "desenvolvedorId": 4,
+        "desenvolvedorNome": "Caio",
+        "elaboracaoDeduzidaDe": {
+          "id": "3-23",
+          "itemTipo": "tarefa",
+          "tarefaId": 3,
+          "colaboradorId": 4,
+          "colaboradorNome": "Caio",
+          "etapaId": 1,
+          "etapaNome": "Análise",
+          "rawDataHoraAcao": "2026-11-04T12:00:00.000Z",
+          "dataHoraAcao": "04/11/2026, 09:00",
+          "observacao": " ",
+          "clienteNome": "Cliente de Teste",
+          "projetoTitulo": "Projeto de Teste",
+          "tarefaTitulo": "Sem passagem pela Elaboração"
+        },
+        "aprovadorId": null,
+        "aprovadorNome": null,
+        "participantesIds": [
+          4,
+          2
+        ],
+        "dataConclusao": "2026-11-05T14:00:00.000Z"
+      }
+    ]
+  }
+}

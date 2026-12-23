@@ -1,0 +1,233 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Não regressão do Histórico de Atendimentos, visão Agrupada (M01-104): eventos fixos, montados com as opções da tela (somenteConcluidas false, tipoItem 'atendimento') e todos os eventos de cada atendimento. A saída em entao.saida foi gerada uma vez, com o useItensAgrupados da main antes da extração (Frontend/testes/referencias/gerar.mjs; origem em Frontend/testes/referencias/origem.json), e é comparada por igualdade completa. Não regere. Hoje os abertos (a2, nunca concluído, e a4, reaberto) não saem na visão Agrupada: a saída de referência guarda isso como está (notas/desenvolvedor-M01e.md).",
+  "cenario": "M01-104",
+  "regras": [],
+  "descricao": "o Histórico de Atendimentos agrupado sai igual ao de antes da extração",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "titulo": "Atendimento concluído",
+        "descricao": "Dúvida no relatório",
+        "cadastradoPor": "beto",
+        "dataCadastro": "2026-11-03T08:00:00",
+        "inicio": "2026-11-04T09:00:00",
+        "fim": "2026-11-04T10:30:00",
+        "colaboradores": [
+          "bia"
+        ],
+        "status": "R",
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-11-04T10:40:00",
+        "observacaoConclusao": "Resolvido por telefone",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "observacao": "Resolvido por telefone",
+            "dataHora": "2026-11-04T10:40:00"
+          }
+        ]
+      },
+      "a2": {
+        "titulo": "Atendimento aberto",
+        "inicio": "2026-11-20T14:00:00",
+        "colaboradores": [
+          "caio"
+        ],
+        "status": "A",
+        "historico": []
+      },
+      "a3": {
+        "titulo": "Atendimento concluído duas vezes",
+        "cadastradoPor": "ana",
+        "dataCadastro": "2026-11-05T08:00:00",
+        "inicio": "2026-11-06T09:00:00",
+        "fim": "2026-11-06T10:00:00",
+        "colaboradores": [
+          "ana"
+        ],
+        "status": "R",
+        "concluidoPor": "ana",
+        "dataHoraConclusao": "2026-11-08T16:00:00",
+        "observacaoConclusao": "Resolvido",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "ana",
+            "dataHora": "2026-11-06T10:00:00"
+          },
+          {
+            "tipo": "R",
+            "colaborador": "ana",
+            "observacao": "Cliente voltou a ligar",
+            "dataHora": "2026-11-07T09:00:00"
+          },
+          {
+            "tipo": "C",
+            "colaborador": "ana",
+            "observacao": "Resolvido",
+            "dataHora": "2026-11-08T16:00:00"
+          }
+        ]
+      },
+      "a4": {
+        "titulo": "Atendimento reaberto",
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "colaboradores": [
+          "beto"
+        ],
+        "status": "A",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "beto",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "R",
+            "colaborador": "beto",
+            "dataHora": "2026-11-12T08:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "montarHistoricoAtendimentos"
+  },
+  "entao": {
+    "saida": [
+      {
+        "tarefaId": "atendimento-3",
+        "itemTipo": "atendimento",
+        "clienteNome": "Cliente de Teste",
+        "projetoTitulo": "—",
+        "tarefaTitulo": "Atendimento concluído duas vezes",
+        "itens": [
+          {
+            "id": "atendimento-3-lancamento",
+            "itemTipo": "atendimento",
+            "tarefaId": "atendimento-3",
+            "colaboradorId": 1,
+            "colaboradorNome": "Ana",
+            "etapaId": null,
+            "etapaNome": "Atendimento",
+            "rawDataHoraAcao": "2026-11-05T11:00:00.000Z",
+            "dataHoraAcao": "05/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "—",
+            "tarefaTitulo": "Atendimento concluído duas vezes",
+            "descricao": null
+          },
+          {
+            "id": "atendimento-3",
+            "itemTipo": "atendimento",
+            "tarefaId": "atendimento-3",
+            "colaboradorId": 1,
+            "colaboradorNome": "Ana",
+            "etapaId": null,
+            "etapaNome": "Atendimento Concluído",
+            "rawDataHoraAcao": "2026-11-08T19:00:00.000Z",
+            "dataHoraAcao": "08/11/2026, 16:00",
+            "observacao": "Resolvido",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "—",
+            "tarefaTitulo": "Atendimento concluído duas vezes",
+            "descricao": null,
+            "concluidoPorId": 1,
+            "concluidoPorNome": "Ana",
+            "participantesIds": [
+              1
+            ],
+            "lancadoPorColaboradorId": 1,
+            "lancadoPorNome": "Ana",
+            "lancadoPorData": "2026-11-05T11:00:00.000Z",
+            "duracaoAgendadaMin": 60
+          }
+        ],
+        "descricao": null,
+        "execucaoPrevistaMin": 0,
+        "testePrevistoMin": 0,
+        "execucaoRealizadaMin": 0,
+        "testeRealizadoMin": 0,
+        "duracaoAgendadaMin": 60,
+        "desenvolvedorId": 1,
+        "desenvolvedorNome": "Ana",
+        "aprovadorId": null,
+        "aprovadorNome": null,
+        "participantesIds": [
+          1
+        ],
+        "dataConclusao": "2026-11-08T19:00:00.000Z"
+      },
+      {
+        "tarefaId": "atendimento-1",
+        "itemTipo": "atendimento",
+        "clienteNome": "Cliente de Teste",
+        "projetoTitulo": "—",
+        "tarefaTitulo": "Atendimento concluído",
+        "itens": [
+          {
+            "id": "atendimento-1-lancamento",
+            "itemTipo": "atendimento",
+            "tarefaId": "atendimento-1",
+            "colaboradorId": 2,
+            "colaboradorNome": "Beto",
+            "etapaId": null,
+            "etapaNome": "Atendimento",
+            "rawDataHoraAcao": "2026-11-03T11:00:00.000Z",
+            "dataHoraAcao": "03/11/2026, 08:00",
+            "observacao": " ",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "—",
+            "tarefaTitulo": "Atendimento concluído",
+            "descricao": "Dúvida no relatório"
+          },
+          {
+            "id": "atendimento-1",
+            "itemTipo": "atendimento",
+            "tarefaId": "atendimento-1",
+            "colaboradorId": 3,
+            "colaboradorNome": "Bia",
+            "etapaId": null,
+            "etapaNome": "Atendimento Concluído",
+            "rawDataHoraAcao": "2026-11-04T13:40:00.000Z",
+            "dataHoraAcao": "04/11/2026, 10:40",
+            "observacao": "Resolvido por telefone",
+            "clienteNome": "Cliente de Teste",
+            "projetoTitulo": "—",
+            "tarefaTitulo": "Atendimento concluído",
+            "descricao": "Dúvida no relatório",
+            "concluidoPorId": 3,
+            "concluidoPorNome": "Bia",
+            "participantesIds": [
+              3
+            ],
+            "lancadoPorColaboradorId": 2,
+            "lancadoPorNome": "Beto",
+            "lancadoPorData": "2026-11-03T11:00:00.000Z",
+            "duracaoAgendadaMin": 90
+          }
+        ],
+        "descricao": "Dúvida no relatório",
+        "execucaoPrevistaMin": 0,
+        "testePrevistoMin": 0,
+        "execucaoRealizadaMin": 0,
+        "testeRealizadoMin": 0,
+        "duracaoAgendadaMin": 90,
+        "desenvolvedorId": 3,
+        "desenvolvedorNome": "Bia",
+        "aprovadorId": null,
+        "aprovadorNome": null,
+        "participantesIds": [
+          3,
+          2
+        ],
+        "dataConclusao": "2026-11-04T13:40:00.000Z"
+      }
+    ]
+  }
+}
