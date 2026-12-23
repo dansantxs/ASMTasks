@@ -28,8 +28,9 @@
   },
   "verificacao": [],
   "testes": [
-    "dotnet build Backend/ASMTasks-Backend.sln",
-    "npm --prefix Frontend run build"
+    "dotnet test Backend/ASMTasks-Backend.sln",
+    "npm --prefix Frontend run build",
+    "npm --prefix Frontend test"
   ],
   "casosObrigatorios": [
     "permissão negada: quem não é o responsável nem administrador (ETP-03, ETP-15)",
@@ -66,10 +67,11 @@
     ],
     "desenvolvedor": [
       "Seguir specs/convencoes/codigo.md",
-      "Rodar os dois builds antes de devolver"
+      "Rodar os comandos de `testes` antes de devolver (na nuvem, os de `specs/processo.md`, \"Testes na nuvem\")"
     ],
     "testador": [
-      "Enquanto não houver projeto de testes (issue #28), registrar na coluna Teste a verificação manual: tela, passos e data"
+      "Regra de negócio se testa por caso: escrever Testes/casos/<área>/<cenário>.json no formato de Testes/casos/caso.schema.json (ADR 0002), com a camada de cada parte do entao em Testes/casos/camadas.json",
+      "Apontar a coluna Teste para o caso (`<camada> · Testes/casos/<área>/<cenário>.json`) ou, na infraestrutura, para o teste (`Backend/API.Testes/<Arquivo>.cs › <Método>`, `Frontend/testes/<arquivo>.test.js › <nome>`); verificação manual (tela, passos e data) só para o que não tem teste automatizado"
     ],
     "revisor": [
       "Conferir que o PR não depende do nome de etapa ou setor sem registrar em \"Dependências do cadastro\" da spec de domínio"

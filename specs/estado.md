@@ -4,12 +4,13 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M01: PR de spec e design (G2).
+- M01a: infraestrutura de testes (backend xUnit + SQL Server em container, frontend Vitest, casos
+  em `Testes/casos/`, CI).
 
 ## Marco atual
 
-**M01 — Testes automatizados** (#28), aguardando o G2. Spec e design em
-`specs/marcos/M01-testes-automatizados/`. Depois do G2: M01a (infraestrutura), na ordem a → g.
+**M01 — Testes automatizados** (#28). Spec e design aprovados no G2 (PR #44), em
+`specs/marcos/M01-testes-automatizados/`. Em revisão: M01a. Depois: M01b a M01g, nessa ordem.
 
 ## Próximos marcos já combinados
 

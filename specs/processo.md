@@ -45,12 +45,29 @@ do projeto:
 
 ## Testes
 
-Ainda não há projeto de testes automatizados (issue #28). Enquanto isso:
+Os testes automatizados seguem o [ADR 0002](adr/0002-testes-automatizados.md) e entram em
+`testes` no `.claude/fabrica.json`. Na raiz do repositório:
 
-- `testes` no `.claude/fabrica.json` são os dois builds que o CI roda.
-- A coluna **Teste** dos cenários registra a verificação manual: tela, passos e data.
-- Quando o projeto de testes existir, o comando dele entra em `testes` e os cenários passam a
-  apontar para o teste (`Projeto/Arquivo › Metodo`).
+```bash
+dotnet test Backend/ASMTasks-Backend.sln
+npm --prefix Frontend run build
+npm --prefix Frontend test
+```
+
+- **Pré-requisitos:** .NET 9 SDK, Node.js 20.19+ ou 22.12+ (exigência do Vite dos testes) com o `npm ci` em `Frontend`, e o **Docker em
+  execução** para os testes de banco (trait `Categoria=Banco`), que sobem sozinhos um SQL Server
+  em container e criam um banco novo a partir do `schema.sql`. Não usam o banco de produção nem
+  dado pré-existente. Detalhes e a variável `ASMTASKS_TESTES_SQL`: `GUIA-POWERSHELL.md`, seção 8.
+- **Onde ficam:** casos das regras em `Testes/casos/<área>/<cenário>.json` (formato em
+  `Testes/casos/caso.schema.json`; camada de cada parte do `entao` em `Testes/casos/camadas.json`);
+  executor e testes do backend em `Backend/API.Testes/`; do frontend em `Frontend/testes/`.
+  Convenções: `specs/convencoes/codigo.md`, seção Testes.
+- **CI:** os workflows `backend-ci.yml` e `frontend-ci.yml` rodam os testes depois do build e
+  disparam também quando muda `Testes/**`; o check do PR fica vermelho se um teste falha.
+- **Coluna Teste dos cenários:** `<camada> · Testes/casos/<área>/<cenário>.json` (camada `backend`,
+  `frontend` ou `backend + frontend`); teste de infraestrutura, fora dos casos:
+  `Backend/API.Testes/<Arquivo>.cs › <Método>` ou `Frontend/testes/<arquivo>.test.js › <nome>`.
+  A verificação manual (tela, passos e data) fica só para o que não tem teste automatizado.
 
 ## Versão
 
@@ -70,3 +87,18 @@ Nas sessões do Claude Code na nuvem, `gh issue` e `gh pr` são recusados (só `
 Os comandos da fábrica que usam esses dois (`/fabrica:roadmap`, `/fabrica:marco`, `/fabrica:pr`)
 rodam melhor numa sessão local (VS Code ou terminal). Na nuvem, o orquestrador usa o `gh api`
 para a mesma operação.
+
+**Testes na nuvem (exceção ao `testes`).** O script de setup da sessão instala o SDK do .NET 10
+(pelo apt; sem o runtime 9) e roda o `npm ci` do frontend; não há daemon do Docker. Ali o
+orquestrador roda, no lugar dos comandos de `testes`:
+
+```bash
+DOTNET_ROLL_FORWARD=Major dotnet test Backend/ASMTasks-Backend.sln --filter "Categoria!=Banco"
+npm --prefix Frontend run build
+npm --prefix Frontend test
+```
+
+O `DOTNET_ROLL_FORWARD=Major` faz o assembly `net9.0` rodar no runtime 10 e vale **só** nesse
+comando (não vai para o `.csproj` nem para o CI). Os testes de banco valem pelo check de CI do
+PR: o orquestrador avança das etapas 4 e 5 com esses comandos saindo 0 e só pede o G3 com o
+check do backend verde.

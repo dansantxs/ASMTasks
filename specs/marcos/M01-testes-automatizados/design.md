@@ -274,3 +274,10 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   nuvem com .NET 10 e sem Docker (comando da nuvem com `DOTNET_ROLL_FORWARD=Major` e filtro
   `Categoria!=Banco`; testes de banco pelo check de CI), M01-103 e M01-104 no M01e com a saída de
   referência guardada antes da extração, e o M01g como último PR.
+- 23/12 — **M01a** (infraestrutura; M01-01 a M01-05). Desvios de implementação, sem mudar D:
+  `xunit.v3.mtp-off` no lugar do `xunit.v3` (o normal faz o `dotnet test` abortar no SDK 10 da
+  nuvem); Vitest 4 (o 5 exige Node 22.12+, e o CI usa Node 20); `package-lock.json` gerado com o
+  npm 11 (o npm 10 deu erro interno; o `npm ci` do npm 10 instala o arquivo). Novo
+  `Testes/casos/cadastro-padrao.json`: o cadastro básico que vale antes do `dado` de cada caso,
+  complementando o "cada caso monta o próprio cadastro" do ADR 0002, item 4. O `CLAUDE.md` foi
+  trocado pelo orquestrador com o aval dado no merge do PR #44. Testes de banco (3) só pelo CI.
