@@ -4,16 +4,23 @@ on:
   push:
     paths:
       - 'Backend/**'
+      - 'Testes/**'
       - '.github/workflows/backend-ci.yml'
   pull_request:
     paths:
       - 'Backend/**'
+      - 'Testes/**'
       - '.github/workflows/backend-ci.yml'
 
 jobs:
   build:
     name: Build & Restore
     runs-on: ubuntu-latest
+
+    # O controller grava DateTime.Now e as consultas usam GETDATE(): o processo de teste roda no
+    # mesmo fuso do container do SQL Server (design do M01, "Fuso").
+    env:
+      TZ: America/Sao_Paulo
 
     steps:
       - uses: actions/checkout@v4
@@ -28,3 +35,8 @@ jobs:
 
       - name: Build
         run: dotnet build Backend/ASMTasks-Backend.sln --no-restore --configuration Release
+
+      # Todos os testes, inclusive os de banco (Categoria=Banco): o runner tem Docker, e o
+      # Testcontainers sobe o SQL Server (ADR 0002, itens 3 e 10).
+      - name: Test
+        run: dotnet test Backend/ASMTasks-Backend.sln --no-build --configuration Release --logger "console;verbosity=normal"
