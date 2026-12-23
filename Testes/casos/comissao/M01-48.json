@@ -1,21 +1,28 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Ana com t1 e t2 e Caio com t3, a mais recente, que por isso chega primeiro na montagem. As seções saem por nome (Ana, Caio) e a numeração recomeça em 1 em cada seção.",
+  "$comentario": "Ana com t1 e t2 e Caio com t3, a mais recente, que por isso chega primeiro na montagem. As seções saem por nome (Ana, Caio) e a numeração recomeça em 1 em cada seção. Ana é recadastrada como anaDepois, com id maior que o de Caio: a ordem por nome e a por id discordam.",
   "cenario": "M01-48",
   "regras": [
     "COM-19"
   ],
   "descricao": "as seções saem em ordem alfabética e os itens de cada uma são numerados a partir de 1",
   "dado": {
+    "colaboradores": {
+      "ana": null,
+      "anaDepois": {
+        "nome": "Ana",
+        "setor": "desenvolvimento"
+      }
+    },
     "tarefas": {
       "t1": {
         "etapa": "concluido",
-        "responsavel": "ana",
+        "responsavel": "anaDepois",
         "setor": "desenvolvimento",
         "historico": [
           {
             "tipo": "A",
-            "colaborador": "ana",
+            "colaborador": "anaDepois",
             "dataHora": "2026-11-02T09:00:00"
           },
           {
@@ -25,7 +32,7 @@
           },
           {
             "tipo": "E",
-            "colaborador": "ana",
+            "colaborador": "anaDepois",
             "etapa": "concluido",
             "dataHora": "2026-11-05T10:00:00"
           }
@@ -33,12 +40,12 @@
       },
       "t2": {
         "etapa": "concluido",
-        "responsavel": "ana",
+        "responsavel": "anaDepois",
         "setor": "desenvolvimento",
         "historico": [
           {
             "tipo": "A",
-            "colaborador": "ana",
+            "colaborador": "anaDepois",
             "dataHora": "2026-11-06T09:00:00"
           },
           {
@@ -48,7 +55,7 @@
           },
           {
             "tipo": "E",
-            "colaborador": "ana",
+            "colaborador": "anaDepois",
             "etapa": "concluido",
             "dataHora": "2026-11-10T10:00:00"
           }
@@ -94,7 +101,7 @@
     ],
     "secoes": [
       {
-        "colaborador": "ana",
+        "colaborador": "anaDepois",
         "itens": [
           "t1",
           "t2"

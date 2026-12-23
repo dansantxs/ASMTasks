@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Zeta Comércio Ltda (fantasia Alfa Lojas) e Beta Serviços (fantasia Beta), cada um com uma tarefa de Ana (t1 Zeta, t2 Beta) e um atendimento de Caio (a1 Zeta, a2 Beta). A tarefa resolve o nome pelo que vem no histórico e o atendimento pelo cadastro: os dois caminhos são conferidos. As datas vão contra a ordem esperada numa das seções em cada configuração, para a data não decidir no lugar do cliente.",
+  "$comentario": "Zeta Comércio Ltda (fantasia Alfa Lojas) e Beta Serviços (fantasia Beta), cada um com uma tarefa de Ana (t1 Zeta, t2 Beta) e um atendimento de Caio (a1 Zeta, a2 Beta). A tarefa resolve o nome pelo que vem no histórico e o atendimento pelo cadastro: os dois caminhos são conferidos. As datas vão contra a ordem esperada numa das seções em cada configuração, para a data não decidir no lugar do cliente. Delta Ltda não tem nome fantasia (t3 e a3): nas duas configurações aparece a razão social.",
   "cenario": "M01-50",
   "regras": [
     "COM-19"
@@ -15,6 +15,9 @@
       "beta": {
         "nome": "Beta Serviços",
         "nomeFantasia": "Beta"
+      },
+      "delta": {
+        "nome": "Delta Ltda"
       }
     },
     "projetos": {
@@ -25,6 +28,10 @@
       "pBeta": {
         "titulo": "Projeto Beta",
         "cliente": "beta"
+      },
+      "pDelta": {
+        "titulo": "Projeto Delta",
+        "cliente": "delta"
       }
     },
     "tarefas": {
@@ -75,6 +82,30 @@
             "dataHora": "2026-11-10T10:00:00"
           }
         ]
+      },
+      "t3": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "pDelta",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-07T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-07T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "concluido",
+            "dataHora": "2026-11-08T10:00:00"
+          }
+        ]
       }
     },
     "atendimentos": {
@@ -113,6 +144,24 @@
             "dataHora": "2026-11-12T10:00:00"
           }
         ]
+      },
+      "a3": {
+        "cliente": "delta",
+        "colaboradores": [
+          "caio"
+        ],
+        "inicio": "2026-11-16T09:00:00",
+        "fim": "2026-11-16T10:00:00",
+        "status": "R",
+        "concluidoPor": "caio",
+        "dataHoraConclusao": "2026-11-16T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "caio",
+            "dataHora": "2026-11-16T10:00:00"
+          }
+        ]
       }
     }
   },
@@ -144,6 +193,12 @@
       },
       "a2": {
         "cliente": "Beta Serviços"
+      },
+      "t3": {
+        "cliente": "Delta Ltda"
+      },
+      "a3": {
+        "cliente": "Delta Ltda"
       }
     },
     "secoes": [
@@ -151,6 +206,7 @@
         "colaborador": "ana",
         "itens": [
           "t2",
+          "t3",
           "t1"
         ]
       },
@@ -158,6 +214,7 @@
         "colaborador": "caio",
         "itens": [
           "a2",
+          "a3",
           "a1"
         ]
       }
@@ -176,6 +233,12 @@
           },
           "a2": {
             "cliente": "Beta"
+          },
+          "t3": {
+            "cliente": "Delta Ltda"
+          },
+          "a3": {
+            "cliente": "Delta Ltda"
           }
         },
         "secoes": [
@@ -183,14 +246,16 @@
             "colaborador": "ana",
             "itens": [
               "t1",
-              "t2"
+              "t2",
+              "t3"
             ]
           },
           {
             "colaborador": "caio",
             "itens": [
               "a1",
-              "a2"
+              "a2",
+              "a3"
             ]
           }
         ]
