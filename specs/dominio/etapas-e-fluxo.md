@@ -123,6 +123,11 @@ o trabalho". Detalhes e exemplos em
 
 ## Perguntas em aberto
 
+- **Colaborador do `I` e do `P`.** A tabela "Eventos do histórico da tarefa" diz que o `I` não grava
+  colaborador e que o `P` grava o responsável que pausou. O código (`ProjetosController.IniciarTarefa`
+  e `PausarTarefa`) grava quem está logado nos dois: um administrador que inicia ou pausa a tarefa
+  de outra pessoa aparece como colaborador do evento. Achado no M01c; falta o Daniel decidir qual
+  lado vale.
 - **ETP-15, ETP-04 e ETP-07 só no frontend.** O servidor confere só ETP-03 ao mover: pela API, um
   não administrador tira do Atendimento uma tarefa sem responsável ou devolve para lá uma dele, e
   o servidor não força "sem responsável" ao voltar para o Atendimento nem "só Suporte" no teste.

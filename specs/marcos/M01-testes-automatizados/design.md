@@ -287,3 +287,10 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   deixando quem não é administrador devolver ao Atendimento (devolução do testador). O
   `handleDragEnd` chama a função, sem mudança de comportamento. A ação `arrastar` passou a rodar
   também no backend, que confere o recorte implícito (ADR 0002, item 8).
+- 23/12 — **M01c** (Kanban, situação da tarefa; M01-85 a M01-99). Extração de `faixasDaColuna`
+  (ETP-09) de `ColunaKanban` para `Frontend/src/utils/situacaoTarefa.js`, sem mudar comportamento
+  (D6). Novidades no formato dos casos: o `dado` pode trazer o histórico já gravado da tarefa
+  (`dado.tarefas.<chave>.historico`), e a parte `tarefas` do `entao` confere o estado de todas as
+  tarefas do caso depois da ação. ETP-10 é conferida só no servidor (o cartão exibe o texto da API).
+  Divergência achada: o `I` e o `P` gravam quem está logado; registrada em "Perguntas em aberto" de
+  `etapas-e-fluxo.md`, sem mudar regra nem código.

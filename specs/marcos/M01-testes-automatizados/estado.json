@@ -1,25 +1,45 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "IMPLEMENTANDO",
+  "etapa": "AGUARDANDO_MERGE",
   "branch": "feat/M01c-kanban-status",
   "pr": {
     "id": null,
     "numero": null
   },
-  "feitos": [],
+  "feitos": [
+    {
+      "pr": "M01a",
+      "numero": 45,
+      "cenarios": "M01-01 a M01-05"
+    },
+    {
+      "pr": "M01b",
+      "numero": 46,
+      "cenarios": "M01-55 a M01-69, M01-100 a M01-102"
+    }
+  ],
   "contadores": {
     "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 0
+    "rodadasNoPr": 1
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
   ],
   "portoes": {
     "G1": "\"pode seguir a recomendação, M01 testes automatizados\" (Daniel, 2026-12-23)",
-    "G2": "PR #44 mesclado (2026-12-23)"
+    "G2": "PR #44 mesclado (2026-12-23)",
+    "G3": [
+      "M01a: PR #45 mesclado (2026-12-23)",
+      "M01b: PR #46 mesclado (2026-12-23)"
+    ]
   },
-  "ressalvas": [],
+  "ressalvas": [
+    "Para o decisor: o I e o P gravam quem está logado (ProjetosController.IniciarTarefa/PausarTarefa), divergindo da tabela de eventos de etapas-e-fluxo.md; registrado em Perguntas em aberto.",
+    "Testador: divergência com a spec de domínio — o I e o P gravam quem está logado; a tabela de eventos diz que o I não grava colaborador e que o P grava o responsável que pausou.",
+    "Testador: ETP-14 conta também tarefas em andamento de projetos concluídos ou inativos; a spec de domínio não diz se deve.",
+    "Testador: os testes não cobrem o ColunaKanban desenhando as faixas (teste de tela fora de escopo)."
+  ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }
