@@ -58,7 +58,7 @@ Kanban mostra).
 | M02-09 | Uma tarefa sem responsável na Análise (fora do Atendimento) | O resumo abre | Ela é contada numa linha "Sem responsável", que fica depois de todos os colaboradores (CA-3) | — |
 | M02-10 | O exemplo da spec antiga: Ana 2 na Análise e 5 na Elaboração, Bruno 3 na Elaboração e 1 na Aprovação, uma sem responsável na Análise | O resumo abre | A última linha é a de totais: Análise 3, Elaboração 8, Aprovação 1 e total geral 12 (CA-4) | — |
 | M02-11 | Ana sem nenhuma tarefa na Aprovação | O resumo abre | O cruzamento de Ana com a Aprovação mostra "—", e não "0" (CA-5) | — |
-| M02-12 | Ana com 5 tarefas na Elaboração: 2 nunca iniciadas (Reservadas, ETP-09) e 3 já iniciadas | A pessoa passa o mouse sobre o 5 | Aparece a divisão pelas faixas da coluna: "Reservado" 2 e "Em elaboração" 3 (já iniciadas, qualquer status), que somam o número (CA-6, decisão P1) | — |
+| M02-12 | Ana com 5 tarefas na Elaboração: 2 nunca iniciadas (Reservadas, ETP-09) e 3 já iniciadas, das quais uma em andamento, uma pausada e uma ociosa (ETP-10) | A pessoa passa o mouse sobre o 5 | Aparece a divisão pelas faixas da coluna: "Reservado" 2 e "Em elaboração" 3; as três iniciadas contam em "Em elaboração", qualquer que seja o status, e a divisão soma o número (CA-6, decisão P1) | — |
 | M02-13 | Ana com tarefas na Análise | A pessoa passa o mouse sobre o número da Análise | Não aparece a divisão Reservado / demais: ela é só da etapa de elaboração (CA-6) | — |
 | M02-14 | Uma etapa inativa no cadastro com tarefas de Ana | O resumo abre | A etapa não vira coluna e essas tarefas não entram no total de Ana, como no quadro, que não mostra a coluna (CA-1, CA-9) | — |
 | M02-15 | Um colaborador inativo que ainda é responsável por uma tarefa na Análise | O resumo abre | Ele aparece com a sua linha, como aparece hoje no filtro de colaborador do quadro (CA-2) | — |
@@ -100,6 +100,7 @@ escolhido.
 | M02-60 | Tarefas de Ana e Caio no cliente Alfa e de Duda no cliente Beta | A pessoa filtra pelo cliente Alfa | O quadro mostra só as tarefas do cliente Alfa, e o filtro de Colaborador passa a listar só Ana e Caio (mais "Sem responsável", se houver tarefa sem responsável no recorte): a cascata cliente → colaborador continua (item I da 1.14.0) | — |
 | M02-61 | O quadro filtrado pelo cliente Alfa e por Ana | A pessoa tira o filtro de cliente | O filtro de Colaborador volta a listar os ativos e os inativos que têm tarefa no quadro, e Ana continua escolhida | — |
 | M02-62 | Caio, que não é administrador, com o filtro de cliente Alfa | Caio clica em "Limpar filtros" | O filtro de cliente fica vazio e o de colaborador volta ao padrão (só Caio); o botão "Limpar filtros" só aparece quando o filtro de cliente ou o de colaborador sai do padrão | — |
+| M02-67 | Adm com o filtro de cliente Alfa (e o de colaborador no padrão ao abrir, só Adm) | Adm clica em "Limpar filtros" | O filtro de cliente fica vazio e o de colaborador fica sem ninguém escolhido ("Todos"), e o quadro mostra as tarefas de todos os colaboradores; é o comportamento de hoje, que não muda | — |
 | M02-63 | A pessoa tinha um projeto escolhido no filtro antes da mudança | Ela abre o Kanban depois da mudança (inclusive recarregando a página) | O quadro abre sem erro, sem filtro de projeto aplicado, com todas as tarefas que os filtros de Colaborador e Cliente permitem (#38) | — |
 | M02-64 | O Kanban aberto | A pessoa segue o tour da tela até o passo "Filtros" | O texto fala dos filtros de colaborador e cliente e não cita mais o de projeto | — |
 | M02-65 | O cliente Alfa com razão social "Alfa Comércio Ltda" e nome fantasia "Alfa", e a configuração "Exibição do nome do cliente" em nome fantasia | A pessoa abre o filtro de Cliente | O cliente aparece como "Alfa"; com a configuração em razão social, como "Alfa Comércio Ltda" (comportamento de hoje, que continua sem o filtro de Projeto) | — |
@@ -152,6 +153,7 @@ escolhido.
 | M02-55 | Três tarefas alteráveis; a segunda é recusada pelo servidor (por exemplo, Ana a pegou antes de o quadro se atualizar, e quem troca não é administrador) | A pessoa confirma | A primeira e a terceira são trocadas, e o aviso final diz quantas foram trocadas e qual ficou, com o motivo do servidor (CA-10, como em ETP-16) | — |
 | M02-56 | Todas as tarefas enviadas são recusadas pelo servidor | A pessoa confirma | Nenhuma muda, e o aviso final diz que nenhuma foi trocada, com o motivo de cada uma (CA-10) | — |
 | M02-57 | A troca em lote terminou | O aviso final aparece | A seleção está limpa e o quadro mostra os novos responsáveis (CA-11) | — |
+| M02-66 | Adm marca duas tarefas de Ana na Análise | Adm confirma com Ana | O confirmar estava habilitado, nenhuma tarefa é enviada, nada é gravado no histórico, e o aviso final diz "Nenhuma tarefa precisou mudar: todas já estavam com Ana." (decisão P7) | — |
 | M02-58 | Uma tarefa de Ana trocada para Caio no lote por Adm | A pessoa abre o detalhe dela | O histórico mostra a troca como a de uma tarefa só: uma ação "Adm passou a tarefa para Caio", feita por quem confirmou o lote (linha do tempo legível) | — |
 
 ## 3. Fora de escopo
@@ -161,7 +163,7 @@ escolhido.
 - Tirar o responsável de várias tarefas de uma vez (decisão do Daniel na spec antiga).
 - Outras ações em lote: excluir, mudar prioridade, iniciar ou pausar.
 - Conferir no servidor, na troca de responsável, ETP-04 (Atendimento sem responsável) e ETP-07
-  (teste só com o Suporte). Hoje `TrocarColaborador` confere só ETP-03, como o mover (issue #41,
+  (teste só com o Suporte). Hoje a troca de responsável no servidor confere só ETP-03, como o mover (issue #41,
   dentro de "Regras de negócio no servidor", #43). O lote segue a troca de uma tarefa só e confere
   essas duas regras na tela.
 - Igualar o `P` da troca de responsável (ETP-17) ao do diálogo de mover (ETP-05): issue #42 (decisão P2).
@@ -172,8 +174,8 @@ escolhido.
 - ETP-09 com o início feito fora da Elaboração: a contagem de Reservadas do resumo segue o quadro
   e herda o problema conhecido, que tem mudança própria
   (`specs/mudancas/2026-10-30-reservado-so-inicio-na-elaboracao`).
-- Filtro de colaborador do **Início**: é de outra tela (`dashboard`), não é compartilhado com o
-  Kanban e não afeta o resumo. O filtro de colaborador do Kanban está em M02-16, M02-17, M02-21 e M02-60 a M02-62.
+- Filtro de colaborador do **Início**: é de outra tela (o Início), não é compartilhado com o
+  Kanban e não afeta o resumo. O filtro de colaborador do Kanban está em M02-16, M02-17, M02-21, M02-60 a M02-62 e M02-67.
 - Nome do cliente conforme a configuração "Exibição do nome do cliente" no resumo e no lote: não
   se aplica. O resumo não mostra cliente (só usa o filtro de cliente, coberto em M02-65), e o diálogo do lote
   lista as tarefas pelo título, como o diálogo de mover.
@@ -199,20 +201,26 @@ Entram na spec de domínio no fechamento do marco (`aoConcluirMarco`), com estes
   obrigatório escolher alguém (não há "Sem responsável" no lote). Ficam de fora, riscadas e com o
   motivo: as do Atendimento (ETP-04), as que a pessoa não pode alterar (ETP-03) e, se o escolhido
   não for do Suporte, as da etapa de teste (ETP-07). As que já estão com o escolhido são ignoradas.
-  Se nenhuma pode ser alterada, o diálogo abre com todas riscadas e o confirmar desabilitado.
+  Se nenhuma pode ser alterada, o diálogo abre com todas riscadas e o confirmar desabilitado. Se
+  todas as que podem ser alteradas já estão com o escolhido, o confirmar fica habilitado, nada é
+  enviado nem gravado, e o aviso final diz "Nenhuma tarefa precisou mudar: todas já estavam com
+  <escolhido>."
   O seletor segue ETP-07 quando todas estão no teste, ETP-08 quando nenhuma está (todos os setores
   se forem de setores diferentes) e mostra todos os setores quando a seleção mistura as duas. Cada
   tarefa é trocada como se fosse sozinha (ETP-17), uma depois da outra; uma falha não interrompe as
   outras, e o aviso final diz quais ficaram.
 - **ETP-20. Filtros do quadro.** O Kanban filtra por Colaborador (com a opção "Sem responsável" e,
   por padrão, o colaborador logado) e por Cliente; não há filtro de Projeto. Escolhido um ou mais
-  clientes, o filtro de Colaborador lista só os responsáveis por tarefas desses clientes. O resumo
+  clientes, o filtro de Colaborador lista só os responsáveis por tarefas desses clientes. O quadro
+  abre filtrado pelo colaborador logado, para todos, inclusive o administrador. "Limpar filtros"
+  esvazia o filtro de cliente; o de colaborador volta, para quem não é administrador, a só ele
+  mesmo, e, para o administrador, fica sem ninguém escolhido (tarefas de todos). O resumo
   (ETP-18) segue o filtro de cliente e ignora o de colaborador.
 
 ## 5. Decisões
 
-Respondidas por Daniel em 23/12/2026 ("Sim", à pergunta "Sigo as recomendações nas seis
-perguntas?").
+P1 a P6 respondidas por Daniel em 23/12/2026 ("Sim", à pergunta "Sigo as recomendações nas
+seis perguntas?"); P7, levantada no design, respondida no mesmo dia (ver abaixo).
 
 - **P1. Divisão da coluna de elaboração (CA-6, M02-12): pelas faixas do quadro.** A spec antiga
   pedia "Reservadas" e "em andamento ou pausadas", mas uma tarefa já iniciada pode estar Ociosa
@@ -232,6 +240,11 @@ perguntas?").
 - **P6. Issue #50 fora do marco.** A #50 trata do seletor do diálogo de mover quando o responsável
   atual é de outro setor (ETP-06, ETP-08). O lote usa um diálogo próprio, e ela não muda nenhum
   cenário do M02.
+
+- **P7. Lote em que todas as tarefas alteráveis já estão com o escolhido (M02-66).** Levantada no
+  design (Q1). Daniel respondeu "Todos" em 23/12/2026, aceitando as recomendações do
+  `/fabrica:plano`: o confirmar fica habilitado, nada é enviado nem gravado, e o aviso final diz
+  "Nenhuma tarefa precisou mudar: todas já estavam com <escolhido>.".
 
 ## 6. Perguntas em aberto
 
