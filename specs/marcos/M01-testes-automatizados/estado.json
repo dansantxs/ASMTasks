@@ -1,7 +1,7 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "REVISANDO",
+  "etapa": "AGUARDANDO_MERGE",
   "branch": "feat/M01e-comissao-periodo",
   "pr": {
     "id": null,
@@ -31,7 +31,7 @@
   ],
   "contadores": {
     "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 0
+    "rodadasNoPr": 1
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
@@ -47,6 +47,7 @@
     ]
   },
   "ressalvas": [
+    "Para o decisor: o recorte de gerarComissao é conferido por igualdade, exceção ao ADR 0002 item 7 (hoje registrada só em codigo.md e no schema).",
     "Testador: as telas dos Históricos têm cópias próprias de toIsoStartOfDay/toIsoEndOfDay sem teste; desfazer o #52 nelas passaria despercebido (fora do M01).",
     "Testador: COM-17, seções e Resumo com itens só ganham cenário no M01g (M01-45 a M01-54).",
     "Testador: o filtro de cliente do COM-02 no servidor não tem cenário.",

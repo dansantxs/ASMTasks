@@ -309,3 +309,15 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
 - 23/12 — **M01-105** acrescentado à spec (P4) depois do M01d: tarefa já na coluna de destino fica
   fora de `separarPorPermissao` (ETP-16). Usa a ação `arrastar` do M01b, sem extração nova; entra
   no M01e.
+- 23/12 — **M01e** (Comissão, período e o que entra; M01-06 a M01-21, M01-103 a M01-105).
+  Referência dos Históricos gerada uma única vez com o `useItensAgrupados.js` da `main` (commit
+  `9c5e879be83164d5a0131f2e047939e28e10bdc8`, blob `5ce815f`), antes da extração; registro em
+  `Frontend/testes/referencias/origem.json`. Extrações (D6): `montarItensAgrupados` (o hook vira
+  um `useMemo` dela, com lista vazia fixa nos padrões) e `comissao/regrasComissao.js` com
+  `periodoPadrao`, `filtrarPorColaborador`, `montarSecoes`, `montarResumo` e `totaisDoResumo`, e a
+  mais `toIsoStartOfDay`/`toIsoEndOfDay` (COM-02, de que o M01-08 depende). **Desvio do ADR 0002,
+  item 7:** o recorte do servidor em `gerarComissao` é conferido por igualdade, não por subconjunto
+  (uma tarefa a mais muda o relatório); está em `specs/convencoes/codigo.md` e no schema, e vai ao
+  Daniel no PR. O M01-08 achou o fuso (#52): corrigido no PR #53, trazido para esta branch (P6).
+  M01-104 ajustado (P5).
+
