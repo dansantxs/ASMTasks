@@ -173,6 +173,7 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-82 | Duas tarefas movidas juntas para a Aprovação, ambas com cronômetro fechado | A movimentação termina | Cada uma tem no histórico o `A` e o `E` dela, como se tivesse sido movida sozinha (ETP-16, ETP-05) | `backend · Testes/casos/kanban/M01-82.json` |
 | M01-83 | Três tarefas movidas juntas, e o servidor recusa a segunda | A movimentação termina | A primeira e a terceira são movidas, e o aviso final diz que a segunda ficou (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-83.json` |
 | M01-84 | Duas tarefas com sugestões de responsável diferentes para a etapa de destino | O diálogo de mover várias abre | O seletor vem em "Manter o sugerido de cada tarefa" (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-84.json` |
+| M01-105 | Adm marca três tarefas: duas na Análise e uma já na Elaboração | Arrasta as três para a Elaboração | O diálogo traz só as duas da Análise; a que já estava na Elaboração não aparece, nem riscada, e não é enviada (ETP-16). Entregue no M01e. | — |
 
 **Situação da tarefa (M01c)**
 
@@ -231,7 +232,7 @@ Respondidas por Daniel em 2026-12-23 ("Seguir as recomendações").
   COM-03, COM-05 a COM-08, COM-10 a COM-17, COM-19 a COM-21) e parte das ETP (ETP-06, ETP-07,
   ETP-15 e ETP-16) é calculada no frontend (`useItensAgrupados.js`, `regrasMover.js`,
   `opcoesResponsavel.js`). A suíte cobre também essa lógica, com testes que rodam sem navegador
-  (não são E2E). M01-06 a M01-54, M01-59, M01-60 e M01-70 a M01-84 ficam no marco.
+  (não são E2E). M01-06 a M01-54, M01-59, M01-60, M01-70 a M01-84 e M01-105 ficam no marco.
 - **P2. ETP-15, ETP-04 e ETP-07 só no frontend: opção (a).** O servidor confere só ETP-03 ao mover.
   Cada regra é testada onde está hoje (M01-59 e M01-60 no quadro), e a conferência no servidor é
   a issue #41 (`bug`), fora deste marco.
@@ -239,3 +240,6 @@ Respondidas por Daniel em 2026-12-23 ("Seguir as recomendações").
   (ETP-17) grava o `P` "Troca de colaborador" sem colaborador e sem etapa; pelo diálogo de mover
   (ETP-05) ele sai com o responsável de antes e a etapa. M01-67 não confere esses dois campos.
   Igualar é a issue #42 (`melhoria`).
+- **P4. Cenário M01-105 (ETP-16, tarefa já na coluna de destino).** O testador do M01d achou que
+  nenhum caso pega a remoção desse filtro em `separarPorPermissao` e propôs o cenário. Daniel
+  aprovou incluí-lo ("pode abrir issue e adicionar M01-105 na spec", 23/12); o caso entra no M01e.

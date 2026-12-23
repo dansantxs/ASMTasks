@@ -1,8 +1,8 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M01d-kanban-dialogo",
+  "etapa": "AGUARDANDO_G2",
+  "branch": "docs/M01-cenario-105",
   "pr": {
     "id": null,
     "numero": null
@@ -22,11 +22,16 @@
       "pr": "M01c",
       "numero": 47,
       "cenarios": "M01-85 a M01-99"
+    },
+    {
+      "pr": "M01d",
+      "numero": 49,
+      "cenarios": "M01-70 a M01-84"
     }
   ],
   "contadores": {
     "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 1
+    "rodadasNoPr": 0
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
@@ -37,16 +42,11 @@
     "G3": [
       "M01a: PR #45 mesclado (2026-12-23)",
       "M01b: PR #46 mesclado (2026-12-23)",
-      "M01c: PR #47 mesclado (2026-12-23)"
+      "M01c: PR #47 mesclado (2026-12-23)",
+      "M01d: PR #49 mesclado (2026-12-23)"
     ]
   },
-  "ressalvas": [
-    "Testador: M01-75 confere um ramo de responsavelSugerido que a tela não usa; o null da confirmação 'Mover para Atendimento?' está no JSX do QuadroKanban e nenhum teste o confere.",
-    "Testador: o filtro 'tarefa já na coluna de destino' (ETP-16) continua sem caso; proposto o cenário M01-105, que pede spec e G2.",
-    "Testador: o texto 'Nenhuma tarefa foi movida.' (todas recusadas) não tem cenário.",
-    "Testador: comportamento anterior — responsável de outro setor some do seletor ('Sem responsável'), mas confirmar envia o id dele (ETP-06).",
-    "Revisor: no M01-81, 'um diálogo só' e a tarefa riscada são JSX; o caso confere os dados, e o executor repete duas condições de orquestração do quadro."
-  ],
+  "ressalvas": [],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

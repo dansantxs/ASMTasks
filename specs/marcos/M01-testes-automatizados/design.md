@@ -258,7 +258,7 @@ Comissão, que tem a extração maior).
 | M01b | Kanban, mover e gravar: ações `mover` e `trocarResponsavel` no executor do backend, histórico da tarefa e do projeto; casos de `arrastar` (M01-59, M01-60) no frontend | M01-55 a M01-69, M01-100 a M01-102 |
 | M01c | Kanban, situação da tarefa: ações `carregarKanban`, `iniciar` e `pausar` no backend; rótulo "Reservado" (`situacaoTarefa.js`) no frontend, com `entao.servidor` | M01-85 a M01-99 |
 | M01d | Kanban, sugestão, seletor e mover várias: `abrirDialogoMover` e `moverVarias` no frontend, extrações de `regrasMover.js` e `moverVarias.js`; no backend, o `entao.servidor` do Kanban (último responsável pelo teste e pela elaboração) e o M01-82 | M01-70 a M01-84 |
-| M01e | Comissão, período e o que entra: `gerarComissao` nos dois executores (recorte e tempos no backend, D8), montador de atendimentos, `montarItensAgrupados` e `regrasComissao.js`; antes da extração, a saída de referência dos Históricos de Tarefas e de Atendimentos | M01-06 a M01-21, M01-103, M01-104 |
+| M01e | Comissão, período e o que entra: `gerarComissao` nos dois executores (recorte e tempos no backend, D8), montador de atendimentos, `montarItensAgrupados` e `regrasComissao.js`; antes da extração, a saída de referência dos Históricos de Tarefas e de Atendimentos | M01-06 a M01-21, M01-103, M01-104, M01-105 (Kanban, ETP-16, aprovado depois do M01d) |
 | M01f | Comissão, montagem de cada item e crédito | M01-22 a M01-42 |
 | M01g | Comissão, filtros e visões | M01-43 a M01-54 |
 
@@ -306,3 +306,6 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   O filtro de tarefa já na coluna de destino (ETP-16) continua sem caso: proposto o M01-105, que
   pede spec e G2. Spec de domínio: o `I` e o `P` passam a gravar o responsável (decisão do Daniel;
   correção do código na #48).
+- 23/12 — **M01-105** acrescentado à spec (P4) depois do M01d: tarefa já na coluna de destino fica
+  fora de `separarPorPermissao` (ETP-16). Usa a ação `arrastar` do M01b, sem extração nova; entra
+  no M01e.
