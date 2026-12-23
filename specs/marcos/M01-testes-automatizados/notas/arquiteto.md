@@ -7,6 +7,9 @@ Data: 23/12/2026. Leitura do código, dos workflows, do `schema.sql` e do ambien
 - Tem Node 22 e o cliente do Docker, mas **não** o daemon do Docker (`/var/run/docker.sock`
   ausente) nem o SDK do .NET (`dotnet` não existe). Nesta sessão nem o `dotnet build` de hoje roda.
   O design trata isso como risco (sessão sem Docker depende do CI para o backend).
+- Atualização (devolução do `/fabrica:plano`): o setup da nuvem passou a instalar o SDK do .NET 10
+  (só o runtime 10). Conferido com um projeto xUnit `net9.0` de rascunho: `dotnet test` aborta
+  sem o runtime 9 e passa com `DOTNET_ROLL_FORWARD=Major`.
 
 ## `schema.sql`
 

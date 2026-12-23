@@ -108,13 +108,16 @@ P3 da spec, e o "caminho 1" (testar cada regra onde ela está hoje; levar ao ser
       no `frontend-ci.yml`), os dois disparando também com `Testes/**`; `testes` com
       `dotnet test Backend/ASMTasks-Backend.sln`, `npm --prefix Frontend run build` e
       `npm --prefix Frontend test` — **recomendado**, porque o check do PR já é o desses workflows
-      (M01-02) e o `dotnet test` compila a solução, substituindo o `dotnet build`.
+      (M01-02) e o `dotnet test` compila a solução, substituindo o `dotnet build`. Na sessão da
+      nuvem (sem Docker e só com o .NET 10), o orquestrador roda a variante descrita em "Decisões
+      de implementação" (filtro sem os testes de banco e `DOTNET_ROLL_FORWARD=Major`), e os testes
+      de banco valem pelo check de CI do PR. O `testes` do `.claude/fabrica.json` não muda por isso.
     - (b) Workflow novo só de testes: repete instalação e cache, e o PR passa a ter mais checks.
     - (c) Testes só na máquina: não cumpre o M01-02.
 
 11. **D11 — Divisão em PRs** (só deste marco)
     - (a) Sete PRs, um por grupo de cenários da spec (seção 3) — **recomendado**, porque cada PR de
-      regra fica entre 12 e 21 cenários do mesmo assunto, revisável numa sentada, e cada grupo está
+      regra fica entre 12 e 21 cenários do mesmo assunto (o M01e, com os dois de não regressão, fica em 18), revisável numa sentada, e cada grupo está
       inteiro num PR, com o backend e o frontend do cenário juntos.
     - (b) Três PRs, como no roadmap (infraestrutura, Comissão, Kanban): 49 e 48 cenários nos dois
       últimos, grandes demais para revisar e para o limite de 5 rodadas por PR.
@@ -166,19 +169,49 @@ Decisões de implementação (sem portão):
   responsável nulos), porque o servidor não força ETP-04 (issue #41). O diálogo de confirmação
   está fora do escopo (spec, seção 3).
 - **M01-83:** `moverEmSequencia` com uma função de mover falsa que recusa a segunda tarefa.
+- **Testes de banco marcados:** todo teste do backend que usa o SQL Server leva o trait
+  `Categoria=Banco`. Os demais (verificação dos casos e dos nomes, montagem do token) rodam sem
+  Docker.
+- **.NET 10 sem o runtime 9 (sessão da nuvem):** o projeto `API` e o `API.Testes` continuam em
+  `net9.0`. O SDK 10 compila os dois, mas o host de testes aborta sem o runtime 9; com
+  `DOTNET_ROLL_FORWARD=Major` o mesmo assembly roda no runtime 10 (conferido nesta sessão com um
+  projeto xUnit `net9.0`: sem a variável, "Test Run Aborted"; com ela, passou). A variável vale
+  **só na nuvem**, no comando do orquestrador; não vai para o `.csproj` (`<RollForward>`), para o
+  CI e a máquina de quem desenvolve continuarem testando no runtime 9 de produção. O projeto de
+  testes não é multi-alvo: um alvo `net10.0` exigiria o SDK 10 no CI sem ganho. Comando na nuvem:
+  `DOTNET_ROLL_FORWARD=Major dotnet test Backend/ASMTasks-Backend.sln --filter "Categoria!=Banco"`,
+  mais `npm --prefix Frontend run build` e `npm --prefix Frontend test`. Na máquina e no CI, os
+  três comandos de D10, sem filtro.
+- **Saída de referência dos históricos (M01-103, M01-104):** antes de qualquer mudança em
+  `useItensAgrupados.js`, o M01e gera a saída do código atual (o da `main`) para os eventos fixos
+  dos dois cenários. Os eventos ficam em `Testes/casos/historico/M01-103.json` e `M01-104.json`
+  (ação `montarHistoricoTarefas` e `montarHistoricoAtendimentos`, camada `frontend`). Um script de
+  teste (`Frontend/testes/referencias/gerar.mjs`) roda o hook sem navegador, dentro de um componente
+  mínimo renderizado por `react-dom/server`, com as mesmas opções das telas de Histórico
+  (`somenteConcluidas: false`) e o fuso fixo, e grava o resultado no `entao.saida` do caso. Esse
+  passo é o primeiro do PR, antes da extração, e o registro do design anota o commit da `main` usado.
+  Depois da extração, o teste compara a saída do código novo com a guardada por **igualdade
+  completa**, e não por subconjunto (exceção ao item 7 do ADR 0002, porque o cenário é "sai igual").
+  O script não é rodado de novo depois disso: regerar a referência apagaria a não regressão.
 - **Coluna Teste:** `<camada> · Testes/casos/<área>/<cenário>.json` (camada `backend`, `frontend`
   ou `backend + frontend`); infraestrutura: `Backend/API.Testes/<Arquivo>.cs › <Método>` ou
   `Frontend/testes/<arquivo>.test.js › <nome>`.
 
 Riscos:
 
-- **Sessão sem Docker:** a sessão na nuvem não tem o daemon do Docker nem o SDK do .NET; nela o
-  `dotnet test` (e já hoje o `dotnet build`) não roda, e o CI é a referência do backend. O
-  `specs/processo.md` registra isso em "Limites do ambiente na nuvem".
+- **Sessão na nuvem:** o script de setup instala o SDK do .NET 10 (pacote do apt do Ubuntu; o
+  instalador da Microsoft é bloqueado pela rede) e roda o `npm ci` do frontend. Ali passam o
+  `dotnet build`, o `npm run build` e os testes do frontend. Não há o runtime do .NET 9 nem o
+  daemon do Docker: os testes de backend sem banco rodam com `DOTNET_ROLL_FORWARD=Major` (no
+  runtime 10, não no de produção), e os testes de banco (Testcontainers) **valem pelo check de CI
+  do PR**. É a exceção documentada em "Limites do ambiente na nuvem" do `specs/processo.md`: o
+  orquestrador na nuvem só avança da etapa 4 e 5 com os comandos da nuvem saindo 0, e só pede o
+  G3 com o check do backend verde.
 - **Tempo do CI:** baixar a imagem do SQL Server (cerca de 1,5 GB) e subir o banco soma alguns
   minutos ao check do backend.
-- **Refatoração compartilhada:** `useItensAgrupados` também monta os relatórios de histórico; a
-  extração do M01e não pode mudar o que eles mostram (o revisor confere; os builds passam).
+- **Refatoração compartilhada:** `useItensAgrupados` também monta os relatórios de Histórico de
+  Tarefas e de Atendimentos; a extração do M01e não pode mudar o que eles mostram. M01-103 e
+  M01-104 conferem isso com a saída de referência guardada antes da extração.
 
 ## 2. Impacto nos documentos
 
@@ -191,7 +224,11 @@ Riscos:
 - `CLAUDE.md` (`regrasDoProjeto`): M01a troca "Ainda não há testes automatizados" pelos comandos
   de teste. É o arquivo de instruções do projeto: a mudança precisa do aval do Daniel no G2.
 - `specs/processo.md`: M01a reescreve a seção Testes (M01-05: como rodar, formato da coluna Teste,
-  fim do "não há testes") e acrescenta a sessão sem Docker em "Limites do ambiente na nuvem".
+  fim do "não há testes") e, em "Limites do ambiente na nuvem", a exceção: a sessão da nuvem tem
+  o SDK do .NET 10 e o `npm ci` pelo script de setup, mas não o runtime 9 nem o Docker; o
+  orquestrador roda ali `DOTNET_ROLL_FORWARD=Major dotnet test Backend/ASMTasks-Backend.sln
+  --filter "Categoria!=Banco"`, `npm --prefix Frontend run build` e `npm --prefix Frontend test`,
+  e os testes de banco valem pelo check de CI do PR (o G3 só é pedido com ele verde).
 - `.claude/fabrica.json`: M01a troca `testes` pelos três comandos de D10 e o texto de
   `papeis.testador` (escrever o caso em `Testes/casos/` e apontar a coluna Teste para ele).
 - `specs/convencoes/codigo.md`: M01a acrescenta a seção "Testes" (onde ficam, nome, casos, regra
@@ -221,14 +258,19 @@ Comissão, que tem a extração maior).
 | M01b | Kanban, mover e gravar: ações `mover` e `trocarResponsavel` no executor do backend, histórico da tarefa e do projeto; casos de `arrastar` (M01-59, M01-60) no frontend | M01-55 a M01-69, M01-100 a M01-102 |
 | M01c | Kanban, situação da tarefa: ações `carregarKanban`, `iniciar` e `pausar` no backend; rótulo "Reservado" (`situacaoTarefa.js`) no frontend, com `entao.servidor` | M01-85 a M01-99 |
 | M01d | Kanban, sugestão, seletor e mover várias: `abrirDialogoMover` e `moverVarias` no frontend, extrações de `regrasMover.js` e `moverVarias.js`; no backend, o `entao.servidor` do Kanban (último responsável pelo teste e pela elaboração) e o M01-82 | M01-70 a M01-84 |
-| M01e | Comissão, período e o que entra: `gerarComissao` nos dois executores (recorte e tempos no backend, D8), montador de atendimentos, `montarItensAgrupados` e `regrasComissao.js` | M01-06 a M01-21 |
+| M01e | Comissão, período e o que entra: `gerarComissao` nos dois executores (recorte e tempos no backend, D8), montador de atendimentos, `montarItensAgrupados` e `regrasComissao.js`; antes da extração, a saída de referência dos Históricos de Tarefas e de Atendimentos | M01-06 a M01-21, M01-103, M01-104 |
 | M01f | Comissão, montagem de cada item e crédito | M01-22 a M01-42 |
 | M01g | Comissão, filtros e visões | M01-43 a M01-54 |
 
-O último PR da divisão marca a spec `Concluída`, roda `aoConcluirMarco` e fecha a issue #28.
+O último PR da divisão é o **M01g** (ordem a → g). É ele que marca a spec `Concluída`, roda
+`aoConcluirMarco` e fecha a issue #28 (`Closes #28` na descrição).
 
 ## 4. Registro
 
 Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na implementação.
 
 - 23/12 — rascunho (arquiteto). Títulos das tabelas da spec passaram a nomear o PR de cada grupo.
+- 23/12 — devolução do `/fabrica:plano` (decisor: "pode seguir as recomendações"): sessão da
+  nuvem com .NET 10 e sem Docker (comando da nuvem com `DOTNET_ROLL_FORWARD=Major` e filtro
+  `Categoria!=Banco`; testes de banco pelo check de CI), M01-103 e M01-104 no M01e com a saída de
+  referência guardada antes da extração, e o M01g como último PR.

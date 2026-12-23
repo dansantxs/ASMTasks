@@ -1,7 +1,7 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "PROJETANDO",
+  "etapa": "AGUARDANDO_G2",
   "branch": "docs/M01-spec",
   "pr": {
     "id": null,
@@ -20,8 +20,6 @@
     "G2": null
   },
   "ressalvas": [],
-  "bloqueios": [
-    "Achados do /fabrica:plano aguardando o decisor (sessão sem .NET e Docker; useItensAgrupados atinge o Histórico; M01a grande; último PR; CLAUDE.md; GUIA)."
-  ],
+  "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

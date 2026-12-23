@@ -1,6 +1,6 @@
 # ADR 0002: Testes automatizados (ferramentas, banco de teste e casos compartilhados)
 
-- **Status:** Proposto
+- **Status:** Aceito (pelo merge do PR de spec e design do M01, G2)
 - **Data:** 2026-12-23
 - **Decisor:** Daniel (aceito no G2 do M01, com o merge do PR de spec e design)
 - **Origem:** [design do M01](../marcos/M01-testes-automatizados/design.md), D1 a D10
@@ -72,9 +72,11 @@ sobreviver a essa mudança sem ser reescritos.
 
 ## Consequências
 
-- Docker em execução passa a ser pré-requisito para rodar os testes do backend, na máquina de
-  quem desenvolve e na sessão do orquestrador. Uma sessão sem Docker (a da nuvem não tem o
-  daemon nem o SDK do .NET) depende do CI para o backend.
+- Docker em execução passa a ser pré-requisito para rodar os testes de banco do backend (trait
+  `Categoria=Banco`), na máquina de quem desenvolve e na sessão do orquestrador. A sessão da
+  nuvem (SDK do .NET 10, sem o runtime 9 e sem o daemon do Docker) roda os outros testes do
+  backend com `DOTNET_ROLL_FORWARD=Major` e o filtro `Categoria!=Banco`, e os de banco valem pelo
+  check de CI do PR (exceção registrada em `specs/processo.md`). Os projetos continuam em `net9.0`.
 - O testador da fábrica escreve casos em `Testes/casos/` e a coluna Teste dos cenários aponta para
   eles (`backend · Testes/casos/kanban/M01-56.json`). A verificação manual fica para o que não
   tem teste automatizado.

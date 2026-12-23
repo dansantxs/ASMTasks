@@ -4,14 +4,16 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Adoção da fábrica agêntica (este PR).
+- M01: PR de spec e design (G2).
 
 ## Marco atual
 
-Nenhum. Próximo passo: G1, com `/fabrica:roadmap`.
+**M01 — Testes automatizados** (#28), aguardando o G2. Spec e design em
+`specs/marcos/M01-testes-automatizados/`. Depois do G2: M01a (infraestrutura), na ordem a → g.
 
-Recomendação para o primeiro marco: **testes automatizados** (#28), para o testador da fábrica
-passar a escrever testes em vez de só registrar conferência manual.
+## Próximos marcos já combinados
+
+- Regras de negócio no servidor (#43), depois do M01, absorvendo a #41.
 
 ## Fluxo antigo em andamento
 

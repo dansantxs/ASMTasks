@@ -4,7 +4,7 @@ O **quê** o marco entrega. O **como** fica em [design.md](design.md). Processo:
 
 | | |
 |---|---|
-| **Status** | Rascunho |
+| **Status** | Aprovada |
 | **Data** | 23/12/2026 |
 | **Requisitos** | COM-01 a COM-17, COM-19 a COM-21 ([comissao.md](../../dominio/comissao.md)); ETP-03 a ETP-07, ETP-09 a ETP-17 ([etapas-e-fluxo.md](../../dominio/etapas-e-fluxo.md)); ETP-17 é nova neste marco |
 | **ADRs** | 0001 |
@@ -62,6 +62,17 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 | M01-19 | Tarefa concluída em novembro em que nenhuma passagem teve responsável | O relatório de novembro é gerado | A tarefa não aparece (COM-05) | — |
 | M01-20 | Tarefa concluída em novembro que nunca passou por Aprovação | O relatório de novembro é gerado com o tipo "Aprovação" | A tarefa não aparece (COM-05, COM-15) | — |
 | M01-21 | Nenhuma tarefa nem atendimento concluído em novembro | O relatório de novembro é gerado | O relatório sai vazio, sem seções, com total zero no Resumo, e sem erro | — |
+
+**Não regressão dos relatórios de Histórico que usam a mesma montagem (M01e)**
+
+O Histórico de Tarefas (visão Agrupada) e o Histórico de Atendimentos montam os itens com a mesma
+lógica da Comissão. Estes cenários só garantem que eles continuam mostrando o mesmo resultado; as
+regras próprias desses relatórios não são verificadas aqui.
+
+| Id | Dado | Quando | Então | Teste |
+|---|---|---|---|---|
+| M01-103 | Um conjunto fixo de eventos de tarefas com: tarefa ainda não concluída, tarefa concluída, linha "Reservado", passagem repetida pela mesma etapa e tarefa sem passagem pela Elaboração; e a saída que o Histórico de Tarefas (visão Agrupada) mostra para ele, guardada antes da mudança no código | O Histórico de Tarefas, visão Agrupada, é montado de novo com esses eventos | Saem os mesmos itens, na mesma ordem, com as mesmas linhas em cada um (etapa, colaborador, data e observação, inclusive "Atendimento", "Reservado" e a elaboração deduzida) e os mesmos tempos; as tarefas não concluídas continuam aparecendo | — |
+| M01-104 | Um conjunto fixo de eventos de atendimentos com: atendimento concluído, atendimento ainda aberto e atendimento concluído duas vezes; e a saída que o Histórico de Atendimentos mostra para ele, guardada antes da mudança no código | O Histórico de Atendimentos é montado de novo com esses eventos | Saem os mesmos itens, na mesma ordem, com as mesmas linhas em cada um (etapa, colaborador e data, inclusive "Atendimento" e "Atendimento Concluído"); os atendimentos abertos continuam aparecendo | — |
 
 **Montagem de cada item (M01f)**
 
@@ -200,7 +211,9 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 - Igualar o `P` gravado pela troca de responsável (ETP-17) ao do diálogo de mover: issue #42
   (decisão P3).
 - Testes dos relatórios de histórico e do Dashboard (inclusive o ranking que usa
-  `TarefaSql.CreditoElaboracao`).
+  `TarefaSql.CreditoElaboracao`). Exceção: o Histórico de Tarefas (visão Agrupada) e o de
+  Atendimentos entram só nos cenários de não regressão M01-103 e M01-104, porque usam a mesma
+  montagem de itens da Comissão; as regras próprias deles continuam fora.
 - Mudar qualquer regra de negócio. Divergência entre código e spec de domínio fica como pergunta
   (seção 4 e `notas/analise-requisitos.md`), não como cenário que muda a regra.
 - ETP-01, ETP-02 (cadastro de etapas) e ETP-08 (seletor por setor nas outras etapas).
