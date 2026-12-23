@@ -1,5 +1,6 @@
 {
   "$schema": "../caso.schema.json",
+  "$comentario": "a2 (concluído em outubro) e a3 (concluído em dezembro) são o controle do período (COM-02, COM-04): o servidor não devolve essas conclusões, e o backend confere isso. A tela não filtra atendimento por data.",
   "cenario": "M01-16",
   "regras": [
     "COM-04"
@@ -23,6 +24,40 @@
             "dataHora": "2026-11-10T10:00:00"
           }
         ]
+      },
+      "a2": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-10-15T09:00:00",
+        "fim": "2026-10-15T10:00:00",
+        "status": "R",
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-10-15T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-10-15T10:00:00"
+          }
+        ]
+      },
+      "a3": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-12-03T09:00:00",
+        "fim": "2026-12-03T10:00:00",
+        "status": "R",
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-12-03T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-12-03T10:00:00"
+          }
+        ]
       }
     }
   },
@@ -34,6 +69,11 @@
     }
   },
   "entao": {
+    "servidor": {
+      "atendimentos": {
+        "a1": {}
+      }
+    },
     "entram": [
       "a1"
     ],

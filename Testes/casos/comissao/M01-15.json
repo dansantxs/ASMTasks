@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "'Dependências do cadastro' de comissao.md: sem a flag 'Etapa Final', o recorte de COM-03 deixa de existir, sem aviso.",
+  "$comentario": "'Dependências do cadastro' de comissao.md: sem a flag 'Etapa Final', o recorte de COM-03 deixa de existir, sem aviso. t3, parada desde outubro, é o controle do 'movimento no período' (COM-02): o servidor não a devolve, e o backend confere isso.",
   "cenario": "M01-15",
   "regras": [
     "COM-03"
@@ -63,6 +63,23 @@
             "dataHora": "2026-11-18T09:00:00"
           }
         ]
+      },
+      "t3": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-10-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-10-05T09:00:00"
+          }
+        ]
       }
     }
   },
@@ -74,6 +91,12 @@
     }
   },
   "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {},
+        "t2": {}
+      }
+    },
     "entram": [
       "t1",
       "t2"

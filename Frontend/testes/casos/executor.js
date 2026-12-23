@@ -298,7 +298,9 @@ const ACOES = {
       itens[chave] = itemDoCaso(cadastro, grupo);
     }
     return {
-      pedido: { dataInicio: dataLocal(pedido.dataInicio), dataFim: dataLocal(pedido.dataFim) },
+      // COM-02 (issue #52): o texto exatamente como vai ao servidor, sem reinterpretar. Passá-lo por
+      // dataLocal converteria um valor em UTC ('...Z') de volta à hora local e esconderia o desvio.
+      pedido: { dataInicio: pedido.dataInicio, dataFim: pedido.dataFim },
       entram: gruposVisiveis.map((grupo) => chaveDoItem(cadastro, grupo)).sort(),
       itens,
       secoes: secoes.map((secao) => ({

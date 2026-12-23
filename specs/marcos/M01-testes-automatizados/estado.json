@@ -1,7 +1,7 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "IMPLEMENTANDO",
+  "etapa": "REVISANDO",
   "branch": "feat/M01e-comissao-periodo",
   "pr": {
     "id": null,
@@ -46,7 +46,12 @@
       "M01d: PR #49 mesclado (2026-12-23)"
     ]
   },
-  "ressalvas": [],
+  "ressalvas": [
+    "Testador: as telas dos Históricos têm cópias próprias de toIsoStartOfDay/toIsoEndOfDay sem teste; desfazer o #52 nelas passaria despercebido (fora do M01).",
+    "Testador: COM-17, seções e Resumo com itens só ganham cenário no M01g (M01-45 a M01-54).",
+    "Testador: o filtro de cliente do COM-02 no servidor não tem cenário.",
+    "Testador: no M01-105, o 'não é enviada' decorre do que o diálogo recebe e não é conferido à parte."
+  ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

@@ -187,3 +187,9 @@ M01e não trazem esses dados, e acrescentá-los mudaria o "dado".
   `I` na Aprovação sem saída depende do dia em que roda.
 - `gerar.mjs` usa o `vite` instalado com o `vitest` (`ssrLoadModule`) para carregar o hook sem
   navegador, com o `react` e o `react-dom/server` do `node_modules`.
+
+## Atualização do orquestrador (23/12)
+
+- **Fuso (COM-02):** resolvido. O Daniel decidiu corrigir antes (P6): issue #52, PR #53, trazido para esta branch. O executor do backend envia o período em hora local, e o do frontend devolve o texto como vai ao servidor (reforço do testador). Com isso, desfazer a correção derruba o M01-08. No CI, 78 de 78.
+- **M01-104:** resolvido. O Daniel decidiu que vale o comportamento de hoje (P5), e o texto do cenário foi ajustado.
+- **"Não é pego":** o testador acrescentou controles fora de novembro ao M01-15 (tarefa parada desde outubro) e ao M01-16 (conclusões em outubro e em dezembro).
