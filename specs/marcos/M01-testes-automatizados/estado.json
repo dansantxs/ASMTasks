@@ -2,7 +2,7 @@
   "marco": "M01",
   "issue": 28,
   "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M01e-comissao-periodo",
+  "branch": "feat/M01f-comissao-credito",
   "pr": {
     "id": null,
     "numero": null
@@ -27,6 +27,11 @@
       "pr": "M01d",
       "numero": 49,
       "cenarios": "M01-70 a M01-84"
+    },
+    {
+      "pr": "M01e",
+      "numero": 54,
+      "cenarios": "M01-06 a M01-21, M01-103 a M01-105"
     }
   ],
   "contadores": {
@@ -43,15 +48,14 @@
       "M01a: PR #45 mesclado (2026-12-23)",
       "M01b: PR #46 mesclado (2026-12-23)",
       "M01c: PR #47 mesclado (2026-12-23)",
-      "M01d: PR #49 mesclado (2026-12-23)"
+      "M01d: PR #49 mesclado (2026-12-23)",
+      "M01e: PR #54 mesclado (2026-12-23)"
     ]
   },
   "ressalvas": [
-    "Para o decisor: o recorte de gerarComissao é conferido por igualdade, exceção ao ADR 0002 item 7 (hoje registrada só em codigo.md e no schema).",
-    "Testador: as telas dos Históricos têm cópias próprias de toIsoStartOfDay/toIsoEndOfDay sem teste; desfazer o #52 nelas passaria despercebido (fora do M01).",
-    "Testador: COM-17, seções e Resumo com itens só ganham cenário no M01g (M01-45 a M01-54).",
-    "Testador: o filtro de cliente do COM-02 no servidor não tem cenário.",
-    "Testador: no M01-105, o 'não é enviada' decorre do que o diálogo recebe e não é conferido à parte."
+    "Atendimento reaberto e concluído em outro mês entra também no mês antigo, com o crédito da conclusão nova (COM-04, COM-12; issue #59).",
+    "M01-38 fora do marco (P7, issue #58).",
+    "COM-14 sem cenário para várias etapas de teste (o cadastro só permite uma)."
   ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"

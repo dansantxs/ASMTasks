@@ -22,6 +22,7 @@ import {
   montarResumo,
   montarSecoes,
   periodoPadrao,
+  temposDoItem,
   toIsoEndOfDay,
   toIsoStartOfDay,
   totaisDoResumo,
@@ -53,6 +54,7 @@ export const REGRAS_DO_FRONTEND = {
   montarSecoes,
   montarResumo,
   totaisDoResumo,
+  temposDoItem,
 };
 
 // Partes conferidas por igualdade completa, e não por subconjunto: a saída de referência dos
@@ -202,8 +204,11 @@ function chaveDoItem(cadastro, grupo) {
   return cadastro.chaveDaTarefa[grupo.tarefaId] ?? `#${grupo.tarefaId}`;
 }
 
-/** Um item do relatório com as chaves do caso (formato da parte 'itens' em caso.schema.json). */
-function itemDoCaso(cadastro, grupo) {
+/**
+ * Um item do relatório com as chaves do caso (formato da parte 'itens' em caso.schema.json). 'tempos'
+ * é a linha de tempos que a visão Detalhada mostra (regrasComissao.temposDoItem, COM-09).
+ */
+function itemDoCaso(cadastro, grupo, regras) {
   const colaborador = (id) => chaveDoColaborador(cadastro, id);
   return {
     tipo: grupo.itemTipo,
@@ -218,6 +223,7 @@ function itemDoCaso(cadastro, grupo) {
     previsto: { execucao: grupo.execucaoPrevistaMin, teste: grupo.testePrevistoMin },
     realizado: { execucao: grupo.execucaoRealizadaMin, teste: grupo.testeRealizadoMin },
     duracaoAgendada: grupo.duracaoAgendadaMin ?? 0,
+    tempos: regras.temposDoItem(grupo),
   };
 }
 
@@ -295,7 +301,7 @@ const ACOES = {
     const itens = {};
     for (const grupo of gruposVisiveis) {
       const chave = chaveDoItem(cadastro, grupo);
-      itens[chave] = itemDoCaso(cadastro, grupo);
+      itens[chave] = itemDoCaso(cadastro, grupo, regras);
     }
     return {
       // COM-02 (issue #52): o texto exatamente como vai ao servidor, sem reinterpretar. Passá-lo por

@@ -259,7 +259,7 @@ Comissão, que tem a extração maior).
 | M01c | Kanban, situação da tarefa: ações `carregarKanban`, `iniciar` e `pausar` no backend; rótulo "Reservado" (`situacaoTarefa.js`) no frontend, com `entao.servidor` | M01-85 a M01-99 |
 | M01d | Kanban, sugestão, seletor e mover várias: `abrirDialogoMover` e `moverVarias` no frontend, extrações de `regrasMover.js` e `moverVarias.js`; no backend, o `entao.servidor` do Kanban (último responsável pelo teste e pela elaboração) e o M01-82 | M01-70 a M01-84 |
 | M01e | Comissão, período e o que entra: `gerarComissao` nos dois executores (recorte e tempos no backend, D8), montador de atendimentos, `montarItensAgrupados` e `regrasComissao.js`; antes da extração, a saída de referência dos Históricos de Tarefas e de Atendimentos | M01-06 a M01-21, M01-103, M01-104, M01-105 (Kanban, ETP-16, aprovado depois do M01d) |
-| M01f | Comissão, montagem de cada item e crédito | M01-22 a M01-42 |
+| M01f | Comissão, montagem de cada item e crédito | M01-22 a M01-42, sem o M01-38 (P7, issue #58) |
 | M01g | Comissão, filtros e visões | M01-43 a M01-54 |
 
 O último PR da divisão é o **M01g** (ordem a → g). É ele que marca a spec `Concluída`, roda
@@ -320,4 +320,10 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   (uma tarefa a mais muda o relatório); está em `specs/convencoes/codigo.md` e no schema, e vai ao
   Daniel no PR. O M01-08 achou o fuso (#52): corrigido no PR #53, trazido para esta branch (P6).
   M01-104 ajustado (P5).
+- 23/12 — **M01f** (Comissão, montagem de cada item e crédito; M01-22 a M01-42, sem o M01-38).
+  20 casos. Extração D6 de `temposDoItem` (COM-09) para `regrasComissao.js`, sem mudar
+  comportamento; parte `tempos` nos itens do `entao` (executor e `caso.schema.json`); o montador
+  entrega `colaboradoresIds` em ordem de id, como a API. M01-38 fora (P7, #58). Reforços do testador
+  em M01-24, M01-25, M01-31 e M01-42. Sem cobertura: COM-14 com várias etapas de teste (o cadastro
+  só permite uma). Pergunta nova em `comissao.md`: atendimento reaberto em outro mês (#59).
 

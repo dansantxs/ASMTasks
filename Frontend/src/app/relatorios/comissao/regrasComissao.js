@@ -6,6 +6,8 @@
  * comportamento. A montagem de cada item e o crédito estão em ../useItensAgrupados.js.
  */
 
+import { formatarTempoComPrevisto } from '../useItensAgrupados';
+
 export function paraInputDate(data) {
   const ano = data.getFullYear();
   const mes = String(data.getMonth() + 1).padStart(2, '0');
@@ -49,6 +51,21 @@ export function toIsoStartOfDay(dateValue) {
 export function toIsoEndOfDay(dateValue) {
   if (!dateValue || !anoCompleto(dateValue)) return null;
   return `${dateValue}T23:59:59`;
+}
+
+/**
+ * COM-09: a linha de tempos do item, abaixo do cabeçalho: o realizado de execução e de teste e,
+ * entre parênteses, o previsto cadastrado na tarefa. A parte que é zero não aparece, e o item sem
+ * tempo nenhum (o atendimento, por exemplo) fica sem a linha (null). Saiu de comissao/page.js
+ * (buildTemposGrupo) no M01f sem mudar comportamento; a página só confere se a coluna está ligada.
+ */
+export function temposDoItem(grupo) {
+  const tempos = [];
+  const execucao = formatarTempoComPrevisto(grupo.execucaoRealizadaMin, grupo.execucaoPrevistaMin);
+  const teste = formatarTempoComPrevisto(grupo.testeRealizadoMin, grupo.testePrevistoMin);
+  if (execucao) tempos.push(`Execução: ${execucao}`);
+  if (teste) tempos.push(`Teste: ${teste}`);
+  return tempos.length > 0 ? tempos.join(' · ') : null;
 }
 
 export const compararTexto = (a, b) =>

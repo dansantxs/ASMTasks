@@ -1,0 +1,55 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Realizado sem ConcluidoPorColaboradorId e atribuído a Caio: o evento de conclusão (C, de Beto) vale antes do atribuído.",
+  "cenario": "M01-37",
+  "regras": [
+    "COM-12"
+  ],
+  "descricao": "sem registro de quem concluiu, o atendimento é de Beto, que disparou a conclusão",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "caio"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "status": "R",
+        "dataHoraConclusao": "2026-11-10T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "beto",
+            "dataHora": "2026-11-10T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "a1"
+    ],
+    "itens": {
+      "a1": {
+        "tipo": "atendimento",
+        "desenvolvedor": "beto"
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "beto",
+        "itens": [
+          "a1"
+        ]
+      }
+    ]
+  }
+}
