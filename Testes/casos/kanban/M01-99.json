@@ -1,0 +1,35 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-99",
+  "regras": [
+    "ETP-12"
+  ],
+  "descricao": "Ana pausa a própria tarefa, o cronômetro fecha e o histórico ganha um P",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "pausar",
+    "por": "ana",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "P",
+        "colaborador": "ana"
+      }
+    ]
+  }
+}

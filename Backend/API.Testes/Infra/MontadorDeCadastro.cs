@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using API.Models;
 using Microsoft.Data.SqlClient;
@@ -196,7 +197,7 @@ namespace API.Testes.Infra
                 var setor = Texto(item, "setor", null);
                 var projeto = Texto(item, "projeto", "projeto")!;
                 // Cronômetro aberto = DataHoraInicio preenchida (ETP-10, ETP-11). Só abre o cronômetro:
-                // o `I` do histórico não é gravado (o caso não traz histórico no M01b).
+                // o `I` do histórico não é gravado; o caso que precisa dele o escreve em `historico`.
                 var cronometroAberto = Logico(item, "cronometroAberto", false);
                 montado.ProjetoDaTarefa[chave] = projeto;
                 montado.Tarefas[chave] = await InserirAsync(con,
@@ -213,9 +214,43 @@ namespace API.Testes.Infra
                     ("@Inicio", cronometroAberto ? agora.AddHours(-1) : null),
                     ("@SetorId", setor == null ? null : Id(montado.Setores, setor, "o setor")),
                     ("@CadastradoPor", cadastradoPor), ("@DataCadastro", agora));
+
+                await GravarHistoricoAsync(con, montado, efetivo, chave, item);
             }
 
             return montado;
+        }
+
+        /// <summary>
+        /// Histórico da tarefa escrito no caso (`dado.tarefas.&lt;chave&gt;.historico`), gravado como está, na
+        /// ordem do caso: { tipo, colaborador, etapa, observacao, dataHora }. O montador não confere se o
+        /// histórico combina com a etapa e o responsável da tarefa; isso é do caso.
+        /// </summary>
+        private static async Task GravarHistoricoAsync(SqlConnection con, CadastroMontado montado, JsonObject efetivo,
+            string chaveTarefa, JsonObject tarefa)
+        {
+            if (tarefa["historico"] is not JsonArray historico) return;
+            foreach (var evento in historico.OfType<JsonObject>())
+            {
+                var tipo = Texto(evento, "tipo", null)
+                           ?? throw new InvalidOperationException($"Evento do histórico de \"{chaveTarefa}\" sem tipo.");
+                var dataHora = Texto(evento, "dataHora", null)
+                               ?? throw new InvalidOperationException($"Evento {tipo} do histórico de \"{chaveTarefa}\" sem dataHora.");
+                var colaborador = Texto(evento, "colaborador", null);
+                var etapa = Texto(evento, "etapa", null);
+                await InserirAsync(con,
+                    @"INSERT INTO ProjetoTarefaHistorico (TarefaId, Tipo, ColaboradorId, ColaboradorNome, EtapaId, EtapaNome,
+                                                         DataHoraAcao, Observacao)
+                      OUTPUT INSERTED.Id
+                      VALUES (@TarefaId, @Tipo, @ColaboradorId, @ColaboradorNome, @EtapaId, @EtapaNome, @DataHoraAcao, @Observacao)",
+                    ("@TarefaId", montado.Tarefas[chaveTarefa]), ("@Tipo", tipo),
+                    ("@ColaboradorId", colaborador == null ? null : montado.Colaborador(colaborador).Id),
+                    ("@ColaboradorNome", colaborador == null ? null : montado.Colaborador(colaborador).Nome),
+                    ("@EtapaId", etapa == null ? null : Id(montado.Etapas, etapa, "a etapa")),
+                    ("@EtapaNome", etapa == null ? null : Texto(efetivo["etapas"]![etapa]!.AsObject(), "nome", etapa)),
+                    ("@DataHoraAcao", DateTime.Parse(dataHora, CultureInfo.InvariantCulture, DateTimeStyles.None)),
+                    ("@Observacao", Texto(evento, "observacao", null)));
+            }
         }
 
         private static IEnumerable<(string Chave, JsonObject Item)> Itens(JsonObject cadastro, string secao) =>

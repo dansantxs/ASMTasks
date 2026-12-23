@@ -1,8 +1,8 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M01b-kanban-permissoes",
+  "etapa": "IMPLEMENTANDO",
+  "branch": "feat/M01c-kanban-status",
   "pr": {
     "id": null,
     "numero": null
@@ -10,7 +10,7 @@
   "feitos": [],
   "contadores": {
     "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 1
+    "rodadasNoPr": 0
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
@@ -19,12 +19,7 @@
     "G1": "\"pode seguir a recomendação, M01 testes automatizados\" (Daniel, 2026-12-23)",
     "G2": "PR #44 mesclado (2026-12-23)"
   },
-  "ressalvas": [
-    "Testador: tirar o filtro de tarefa já na coluna de destino em separarPorPermissao não derruba teste; caso no M01d (ETP-16).",
-    "Testador: M01-62 confere o que o servidor grava com etapa e responsável nulos; a tela deixar de enviar o nulo (ETP-04) não seria pega (#41).",
-    "Testador: texto do M01-65 impreciso (o quadro descarta arraste para a mesma coluna); o caso está certo para o servidor (ETP-05).",
-    "Testador: reabrir o projeto ao mover não grava no histórico do projeto (ETP-13 não pede); observação de produto."
-  ],
+  "ressalvas": [],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

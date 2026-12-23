@@ -1,0 +1,29 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-91",
+  "regras": [
+    "ETP-11"
+  ],
+  "descricao": "Adm não inicia tarefa que está no Atendimento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": null
+      }
+    }
+  },
+  "quando": {
+    "acao": "iniciar",
+    "por": "adm",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": "Não é possível iniciar uma tarefa que está em Atendimento.",
+    "tarefa": {
+      "etapa": null,
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

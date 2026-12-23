@@ -1,0 +1,36 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-95",
+  "regras": [
+    "ETP-11"
+  ],
+  "descricao": "Adm inicia a tarefa de Ana na Análise e grava um I com a etapa",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "iniciar",
+    "por": "adm",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "etapa": "analise",
+      "responsavel": "ana",
+      "cronometroAberto": true
+    },
+    "historico": [
+      {
+        "tipo": "I",
+        "etapa": "analise"
+      }
+    ]
+  }
+}

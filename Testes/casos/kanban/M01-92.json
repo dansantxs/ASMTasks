@@ -1,0 +1,31 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-92",
+  "regras": [
+    "ETP-11"
+  ],
+  "descricao": "Adm não inicia tarefa sem responsável",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "iniciar",
+    "por": "adm",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": "Não é possível iniciar uma tarefa sem responsável.",
+    "tarefa": {
+      "etapa": "analise",
+      "responsavel": null,
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

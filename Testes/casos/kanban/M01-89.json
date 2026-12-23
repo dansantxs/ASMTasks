@@ -1,0 +1,50 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-89",
+  "regras": [
+    "ETP-10"
+  ],
+  "descricao": "Tarefa pausada depois da última mudança de etapa tem o status Pausada",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T11:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "ana"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "statusAtual": "Pausada"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-96",
+  "regras": [
+    "ETP-14"
+  ],
+  "descricao": "Ana não inicia a tarefa Y com a tarefa X em andamento",
+  "dado": {
+    "tarefas": {
+      "x": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      },
+      "y": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "iniciar",
+    "por": "ana",
+    "tarefa": "y"
+  },
+  "entao": {
+    "erro": "O responsável já possui outra tarefa em andamento. Pause-a antes de iniciar esta.",
+    "tarefas": {
+      "x": {
+        "cronometroAberto": true
+      },
+      "y": {
+        "cronometroAberto": false
+      }
+    },
+    "historico": []
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-86",
+  "regras": [
+    "ETP-09"
+  ],
+  "descricao": "Tarefa iniciada e devolvida da Aprovação para a Elaboração não volta a ser Reservada",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "F",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "ana"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "elaboracaoJaIniciada": true
+        }
+      }
+    },
+    "reservadas": []
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-88",
+  "regras": [
+    "ETP-10"
+  ],
+  "descricao": "Tarefa com o cronômetro aberto tem o status Em andamento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true,
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "ana"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "statusAtual": "Em andamento"
+        }
+      }
+    }
+  }
+}

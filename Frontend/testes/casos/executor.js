@@ -2,10 +2,11 @@
 // com a entrada montada do `dado`, e devolve o resultado com as chaves do caso. As funções da regra
 // são injetáveis: o teste de M01-03 troca uma delas por uma versão quebrada e confere que um caso falha.
 import { motivoParaNaoMover, podeMoverTarefa, separarPorPermissao } from '@/app/projetos/kanban/utils/regrasMover';
+import { faixasDaColuna } from '@/utils/situacaoTarefa';
 import { montarCadastro } from './montador';
 import { diferencasDeSubconjunto } from './conferir';
 
-export const REGRAS_DO_FRONTEND = { motivoParaNaoMover, podeMoverTarefa, separarPorPermissao };
+export const REGRAS_DO_FRONTEND = { motivoParaNaoMover, podeMoverTarefa, separarPorPermissao, faixasDaColuna };
 
 const exigirColaborador = (cadastro, chave) => {
   const col = cadastro.colaboradores[chave];
@@ -19,6 +20,26 @@ const exigirTarefa = (cadastro, chave) => {
   return tarefa;
 };
 
+// D8 (ADR 0002, item 8): campos que o servidor calcula e o caso declara em entao.servidor.tarefas;
+// o frontend os recebe como vieram, no lugar do que o montador deduz do `dado`.
+const CAMPOS_DO_SERVIDOR = ['elaboracaoJaIniciada', 'statusAtual'];
+
+/** Tarefas do Kanban como o servidor as devolve: as do `dado`, com os campos declarados em entao.servidor. */
+function tarefasDoServidor(caso, cadastro, exigidos) {
+  const doServidor = caso.entao?.servidor?.tarefas ?? {};
+  for (const chave of Object.keys(doServidor)) exigirTarefa(cadastro, chave);
+  return Object.entries(cadastro.tarefas).map(([chave, tarefa]) => {
+    const declarado = doServidor[chave] ?? {};
+    for (const campo of exigidos) {
+      if (!(campo in declarado)) {
+        throw new Error(`entao.servidor.tarefas.${chave}.${campo} é obrigatório: é o servidor que o calcula (D8).`);
+      }
+    }
+    const extra = Object.fromEntries(CAMPOS_DO_SERVIDOR.filter((campo) => campo in declarado).map((campo) => [campo, declarado[campo]]));
+    return { ...tarefa, ...extra };
+  });
+}
+
 const ACOES = {
   // ETP-03, ETP-15 (e ETP-16 com várias): o que o quadro faz ao soltar as tarefas arrastadas numa
   // coluna. QuadroKanban.handleDragEnd e este executor chamam a mesma função, separarPorPermissao
@@ -26,7 +47,7 @@ const ACOES = {
   // arrastar (ColunaKanban → podeMoverTarefa).
   arrastar(caso, cadastro, regras) {
     if (caso.entao && 'servidor' in caso.entao) {
-      throw new Error('arrastar ainda não usa entao.servidor como entrada no frontend (M01c, M01d); o recorte é o implícito do dado.');
+      throw new Error('arrastar ainda não usa entao.servidor como entrada no frontend (M01d); o recorte é o implícito do dado.');
     }
     const { por, tarefas: chaves = [], para } = caso.quando;
     const pessoa = exigirColaborador(cadastro, por);
@@ -52,6 +73,24 @@ const ACOES = {
       bloqueadas: bloqueadas.map(({ tarefa, motivo }) => ({ tarefa: chave(tarefa), motivo })),
       paraConfirmarAtendimento: paraConfirmarAtendimento.map(chave),
     };
+  },
+
+  // ETP-09: o Kanban carregado. Cada coluna recebe as tarefas da etapa dela (QuadroKanban agrupa pelo
+  // etapaId, Atendimento = null) e o ColunaKanban separa as faixas com faixasDaColuna
+  // (situacaoTarefa.js), a mesma função que este executor chama. 'reservadas' são as tarefas da
+  // faixa "Reservado", na ordem das colunas e das tarefas. O `elaboracaoJaIniciada` vem de
+  // entao.servidor (D8), conferido pelo backend contra GET api/projetos/kanban.
+  carregarKanban(caso, cadastro, regras) {
+    const tarefas = tarefasDoServidor(caso, cadastro, ['elaboracaoJaIniciada']);
+    const chave = (tarefa) => cadastro.chaveDaTarefa[tarefa.id];
+    // Como o QuadroKanban: Atendimento e as etapas ativas.
+    const colunas = [{ id: null, nome: 'Atendimento' }, ...Object.values(cadastro.etapas).filter((e) => e.ativo)];
+    const reservadas = colunas.flatMap((coluna) => {
+      const daColuna = tarefas.filter((t) => (t.etapaId ?? null) === coluna.id);
+      const faixas = regras.faixasDaColuna({ titulo: coluna.nome, tarefas: daColuna, isAtendimento: coluna.id === null });
+      return (faixas?.find((faixa) => faixa.chave === 'reservado')?.tarefas ?? []).map(chave);
+    });
+    return { reservadas };
   },
 };
 

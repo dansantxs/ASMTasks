@@ -1,0 +1,30 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-93",
+  "regras": [
+    "ETP-11"
+  ],
+  "descricao": "Ana não inicia de novo a tarefa que já está em andamento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "iniciar",
+    "por": "ana",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": "Esta tarefa já foi iniciada.",
+    "tarefa": {
+      "cronometroAberto": true
+    },
+    "historico": []
+  }
+}
