@@ -83,6 +83,10 @@
     "movidas": [
       "t1",
       "t2"
-    ]
+    ],
+    "aviso": {
+      "tipo": "sucesso",
+      "texto": "2 tarefas movidas para Elaboração."
+    }
   }
 }

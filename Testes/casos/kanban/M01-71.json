@@ -1,5 +1,6 @@
 {
   "$schema": "../caso.schema.json",
+  "$comentario": "Antes de Beto, Bia já tinha testado a tarefa: vale a passagem mais recente ('da última vez', ETP-06).",
   "cenario": "M01-71",
   "regras": [
     "ETP-06"
@@ -21,6 +22,28 @@
             "tipo": "A",
             "colaborador": "ana",
             "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "bia",
+            "dataHora": "2026-11-02T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-02T10:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T11:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "bia",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T11:00:00"
           },
           {
             "tipo": "A",

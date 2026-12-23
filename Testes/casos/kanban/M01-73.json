@@ -1,5 +1,6 @@
 {
   "$schema": "../caso.schema.json",
+  "$comentario": "Antes de Ana, Caio já tinha elaborado a tarefa (e ela voltou à Análise): vale a última passagem pela elaboração (ETP-06).",
   "cenario": "M01-73",
   "regras": [
     "ETP-06"
@@ -19,8 +20,30 @@
           },
           {
             "tipo": "A",
-            "colaborador": "ana",
+            "colaborador": "caio",
             "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "bia",
+            "dataHora": "2026-11-02T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "analise",
+            "dataHora": "2026-11-02T10:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T11:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "bia",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T11:00:00"
           },
           {
             "tipo": "A",
