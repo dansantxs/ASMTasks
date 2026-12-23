@@ -611,13 +611,17 @@ export function montarItensAgrupados({
  * O que o Relatório de Comissão e os de Histórico usam: montarItensAgrupados(opcoes), recalculado
  * quando alguma das opções muda.
  */
+// Lista vazia fixa: com `= []` cada render criava um array novo e o useMemo nunca reaproveitava
+// a montagem nas telas que não passam alguma das listas (os Históricos).
+const VAZIO = Object.freeze([]);
+
 export function useItensAgrupados({
-  registrosTarefa = [],
-  eventosAtendimento = [],
-  atendimentos = [],
-  colaboradores = [],
-  clientes = [],
-  etapas = [],
+  registrosTarefa = VAZIO,
+  eventosAtendimento = VAZIO,
+  atendimentos = VAZIO,
+  colaboradores = VAZIO,
+  clientes = VAZIO,
+  etapas = VAZIO,
   exibicaoNomeCliente = 'razaoSocial',
   somenteConcluidas = false,
   inicioPeriodo = null,
