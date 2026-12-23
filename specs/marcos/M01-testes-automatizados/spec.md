@@ -46,22 +46,22 @@ Desenvolvimento), **Beto** e **Bia** (setor Suporte), **Caio** (setor Desenvolvi
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-06 | Hoje é 15/12/2026 | O relatório abre | O período é 01/11/2026 a 30/11/2026 (COM-01) | — |
-| M01-07 | Tarefa elaborada por Ana em 20/10 e levada a Concluído em 05/11 | O relatório de novembro é gerado | A tarefa vem com a passagem de outubro pela Elaboração e o crédito por elaboração é de Ana (COM-02) | — |
-| M01-08 | Tarefa levada a Concluído em 30/11 23:59:59 e outra em 01/11 00:00:00 | O relatório de novembro é gerado | As duas entram: os limites do período são inclusivos (COM-02) | — |
-| M01-09 | Tarefa levada a Concluído em 28/11 e reaberta para Elaboração em 02/12 | O relatório de novembro é gerado | A tarefa entra, e a reabertura de dezembro não aparece no item (COM-02, COM-03) | — |
-| M01-10 | Tarefa levada a Concluído dentro de novembro | O relatório de novembro é gerado | A tarefa entra (COM-03) | — |
-| M01-11 | Tarefa levada a Concluído em 25/10 e com responsável trocado em 10/11 | O relatório de novembro é gerado | A tarefa não entra em novembro (COM-03) | — |
-| M01-12 | Tarefa levada a Concluído em 05/11, reaberta em 10/11 e concluída de novo em 20/11 | O relatório de novembro é gerado | A tarefa aparece uma vez (COM-03) | — |
-| M01-13 | Tarefa levada a Concluído em 05/11 e devolvida para Aprovação em 20/11 | O relatório de novembro é gerado | A tarefa não entra: a última mudança de etapa no período não leva à final (COM-03) | — |
-| M01-14 | Tarefa levada a Concluído em novembro sem responsável na etapa final | O relatório de novembro é gerado | A tarefa entra, com o crédito pelas outras passagens (COM-03) | — |
-| M01-15 | Nenhuma etapa com a flag "Etapa Final" no cadastro | O relatório de novembro é gerado | Entram todas as tarefas com movimento no período, sem aviso (COM-03, "Dependências do cadastro") | — |
-| M01-16 | Atendimento marcado como Realizado em 10/11 e ainda Realizado hoje | O relatório de novembro é gerado | O atendimento entra (COM-04) | — |
-| M01-17 | Atendimento marcado como Realizado em 10/11 e reaberto em 05/12 | O relatório de novembro é gerado | O atendimento não entra (COM-04) | — |
-| M01-18 | Atendimento marcado como Realizado duas vezes em novembro | O relatório de novembro é gerado | O atendimento aparece uma vez (COM-04) | — |
-| M01-19 | Tarefa concluída em novembro em que nenhuma passagem teve responsável | O relatório de novembro é gerado | A tarefa não aparece (COM-05) | — |
-| M01-20 | Tarefa concluída em novembro que nunca passou por Aprovação | O relatório de novembro é gerado com o tipo "Aprovação" | A tarefa não aparece (COM-05, COM-15) | — |
-| M01-21 | Nenhuma tarefa nem atendimento concluído em novembro | O relatório de novembro é gerado | O relatório sai vazio, sem seções, com total zero no Resumo, e sem erro | — |
+| M01-06 | Hoje é 15/12/2026 | O relatório abre | O período é 01/11/2026 a 30/11/2026 (COM-01) | `frontend · Testes/casos/comissao/M01-06.json` |
+| M01-07 | Tarefa elaborada por Ana em 20/10 e levada a Concluído em 05/11 | O relatório de novembro é gerado | A tarefa vem com a passagem de outubro pela Elaboração e o crédito por elaboração é de Ana (COM-02) | `backend + frontend · Testes/casos/comissao/M01-07.json` |
+| M01-08 | Tarefa levada a Concluído em 30/11 23:59:59 e outra em 01/11 00:00:00 | O relatório de novembro é gerado | As duas entram: os limites do período são inclusivos (COM-02) | `backend + frontend · Testes/casos/comissao/M01-08.json` |
+| M01-09 | Tarefa levada a Concluído em 28/11 e reaberta para Elaboração em 02/12 | O relatório de novembro é gerado | A tarefa entra, e a reabertura de dezembro não aparece no item (COM-02, COM-03) | `backend + frontend · Testes/casos/comissao/M01-09.json` |
+| M01-10 | Tarefa levada a Concluído dentro de novembro | O relatório de novembro é gerado | A tarefa entra (COM-03) | `backend + frontend · Testes/casos/comissao/M01-10.json` |
+| M01-11 | Tarefa levada a Concluído em 25/10 e com responsável trocado em 10/11 | O relatório de novembro é gerado | A tarefa não entra em novembro (COM-03) | `backend + frontend · Testes/casos/comissao/M01-11.json` |
+| M01-12 | Tarefa levada a Concluído em 05/11, reaberta em 10/11 e concluída de novo em 20/11 | O relatório de novembro é gerado | A tarefa aparece uma vez (COM-03) | `backend + frontend · Testes/casos/comissao/M01-12.json` |
+| M01-13 | Tarefa levada a Concluído em 05/11 e devolvida para Aprovação em 20/11 | O relatório de novembro é gerado | A tarefa não entra: a última mudança de etapa no período não leva à final (COM-03) | `backend + frontend · Testes/casos/comissao/M01-13.json` |
+| M01-14 | Tarefa levada a Concluído em novembro sem responsável na etapa final | O relatório de novembro é gerado | A tarefa entra, com o crédito pelas outras passagens (COM-03) | `backend + frontend · Testes/casos/comissao/M01-14.json` |
+| M01-15 | Nenhuma etapa com a flag "Etapa Final" no cadastro | O relatório de novembro é gerado | Entram todas as tarefas com movimento no período, sem aviso (COM-03, "Dependências do cadastro") | `backend + frontend · Testes/casos/comissao/M01-15.json` |
+| M01-16 | Atendimento marcado como Realizado em 10/11 e ainda Realizado hoje | O relatório de novembro é gerado | O atendimento entra (COM-04) | `backend + frontend · Testes/casos/comissao/M01-16.json` |
+| M01-17 | Atendimento marcado como Realizado em 10/11 e reaberto em 05/12 | O relatório de novembro é gerado | O atendimento não entra (COM-04) | `backend + frontend · Testes/casos/comissao/M01-17.json` |
+| M01-18 | Atendimento marcado como Realizado duas vezes em novembro | O relatório de novembro é gerado | O atendimento aparece uma vez (COM-04) | `backend + frontend · Testes/casos/comissao/M01-18.json` |
+| M01-19 | Tarefa concluída em novembro em que nenhuma passagem teve responsável | O relatório de novembro é gerado | A tarefa não aparece (COM-05) | `backend + frontend · Testes/casos/comissao/M01-19.json` |
+| M01-20 | Tarefa concluída em novembro que nunca passou por Aprovação | O relatório de novembro é gerado com o tipo "Aprovação" | A tarefa não aparece (COM-05, COM-15) | `backend + frontend · Testes/casos/comissao/M01-20.json` |
+| M01-21 | Nenhuma tarefa nem atendimento concluído em novembro | O relatório de novembro é gerado | O relatório sai vazio, sem seções, com total zero no Resumo, e sem erro | `backend + frontend · Testes/casos/comissao/M01-21.json` |
 
 **Não regressão dos relatórios de Histórico que usam a mesma montagem (M01e)**
 
@@ -71,8 +71,8 @@ regras próprias desses relatórios não são verificadas aqui.
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-103 | Um conjunto fixo de eventos de tarefas com: tarefa ainda não concluída, tarefa concluída, linha "Reservado", passagem repetida pela mesma etapa e tarefa sem passagem pela Elaboração; e a saída que o Histórico de Tarefas (visão Agrupada) mostra para ele, guardada antes da mudança no código | O Histórico de Tarefas, visão Agrupada, é montado de novo com esses eventos | Saem os mesmos itens, na mesma ordem, com as mesmas linhas em cada um (etapa, colaborador, data e observação, inclusive "Atendimento", "Reservado" e a elaboração deduzida) e os mesmos tempos; as tarefas não concluídas continuam aparecendo | — |
-| M01-104 | Um conjunto fixo de eventos de atendimentos com: atendimento concluído, atendimento ainda aberto e atendimento concluído duas vezes; e a saída que o Histórico de Atendimentos mostra para ele, guardada antes da mudança no código | O Histórico de Atendimentos é montado de novo com esses eventos | Saem os mesmos itens, na mesma ordem, com as mesmas linhas em cada um (etapa, colaborador e data, inclusive "Atendimento" e "Atendimento Concluído"); os atendimentos abertos continuam aparecendo | — |
+| M01-103 | Um conjunto fixo de eventos de tarefas com: tarefa ainda não concluída, tarefa concluída, linha "Reservado", passagem repetida pela mesma etapa e tarefa sem passagem pela Elaboração; e a saída que o Histórico de Tarefas (visão Agrupada) mostra para ele, guardada antes da mudança no código | O Histórico de Tarefas, visão Agrupada, é montado de novo com esses eventos | Saem os mesmos itens, na mesma ordem, com as mesmas linhas em cada um (etapa, colaborador, data e observação, inclusive "Atendimento", "Reservado" e a elaboração deduzida) e os mesmos tempos; as tarefas não concluídas continuam aparecendo | `frontend · Testes/casos/historico/M01-103.json` |
+| M01-104 | Um conjunto fixo de eventos de atendimentos com: atendimento concluído, atendimento ainda aberto e atendimento concluído duas vezes; e a saída que o Histórico de Atendimentos mostra para ele, guardada antes da mudança no código | O Histórico de Atendimentos é montado de novo com esses eventos | Saem os mesmos itens, na mesma ordem, com as mesmas linhas em cada um (etapa, colaborador e data, inclusive "Atendimento" e "Atendimento Concluído"); o atendimento ainda aberto continua sem aparecer na visão Agrupada, como hoje (só sai item de atendimento concluído e com status Realizado) | `frontend · Testes/casos/historico/M01-104.json` |
 
 **Montagem de cada item (M01f)**
 
@@ -173,7 +173,7 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-82 | Duas tarefas movidas juntas para a Aprovação, ambas com cronômetro fechado | A movimentação termina | Cada uma tem no histórico o `A` e o `E` dela, como se tivesse sido movida sozinha (ETP-16, ETP-05) | `backend · Testes/casos/kanban/M01-82.json` |
 | M01-83 | Três tarefas movidas juntas, e o servidor recusa a segunda | A movimentação termina | A primeira e a terceira são movidas, e o aviso final diz que a segunda ficou (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-83.json` |
 | M01-84 | Duas tarefas com sugestões de responsável diferentes para a etapa de destino | O diálogo de mover várias abre | O seletor vem em "Manter o sugerido de cada tarefa" (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-84.json` |
-| M01-105 | Adm marca três tarefas: duas na Análise e uma já na Elaboração | Arrasta as três para a Elaboração | O diálogo traz só as duas da Análise; a que já estava na Elaboração não aparece, nem riscada, e não é enviada (ETP-16). Entregue no M01e. | — |
+| M01-105 | Adm marca três tarefas: duas na Análise e uma já na Elaboração | Arrasta as três para a Elaboração | O diálogo traz só as duas da Análise; a que já estava na Elaboração não aparece, nem riscada, e não é enviada (ETP-16). Entregue no M01e. | `backend + frontend · Testes/casos/kanban/M01-105.json` |
 
 **Situação da tarefa (M01c)**
 
@@ -243,3 +243,8 @@ Respondidas por Daniel em 2026-12-23 ("Seguir as recomendações").
 - **P4. Cenário M01-105 (ETP-16, tarefa já na coluna de destino).** O testador do M01d achou que
   nenhum caso pega a remoção desse filtro em `separarPorPermissao` e propôs o cenário. Daniel
   aprovou incluí-lo ("pode abrir issue e adicionar M01-105 na spec", 23/12); o caso entra no M01e.
+- **P5. M01-104, atendimento aberto.** O "então" dizia que os atendimentos abertos continuam
+  aparecendo, mas hoje a visão Agrupada só mostra atendimento concluído e com status Realizado.
+  Daniel decidiu que o comportamento de hoje é o certo e o texto do cenário foi ajustado (23/12).
+- **P6. Período em UTC (COM-02).** O M01-08 achou que o período chegava ao servidor 3 horas
+  adiantado. Daniel decidiu corrigir antes de mesclar o M01e: issue #52, PR #53 (23/12).

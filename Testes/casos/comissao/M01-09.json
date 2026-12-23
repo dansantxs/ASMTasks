@@ -1,0 +1,110 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O servidor devolve só os 5 eventos até o fim de novembro (COM-02): os dois de dezembro ficam de fora.",
+  "cenario": "M01-09",
+  "regras": [
+    "COM-02",
+    "COM-03"
+  ],
+  "descricao": "a tarefa concluída em 28/11 e reaberta em dezembro entra sem a reabertura",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-03T07:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T08:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T08:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-28T15:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-12-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "elaboracao",
+            "dataHora": "2026-12-02T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "eventos": 5
+        }
+      }
+    },
+    "entram": [
+      "t1"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "ana",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-03T07:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "ana",
+            "data": "2026-11-03T08:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "data": "2026-11-10T10:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "data": "2026-11-28T15:00:00",
+            "observacao": null
+          }
+        ]
+      }
+    }
+  }
+}

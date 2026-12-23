@@ -1,0 +1,45 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Pega a remoção do filtro 'tarefa já na coluna de destino' de separarPorPermissao (P4 da spec): sem ele, t3 iria para o diálogo e seria enviada (para o Adm, ninguém fica riscado).",
+  "cenario": "M01-105",
+  "regras": [
+    "ETP-16"
+  ],
+  "descricao": "Adm arrasta três tarefas marcadas e a que já está na Elaboração fica fora do diálogo",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "arrastar",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "para": "elaboracao"
+  },
+  "entao": {
+    "liberadas": [
+      "t1",
+      "t2"
+    ],
+    "bloqueadas": []
+  }
+}

@@ -89,6 +89,11 @@ export function formatarTempoComPrevisto(minutosRealizados, minutosPrevistos) {
 }
 
 /**
+ * Função pura (sem React) que monta os itens: o hook abaixo só a chama num useMemo, e os testes
+ * (Frontend/testes, ADR 0002, item 6) a chamam direto. Extraída do hook no M01e sem mudar o
+ * resultado; M01-103 e M01-104 conferem os Históricos contra a saída guardada antes da extração.
+ * Regras do Relatório de Comissão (specs/dominio/comissao.md): COM-03 a COM-15.
+ *
  * @param {object}  opcoes
  * @param {array}   opcoes.registrosTarefa      eventos do histórico de tarefas (relatorio-historico)
  * @param {array}   opcoes.eventosAtendimento   eventos do histórico de atendimentos
@@ -103,7 +108,7 @@ export function formatarTempoComPrevisto(minutosRealizados, minutosPrevistos) {
  *                                              a tarefa só conta se entrou na final a partir dele.
  * @param {string}  opcoes.tipoItem             'todos' | 'tarefa' | 'atendimento' | 'teste'
  */
-export function useItensAgrupados({
+export function montarItensAgrupados({
   registrosTarefa = [],
   eventosAtendimento = [],
   atendimentos = [],
@@ -116,32 +121,20 @@ export function useItensAgrupados({
   tipoItem = 'todos',
 }) {
   // Etapa marcada como final (Configurações > Etapas).
-  const etapaFinalId = useMemo(() => etapas.find((e) => e.ehEtapaFinal)?.id ?? null, [etapas]);
+  const etapaFinalId = etapas.find((e) => e.ehEtapaFinal)?.id ?? null;
 
   // Etapas marcadas como Etapa de Teste — de onde sai o "Aprovador" de cada tarefa.
-  const etapaTesteIds = useMemo(
-    () => new Set(etapas.filter((e) => e.ehEtapaTeste).map((e) => e.id)),
-    [etapas]
-  );
+  const etapaTesteIds = new Set(etapas.filter((e) => e.ehEtapaTeste).map((e) => e.id));
 
   // Nome da etapa de elaboração como está no cadastro, para a linha deduzida usar o mesmo
   // vocabulário das demais. Sem etapa cadastrada, fica o termo genérico.
-  const nomeEtapaElaboracao = useMemo(
-    () => etapas.find((e) => ehEtapaDesenvolvimento(e.nome))?.nome ?? 'Elaboração',
-    [etapas]
-  );
+  const nomeEtapaElaboracao = etapas.find((e) => ehEtapaDesenvolvimento(e.nome))?.nome ?? 'Elaboração';
 
   // Ordem das etapas como estão cadastradas no fluxo. As linhas de cada item são exibidas
   // nessa ordem, e não na cronológica: como fica só a última passagem por etapa, uma tarefa que
   // voltou da aprovação para a elaboração mostraria a elaboração depois da aprovação.
-  const ordemPorEtapaId = useMemo(
-    () => new Map(etapas.map((e) => [e.id, e.ordem ?? 0])),
-    [etapas]
-  );
-  const ordemEtapaElaboracao = useMemo(
-    () => etapas.find((e) => ehEtapaDesenvolvimento(e.nome))?.ordem ?? 0,
-    [etapas]
-  );
+  const ordemPorEtapaId = new Map(etapas.map((e) => [e.id, e.ordem ?? 0]));
+  const ordemEtapaElaboracao = etapas.find((e) => ehEtapaDesenvolvimento(e.nome))?.ordem ?? 0;
 
   // Lugar de cada linha no fluxo. As linhas sintéticas não têm etapa cadastrada: o lançamento
   // abre o item, o Reservado encosta na elaboração que antecede, e a elaboração deduzida ocupa
@@ -166,16 +159,13 @@ export function useItensAgrupados({
     return item.clienteNome ?? 'Sem cliente';
   }
 
-  const colaboradorNomePorId = useMemo(
-    () => new Map(colaboradores.map((c) => [c.id, c.nome])),
-    [colaboradores]
-  );
-  const clientePorId = useMemo(() => new Map(clientes.map((c) => [c.id, c])), [clientes]);
-  const atendimentoPorId = useMemo(() => new Map(atendimentos.map((a) => [a.id, a])), [atendimentos]);
+  const colaboradorNomePorId = new Map(colaboradores.map((c) => [c.id, c.nome]));
+  const clientePorId = new Map(clientes.map((c) => [c.id, c]));
+  const atendimentoPorId = new Map(atendimentos.map((a) => [a.id, a]));
 
   // Contexto por tarefa que não varia entre os eventos do histórico (quem lançou, quando, e a
   // descrição da tarefa) — vem replicado em todo registro, então basta o primeiro visto.
-  const infoPorTarefa = useMemo(() => {
+  const infoPorTarefa = (() => {
     const mapa = new Map();
     registrosTarefa.forEach((r) => {
       if (mapa.has(r.tarefaId)) return;
@@ -191,13 +181,13 @@ export function useItensAgrupados({
       });
     });
     return mapa;
-  }, [registrosTarefa]);
+  })();
 
-  // Uma linha "Atendimento Concluído" por atendimento concluído no período (Status ainda 'R' — se
+  // COM-04: uma linha "Atendimento Concluído" por atendimento concluído no período (Status ainda 'R' — se
   // foi reaberto depois, não conta). Diferente de tarefa, não tem etapas; o crédito da comissão é
   // de quem concluiu (concluidoPor*). Os demais colaboradores atribuídos ficam só em
   // `participantesIds`, usado como reserva quando não se sabe quem concluiu.
-  const linhasAtendimento = useMemo(() => {
+  const linhasAtendimento = (() => {
     const resultado = [];
     const atendimentosVistos = new Set();
 
@@ -251,14 +241,14 @@ export function useItensAgrupados({
       });
 
     return resultado;
-  }, [eventosAtendimento, atendimentoPorId, colaboradorNomePorId, clientePorId, exibicaoNomeCliente]);
+  })();
 
   // Eventos de mudança de etapa ('E') e de reatribuição de colaborador ('A') de cada tarefa,
   // em ordem cronológica — base para descobrir quem realmente ficou com cada etapa. Quando dois
   // eventos têm o mesmo DataHoraAcao (comuns: atribuição e mudança de etapa gravadas na mesma
   // ação do usuário), o Id (ordem de inserção) desempata — o sistema sempre grava a atribuição
   // antes da mudança de etapa quando as duas acontecem juntas.
-  const eventosPorTarefa = useMemo(() => {
+  const eventosPorTarefa = (() => {
     const mapa = new Map();
     registrosTarefa
       .filter((item) => item.tipo === 'E' || item.tipo === 'A' || item.tipo === 'I')
@@ -283,9 +273,9 @@ export function useItensAgrupados({
       eventos.sort((a, b) => (a.dataHoraAcao ?? 0) - (b.dataHoraAcao ?? 0) || (a.id ?? 0) - (b.id ?? 0))
     );
     return mapa;
-  }, [registrosTarefa, exibicaoNomeCliente]);
+  })();
 
-  // Uma linha por passagem de etapa. O ponto-chave (visto direto no código do backend que grava
+  // COM-06 a COM-08: uma linha por passagem de etapa. O ponto-chave (visto direto no código do backend que grava
   // esses eventos, ProjetosController.MoverEtapa): o Colaborador gravado no evento 'E' (Mudança de
   // Etapa) é sempre quem estava responsável na etapa que está sendo DEIXADA (o valor "antes" da
   // troca), não quem está assumindo a nova etapa. Ou seja, cada evento 'E' fecha a etapa anterior
@@ -295,7 +285,7 @@ export function useItensAgrupados({
   // A última etapa (ainda "aberta", sem uma próxima mudança de etapa que a feche) é creditada ao
   // último responsável conhecido no fim do período. Passagens sem responsável ficam de fora:
   // relatório é base de cálculo de comissão, sem responsável não há comissão.
-  const segmentos = useMemo(() => {
+  const segmentos = (() => {
     const resultado = [];
     eventosPorTarefa.forEach((eventos, tarefaId) => {
       let etapaAberta = null; // { etapaNome, dataHoraAcao, ...contexto } — a etapa em andamento
@@ -370,7 +360,7 @@ export function useItensAgrupados({
       fecharEtapa(colaboradorAtual);
     });
     return resultado;
-  }, [eventosPorTarefa]);
+  })();
 
   // Tarefas concluídas no período (COM-03): a última mudança de etapa até o fim do período leva
   // para a etapa final E aconteceu a partir do início dele. O histórico chega completo (os
@@ -378,7 +368,7 @@ export function useItensAgrupados({
   // concluída num mês voltaria a contar no seguinte só por ter uma reatribuição nele.
   // Sai dos eventos, e não dos segmentos: a passagem pela final sem responsável não vira
   // segmento, e a tarefa concluída assim sumiria do relatório.
-  const tarefasFinalizadas = useMemo(() => {
+  const tarefasFinalizadas = (() => {
     if (!somenteConcluidas || !etapaFinalId) return null; // sem recorte: entram todas
     const inicio = inicioPeriodo ? new Date(inicioPeriodo) : null;
     const set = new Set();
@@ -389,14 +379,11 @@ export function useItensAgrupados({
       set.add(tarefaId);
     });
     return set;
-  }, [eventosPorTarefa, etapaFinalId, somenteConcluidas, inicioPeriodo]);
+  })();
 
   // Junta tarefas e atendimentos numa lista só — cada linha já carrega itemTipo, então o resto do
   // relatório trata os dois de forma uniforme.
-  const linhasTarefasEAtendimentos = useMemo(
-    () => [...segmentos, ...linhasAtendimento],
-    [segmentos, linhasAtendimento]
-  );
+  const linhasTarefasEAtendimentos = [...segmentos, ...linhasAtendimento];
 
   // "Teste" não é um tipo de item: é a mesma lista de tarefas vista por outro ângulo — o crédito
   // de cada uma passa a ser de quem fez a etapa de teste, em vez de quem elaborou.
@@ -413,7 +400,7 @@ export function useItensAgrupados({
   //     só na passagem mais recente);
   //   - o "Desenvolvedor" do item: para tarefa, o colaborador da última etapa de elaboração;
   //     para atendimento, quem concluiu.
-  const grupos = useMemo(() => {
+  const grupos = (() => {
     const mapa = new Map();
 
     linhasTarefasEAtendimentos
@@ -460,13 +447,13 @@ export function useItensAgrupados({
           ? info?.descricao ?? null
           : grupo.itens.find((i) => i.descricao)?.descricao ?? null;
 
-      // Tempos só existem para tarefa; atendimento não tem execução nem teste cadastrados.
+      // COM-09: tempos só existem para tarefa; atendimento não tem execução nem teste cadastrados.
       grupo.execucaoPrevistaMin = info?.execucaoPrevistaMin ?? 0;
       grupo.testePrevistoMin = info?.testePrevistoMin ?? 0;
       grupo.execucaoRealizadaMin = info?.execucaoRealizadaMin ?? 0;
       grupo.testeRealizadoMin = info?.testeRealizadoMin ?? 0;
 
-      // Desenvolvedor do item — calculado antes de injetar a linha de lançamento.
+      // Desenvolvedor do item (COM-10 a COM-12) — calculado antes de injetar a linha de lançamento.
       if (grupo.itemTipo === 'atendimento') {
         const ref = grupo.itens.find((i) => i.etapaNome === ETAPA_ATENDIMENTO_CONCLUIDO) ?? grupo.itens[0];
         // Quem concluiu é o crédito. Faltando o registro, cai no colaborador atribuído ao
@@ -506,7 +493,7 @@ export function useItensAgrupados({
         grupo.elaboracaoDeduzidaDe = !etapaDev && referencia?.colaboradorId != null ? referencia : null;
       }
 
-      // Aprovador do item: colaborador da última passagem pela etapa de teste. Só tarefa —
+      // Aprovador do item (COM-14): colaborador da última passagem pela etapa de teste. Só tarefa —
       // atendimento não tem etapas.
       const etapaAprovacao =
         grupo.itemTipo === 'tarefa'
@@ -600,13 +587,13 @@ export function useItensAgrupados({
       }
     });
 
-    // Item sem ninguém a creditar (nenhuma passagem teve responsável) fica de fora: o
+    // COM-05: item sem ninguém a creditar (nenhuma passagem teve responsável) fica de fora: o
     // relatório é de comissão, e um item que não rende comissão a ninguém só atrapalharia a
     // conferência. É falha de cadastro da tarefa, não do relatório.
     // Em "Teste", quem não passou pela etapa de teste também fica de fora, pela mesma razão:
     // ninguém a testou, então ela não rende comissão de teste.
     return lista.filter((grupo) => creditoDoGrupo(grupo).id != null);
-  }, [linhasTarefasEAtendimentos, tarefasFinalizadas, tipoItemBase, creditoPorTeste, infoPorTarefa, etapaTesteIds, etapaFinalId, nomeEtapaElaboracao, ordemPorEtapaId, ordemEtapaElaboracao, colaboradorNomePorId]);
+  })();
 
   return {
     grupos,
@@ -618,4 +605,42 @@ export function useItensAgrupados({
     etapaTesteIds,
     nomeEtapaElaboracao,
   };
+}
+
+/**
+ * O que o Relatório de Comissão e os de Histórico usam: montarItensAgrupados(opcoes), recalculado
+ * quando alguma das opções muda.
+ */
+// Lista vazia fixa: com `= []` cada render criava um array novo e o useMemo nunca reaproveitava
+// a montagem nas telas que não passam alguma das listas (os Históricos).
+const VAZIO = Object.freeze([]);
+
+export function useItensAgrupados({
+  registrosTarefa = VAZIO,
+  eventosAtendimento = VAZIO,
+  atendimentos = VAZIO,
+  colaboradores = VAZIO,
+  clientes = VAZIO,
+  etapas = VAZIO,
+  exibicaoNomeCliente = 'razaoSocial',
+  somenteConcluidas = false,
+  inicioPeriodo = null,
+  tipoItem = 'todos',
+}) {
+  return useMemo(
+    () =>
+      montarItensAgrupados({
+        registrosTarefa,
+        eventosAtendimento,
+        atendimentos,
+        colaboradores,
+        clientes,
+        etapas,
+        exibicaoNomeCliente,
+        somenteConcluidas,
+        inicioPeriodo,
+        tipoItem,
+      }),
+    [registrosTarefa, eventosAtendimento, atendimentos, colaboradores, clientes, etapas, exibicaoNomeCliente, somenteConcluidas, inicioPeriodo, tipoItem]
+  );
 }

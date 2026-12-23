@@ -42,6 +42,10 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
   Ação com a parte `servidor` no backend (ADR 0002, item 8) roda também no backend, que confere
   o recorte da API (o declarado no caso ou, sem ele, o implícito), mesmo quando as outras partes
   são do frontend.
+  Duas exceções ao subconjunto: o recorte do Relatório de Comissão (`gerarComissao`) é conferido
+  por igualdade, com os padrões de `caso.schema.json`, porque uma tarefa a mais muda o relatório; e
+  a `saida` dos Históricos (M01-103, M01-104) é comparada por igualdade completa com a saída guardada
+  antes da extração (`Frontend/testes/referencias/`), que não se regera.
 - **Nome do teste:** `<regras> · <cenário> · <descrição>` (ex.: `ETP-03 · M01-56 · Caio não move a
   tarefa de Ana`), gerado do caso. Teste de infraestrutura, escrito em código, começa pelo
   cenário (`M01-04 · ...`): no backend, no `DisplayName` do `[Fact]`; no frontend, no `it`

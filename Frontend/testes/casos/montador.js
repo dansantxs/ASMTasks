@@ -18,6 +18,7 @@ export function juntarCadastro(dado = {}, padrao = carregarCadastroPadrao()) {
     cadastro[secao] = itens;
   }
   cadastro.tarefas = { ...(dado.tarefas ?? {}) };
+  cadastro.atendimentos = { ...(dado.atendimentos ?? {}) };
   return cadastro;
 }
 
@@ -30,7 +31,7 @@ function exigir(mapa, chave, oQue) {
 export function montarCadastro(dado, padrao) {
   const efetivo = juntarCadastro(dado, padrao);
   const ids = {};
-  for (const secao of [...SECOES_DO_CADASTRO, 'tarefas']) {
+  for (const secao of [...SECOES_DO_CADASTRO, 'tarefas', 'atendimentos']) {
     ids[secao] = Object.fromEntries(Object.keys(efetivo[secao]).map((chave, i) => [chave, i + 1]));
   }
   const idOuNulo = (secao, chave, oQue) => (chave == null ? null : exigir(ids[secao], chave, oQue));

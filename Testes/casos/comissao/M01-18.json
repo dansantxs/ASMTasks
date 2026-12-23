@@ -1,0 +1,79 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-18",
+  "regras": [
+    "COM-04"
+  ],
+  "descricao": "o atendimento realizado duas vezes em novembro aparece uma vez",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "status": "R",
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-11-15T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "R",
+            "colaborador": "bia",
+            "dataHora": "2026-11-12T08:00:00"
+          },
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-15T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "a1"
+    ],
+    "secoes": [
+      {
+        "colaborador": "bia",
+        "itens": [
+          "a1"
+        ]
+      }
+    ],
+    "itens": {
+      "a1": {
+        "tipo": "atendimento",
+        "desenvolvedor": "bia",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-10T09:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Atendimento Concluído",
+            "colaborador": "bia",
+            "data": "2026-11-15T10:00:00",
+            "observacao": null
+          }
+        ]
+      }
+    }
+  }
+}

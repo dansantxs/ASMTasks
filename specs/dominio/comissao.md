@@ -138,9 +138,17 @@ Nenhuma.
 
 ## Onde está no código
 
-- Tela, filtros e visões: `Frontend/src/app/relatorios/comissao/page.js`
-- Montagem dos itens e crédito (compartilhado com os relatórios de histórico):
-  `Frontend/src/app/relatorios/useItensAgrupados.js`
+- Tela, filtros e visões: `Frontend/src/app/relatorios/comissao/page.js`, que chama as funções de
+  `Frontend/src/app/relatorios/comissao/regrasComissao.js`: `periodoPadrao` (COM-01),
+  `toIsoStartOfDay` e `toIsoEndOfDay` (os limites de COM-02), `filtrarPorColaborador` (COM-17),
+  `montarSecoes` (COM-19), `montarResumo` e `totaisDoResumo` (COM-20, COM-21)
+- Montagem dos itens e crédito (compartilhado com os relatórios de histórico): a função pura
+  `montarItensAgrupados` em `Frontend/src/app/relatorios/useItensAgrupados.js`; o hook
+  `useItensAgrupados` é um `useMemo` dela
+- Casos de teste: `Testes/casos/comissao/` (um por cenário do M01; o recorte que o servidor devolve
+  vai em `entao.servidor` e é conferido pelo backend) e, para a não regressão dos Históricos que
+  usam a mesma montagem, `Testes/casos/historico/` (saída guardada antes da extração, em
+  `entao.saida`)
 - Busca dos eventos: `GET /projetos/tarefas/relatorio-historico?historicoCompleto=true` →
   `ProjetosDAO.ObterRelatorioHistoricoAsync`; atendimentos em `AtendimentosDAO`.
 - A mesma regra de crédito em SQL, para o ranking do Dashboard: `TarefaSql.CreditoElaboracao`.

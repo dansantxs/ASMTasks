@@ -1,0 +1,19 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-06",
+  "regras": [
+    "COM-01"
+  ],
+  "descricao": "em 15/12 o relatório abre em novembro inteiro",
+  "dado": {},
+  "quando": {
+    "acao": "abrirComissao",
+    "hoje": "2026-12-15"
+  },
+  "entao": {
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  }
+}

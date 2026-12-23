@@ -1,0 +1,56 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Uma tarefa em andamento e um atendimento ainda aberto (sem horário de fim, para a varredura de GET api/atendimentos não o concluir).",
+  "cenario": "M01-21",
+  "regras": [],
+  "descricao": "sem nada concluído em novembro o relatório sai vazio e sem erro",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-18T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-18T09:00:00"
+          }
+        ]
+      }
+    },
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-12-20T09:00:00",
+        "status": "A",
+        "historico": []
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [],
+    "secoes": [],
+    "resumo": {
+      "linhas": [],
+      "total": {
+        "total": 0,
+        "minutos": 0
+      }
+    }
+  }
+}

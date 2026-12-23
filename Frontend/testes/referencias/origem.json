@@ -1,0 +1,19 @@
+{
+  "$comentario": "Origem da saída de referência de M01-103 e M01-104 (design do M01). Gerada uma vez, antes da extração de montarItensAgrupados; não regerar.",
+  "geradoEm": "2026-12-23T16:12:56.896Z",
+  "commitDaMain": "9c5e879be83164d5a0131f2e047939e28e10bdc8",
+  "hook": "Frontend/src/app/relatorios/useItensAgrupados.js",
+  "blobDoHook": "5ce815fb658945ec2c2cb266ba891f4ee4fecc37",
+  "fuso": "America/Sao_Paulo",
+  "node": "v22.23.5",
+  "casos": [
+    {
+      "caso": "Testes/casos/historico/M01-103.json",
+      "itens": 4
+    },
+    {
+      "caso": "Testes/casos/historico/M01-104.json",
+      "itens": 2
+    }
+  ]
+}

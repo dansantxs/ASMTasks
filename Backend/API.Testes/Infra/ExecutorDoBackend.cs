@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
@@ -24,9 +25,10 @@ namespace API.Testes.Infra
         public const string Pausar = "pausar";
         public const string AbrirDialogoMover = "abrirDialogoMover";
         public const string MoverVarias = "moverVarias";
+        public const string GerarComissao = "gerarComissao";
 
         public static readonly IReadOnlySet<string> Acoes =
-            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias };
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao };
 
         /// <summary>Quem lê o estado antes e depois da ação (a leitura não depende de permissão): adm, se o caso o tem.</summary>
         private static string LeitorDe(CadastroMontado cadastro) =>
@@ -40,6 +42,11 @@ namespace API.Testes.Infra
             {
                 Mover or TrocarResponsavel or Iniciar or Pausar => await AlterarTarefaAsync(caso, cadastro, clientePara, cancelamento),
                 MoverVarias => await MoverVariasAsync(caso, cadastro, clientePara, cancelamento),
+                // COM-02, COM-04, COM-09: o que o servidor devolve ao Relatório de Comissão (D8).
+                GerarComissao => new JsonObject
+                {
+                    ["servidor"] = await RecorteDaComissaoAsync(caso, cadastro, clientePara(LeitorDe(cadastro)), cancelamento)
+                },
                 // ETP-06, ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
                 Arrastar or CarregarKanban or AbrirDialogoMover => new JsonObject
                 {
@@ -74,6 +81,154 @@ namespace API.Testes.Infra
                 };
             }
             return new JsonObject { ["tarefas"] = tarefas };
+        }
+
+        /// <summary>
+        /// Recorte esperado do Relatório de Comissão (ADR 0002, item 8), por extenso: o declarado em
+        /// entao.servidor, com os valores implícitos no que falta (caso.schema.json). Sem `tarefas`
+        /// declarado, vêm todas as tarefas do `dado` com histórico, com todos os eventos, tempos zero e
+        /// nenhum evento com a elaboração já iniciada; sem `atendimentos`, os atendimentos com alguma
+        /// conclusão ('C'), com todas elas. O frontend expande do mesmo jeito
+        /// (Frontend/testes/casos/montadorDoRelatorio.js, expandirRecorte) e usa o resultado como entrada.
+        /// </summary>
+        public static JsonObject RecorteEsperadoDaComissao(Caso caso)
+        {
+            var efetivo = MontadorDeCadastro.JuntarCadastro(caso.Dado);
+            var declarado = caso.Entao["servidor"] as JsonObject ?? new JsonObject();
+            var tarefasDoDado = efetivo["tarefas"] as JsonObject ?? new JsonObject();
+            var atendimentosDoDado = efetivo["atendimentos"] as JsonObject ?? new JsonObject();
+
+            var tarefas = new JsonObject();
+            var chavesDasTarefas = declarado["tarefas"] is JsonObject tarefasDeclaradas
+                ? tarefasDeclaradas.Select(p => p.Key).ToList()
+                : tarefasDoDado.Where(p => (p.Value?["historico"] as JsonArray)?.Count > 0).Select(p => p.Key).ToList();
+            foreach (var chave in chavesDasTarefas)
+            {
+                var historico = tarefasDoDado[chave]?["historico"] as JsonArray ?? [];
+                var d = declarado["tarefas"]?[chave] as JsonObject ?? new JsonObject();
+                tarefas[chave] = new JsonObject
+                {
+                    ["eventos"] = d["eventos"]?.GetValue<int>() ?? historico.Count,
+                    ["minutosElaboracao"] = d["minutosElaboracao"]?.GetValue<int>() ?? 0,
+                    ["minutosTeste"] = d["minutosTeste"]?.GetValue<int>() ?? 0,
+                    ["elaboracaoIniciadaDesde"] = d["elaboracaoIniciadaDesde"]?.GetValue<int>()
+                };
+            }
+
+            var atendimentos = new JsonObject();
+            var chavesDosAtendimentos = declarado["atendimentos"] is JsonObject atendimentosDeclarados
+                ? atendimentosDeclarados.Select(p => p.Key).ToList()
+                : atendimentosDoDado.Where(p => ConclusoesDoDado(p.Value).Count > 0).Select(p => p.Key).ToList();
+            foreach (var chave in chavesDosAtendimentos)
+            {
+                var d = declarado["atendimentos"]?[chave] as JsonObject ?? new JsonObject();
+                var conclusoes = d["conclusoes"] is JsonArray lista
+                    ? lista.Select(n => n!.GetValue<string>()).ToList()
+                    : ConclusoesDoDado(atendimentosDoDado[chave]);
+                atendimentos[chave] = new JsonObject
+                {
+                    ["conclusoes"] = new JsonArray(conclusoes.Select(c => (JsonNode)c!).ToArray()),
+                    ["status"] = d["status"]?.GetValue<string>() ?? atendimentosDoDado[chave]?["status"]?.GetValue<string>() ?? "A"
+                };
+            }
+            return new JsonObject { ["tarefas"] = tarefas, ["atendimentos"] = atendimentos };
+        }
+
+        private static List<string> ConclusoesDoDado(JsonNode? atendimento) =>
+            (atendimento?["historico"] as JsonArray ?? [])
+                .OfType<JsonObject>()
+                .Where(e => e["tipo"]?.GetValue<string>() == "C")
+                .Select(e => e["dataHora"]!.GetValue<string>())
+                .ToList();
+
+        /// <summary>
+        /// COM-02, COM-04, COM-09 (D8): o que o servidor devolve ao Relatório de Comissão, nos pedidos que
+        /// comissao/page.js faz, e com as chaves do caso. Primeiro GET api/atendimentos (a lista completa,
+        /// que também conclui os agendamentos vencidos sem histórico), depois GET
+        /// api/projetos/tarefas/relatorio-historico com o período e historicoCompleto=true e GET
+        /// api/atendimentos/historico-acoes com o período e tipo=C. O período vai como a tela o envia: o
+        /// início do primeiro dia e o fim do último em UTC (toIsoStartOfDay e toIsoEndOfDay de
+        /// regrasComissao.js, conferidas no frontend pela parte `pedido`), ou o `pedido` declarado.
+        /// Por tarefa: `eventos` (quantos vêm, se são os primeiros do histórico do `dado`, na ordem; senão a
+        /// lista dos que vieram), `minutosElaboracao` e `minutosTeste` (null vale zero, como na tela) e
+        /// `elaboracaoIniciadaDesde` (o primeiro evento com ElaboracaoJaIniciadaNoEvento; senão a lista
+        /// dos valores). Por atendimento: `conclusoes`, as datas dos 'C' que vieram, em ordem, e `status`, o
+        /// status de hoje que vem em cada evento (AtendimentoStatusAtual).
+        /// </summary>
+        private static async Task<JsonObject> RecorteDaComissaoAsync(Caso caso, CadastroMontado cadastro, HttpClient leitor,
+            CancellationToken cancelamento)
+        {
+            var (dataInicio, dataFim) = PeriodoDoPedido(caso);
+            var periodo = $"dataInicio={Uri.EscapeDataString(dataInicio)}&dataFim={Uri.EscapeDataString(dataFim)}";
+
+            await LerListaOuVaziaAsync(leitor, "/api/atendimentos", cancelamento);
+            var relatorio = await LerObjetoAsync(leitor, $"/api/projetos/tarefas/relatorio-historico?historicoCompleto=true&{periodo}", cancelamento);
+            var conclusoes = await LerListaOuVaziaAsync(leitor, $"/api/atendimentos/historico-acoes?{periodo}&tipo=C", cancelamento);
+
+            var efetivo = MontadorDeCadastro.JuntarCadastro(caso.Dado);
+            var tarefas = new JsonObject();
+            var registros = (relatorio["registros"] as JsonArray ?? []).OfType<JsonObject>();
+            foreach (var porTarefa in registros.GroupBy(r => Inteiro(r, "tarefaId")))
+            {
+                var chave = cadastro.ChaveDaTarefa(porTarefa.Key)!;
+                var eventos = porTarefa
+                    .OrderBy(r => r["dataHoraAcao"]!.GetValue<string>(), StringComparer.Ordinal)
+                    .ThenBy(r => Inteiro(r, "id"))
+                    .ToList();
+                var doDado = (efetivo["tarefas"]?[chave]?["historico"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+                var vieram = eventos.Select(r => $"{r["tipo"]?.GetValue<string>()} {r["dataHoraAcao"]?.GetValue<string>()}").ToList();
+                var primeirosDoDado = doDado.Take(eventos.Count)
+                    .Select(e => $"{e["tipo"]?.GetValue<string>()} {e["dataHora"]?.GetValue<string>()}").ToList();
+                var iniciada = eventos.Select(r => r["elaboracaoJaIniciadaNoEvento"]?.GetValue<bool>() == true).ToList();
+                var desde = iniciada.IndexOf(true);
+                tarefas[chave] = new JsonObject
+                {
+                    ["eventos"] = vieram.SequenceEqual(primeirosDoDado)
+                        ? (JsonNode)eventos.Count
+                        : new JsonArray(vieram.Select(v => (JsonNode)v!).ToArray()),
+                    ["minutosElaboracao"] = Inteiro(eventos[0], "minutosElaboracao") ?? 0,
+                    ["minutosTeste"] = Inteiro(eventos[0], "minutosTeste") ?? 0,
+                    // Depois do primeiro 'I', todo evento vem com a elaboração já iniciada.
+                    ["elaboracaoIniciadaDesde"] = desde < 0
+                        ? null
+                        : iniciada.Skip(desde).All(v => v)
+                            ? (JsonNode)desde
+                            : new JsonArray(iniciada.Select(v => (JsonNode)v).ToArray())
+                };
+            }
+
+            var atendimentos = new JsonObject();
+            foreach (var porAtendimento in conclusoes.GroupBy(e => Inteiro(e, "atendimentoId")))
+            {
+                atendimentos[cadastro.ChaveDoAtendimento(porAtendimento.Key)!] = new JsonObject
+                {
+                    ["conclusoes"] = new JsonArray(porAtendimento
+                        .Select(e => e["dataHoraAcao"]!.GetValue<string>())
+                        .OrderBy(d => d, StringComparer.Ordinal)
+                        .Select(d => (JsonNode)d!)
+                        .ToArray()),
+                    // COM-04: o status de hoje (a.Status), igual em todos os eventos do atendimento.
+                    ["status"] = porAtendimento.Select(e => e["atendimentoStatusAtual"]?.GetValue<string>()).Distinct().Count() == 1
+                        ? porAtendimento.First()["atendimentoStatusAtual"]?.GetValue<string>()
+                        : string.Join(",", porAtendimento.Select(e => e["atendimentoStatusAtual"]?.GetValue<string>()))
+                };
+            }
+            return new JsonObject { ["tarefas"] = tarefas, ["atendimentos"] = atendimentos };
+        }
+
+        /// <summary>
+        /// Os limites do período como a tela os envia (COM-02): `AAAA-MM-DDT00:00:00` e o mesmo com
+        /// 23:59:59, em hora local e sem fuso, como o banco grava (issue #52): entao.pedido, quando o
+        /// caso o declara, ou quando.periodo.
+        /// </summary>
+        private static (string Inicio, string Fim) PeriodoDoPedido(Caso caso)
+        {
+            var periodo = caso.Quando["periodo"] as JsonObject
+                          ?? throw new InvalidOperationException("quando.periodo { inicio, fim } é obrigatório em gerarComissao.");
+            var pedido = caso.Entao["pedido"] as JsonObject;
+            var inicio = Texto(pedido ?? new JsonObject(), "dataInicio") ?? $"{Texto(periodo, "inicio")}T00:00:00";
+            var fim = Texto(pedido ?? new JsonObject(), "dataFim") ?? $"{Texto(periodo, "fim")}T23:59:59";
+            return (inicio, fim);
         }
 
         // ETP-03, ETP-04, ETP-05, ETP-13, ETP-15 (mover), ETP-17 (trocarResponsavel), ETP-11 e ETP-14
@@ -310,6 +465,19 @@ namespace API.Testes.Infra
         {
             var corpo = await LerAsync(cliente, rota, cancelamento);
             return (corpo as JsonArray ?? throw new InvalidOperationException($"GET {rota} não devolveu uma lista."))
+                .OfType<JsonObject>()
+                .ToList();
+        }
+
+        /// <summary>Lista de um GET que responde 204 quando não há nada (GET api/atendimentos e o histórico de atendimentos).</summary>
+        private static async Task<List<JsonObject>> LerListaOuVaziaAsync(HttpClient cliente, string rota, CancellationToken cancelamento)
+        {
+            var resposta = await cliente.GetAsync(rota, cancelamento);
+            if (resposta.StatusCode == HttpStatusCode.NoContent) return [];
+            var corpo = await resposta.Content.ReadAsStringAsync(cancelamento);
+            if (resposta.StatusCode != HttpStatusCode.OK)
+                throw new InvalidOperationException($"GET {rota} respondeu {(int)resposta.StatusCode}: {corpo}");
+            return (JsonNode.Parse(corpo) as JsonArray ?? throw new InvalidOperationException($"GET {rota} não devolveu uma lista."))
                 .OfType<JsonObject>()
                 .ToList();
         }
