@@ -1,7 +1,7 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "TESTANDO",
+  "etapa": "AGUARDANDO_MERGE",
   "branch": "feat/M01f-comissao-credito",
   "pr": {
     "id": null,
@@ -36,7 +36,7 @@
   ],
   "contadores": {
     "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 0
+    "rodadasNoPr": 1
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
@@ -52,7 +52,11 @@
       "M01e: PR #54 mesclado (2026-12-23)"
     ]
   },
-  "ressalvas": [],
+  "ressalvas": [
+    "Atendimento reaberto e concluído em outro mês entra também no mês antigo, com o crédito da conclusão nova (COM-04, COM-12; issue #59).",
+    "M01-38 fora do marco (P7, issue #58).",
+    "COM-14 sem cenário para várias etapas de teste (o cadastro só permite uma)."
+  ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

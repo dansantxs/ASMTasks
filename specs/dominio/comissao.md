@@ -144,6 +144,11 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
     os atribuídos por `ColaboradorId`. O "primeiro atribuído" é o de menor id.
   - Cenário afetado: M01-38, tirado do M01 por decisão do Daniel (23/12). Tratado na issue #58.
     Nada foi mudado na regra nem no código.
+- **Atendimento reaberto e concluído em outro mês (COM-04, COM-12), achado no M01f.** Um
+  atendimento concluído em novembro, reaberto e concluído de novo em dezembro entra no relatório de
+  novembro (o evento de novembro continua Realizado) com quem concluiu e a data atuais, os de
+  dezembro, e conta nos dois meses. A regra não diz qual conclusão vale em cada mês. Issue #59;
+  nada foi mudado na regra nem no código.
 
 ## Onde está no código
 
