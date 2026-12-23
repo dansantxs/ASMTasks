@@ -10,21 +10,26 @@ histórico e de comissão.
   `npm run build`. Ainda não há testes automatizados.
 - Comandos de ambiente (setup, containers, deploy, backup): [GUIA-POWERSHELL.md](GUIA-POWERSHELL.md).
 
-## Fluxo: Spec-Driven Development
+## Fluxo: fábrica agêntica
 
-O projeto segue o fluxo descrito em [specs/README.md](specs/README.md). Resumo do que é obrigatório:
+Desde 2026-12-23 as mudanças são conduzidas pela fábrica agêntica (plugin `fabrica`):
+configuração em [.claude/fabrica.json](.claude/fabrica.json), o que é próprio do projeto em
+[specs/processo.md](specs/processo.md) e a decisão em [specs/adr/0001](specs/adr/0001-fabrica-agentica.md).
+Resumo do que é obrigatório:
 
 1. **Antes de mexer em regra de negócio**, leia a spec de domínio da área em `specs/dominio/`.
    Ela é a fonte da verdade do comportamento; se o código divergir dela, aponte a divergência
    em vez de "corrigir" em silêncio para um dos lados.
-2. **Mudança nova** (feature ou fix que altera comportamento) começa em
-   `specs/mudancas/AAAA-MM-DD-<slug>/spec.md`, a partir de `specs/_modelos/`. Só depois de a
-   spec ser aprovada vem o `plano.md`, e só depois do plano aprovado vem o código.
-   Ajuste puramente visual ou de texto não precisa de spec.
-3. **Ao concluir**, incorpore as regras novas ou alteradas na spec de domínio correspondente
-   (no mesmo branch) e marque a spec da mudança como `implementada`.
+2. **O backlog são as GitHub Issues.** Trabalho que pede spec tem o rótulo `marco` e passa pelo
+   `/fabrica:marco`: spec e design em `specs/marcos/<marco>-<nome>/`, aprovados no mesmo PR (G2),
+   e só depois o código. Ajuste pequeno sem spec tem o rótulo `melhoria`; ajuste puramente visual
+   ou de texto não precisa de spec.
+3. **Ao concluir um marco**, incorpore as regras novas ou alteradas na spec de domínio
+   correspondente (no mesmo branch).
 4. Regras têm ID (`COM-03`, por exemplo). Cite o ID em comentários de código e, quando houver
    testes, no nome do teste.
+5. `specs/mudancas/` é o fluxo antigo (spec → plano), mantido como histórico. Só os ajustes no
+   Início e no Histórico (issue #14) terminam por ele.
 
 ## Convenções de trabalho
 

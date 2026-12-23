@@ -8,9 +8,19 @@ O código diz *como*; a spec diz *o quê* e *por quê*.
 ```
 specs/
   dominio/      spec viva de cada área: como o sistema funciona HOJE
-  mudancas/     uma pasta por mudança: o que vai MUDAR e como
-  _modelos/     modelos para começar uma mudança nova
+  marcos/       um marco da fábrica por pasta: spec, design e estado (fluxo atual)
+  mudancas/     uma pasta por mudança no fluxo antigo (histórico)
+  _modelos/     modelos do fluxo antigo
+  adr/          decisões que valem além de um marco
+  convencoes/   código, commit e PR
+  processo.md   como a fábrica agêntica funciona neste projeto
+  estado.md     em revisão, marco atual e próximos passos
 ```
+
+> **Desde 2026-12-23** as mudanças novas seguem a fábrica agêntica: ver
+> [processo.md](processo.md). As seções sobre `mudancas/` e "O fluxo" abaixo descrevem o fluxo
+> antigo e continuam valendo só para as specs que já estão lá. As specs de domínio e a forma de
+> escrever regras valem para os dois.
 
 ### `dominio/` — como o sistema funciona
 
