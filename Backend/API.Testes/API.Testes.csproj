@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Testes do backend (ADR 0002): xUnit, API em processo pelo WebApplicationFactory e SQL Server
+	     real em container (Testcontainers). Mesmo alvo do API: net9.0. -->
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>API.Testes</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.23" />
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="Respawn" Version="7.0.0" />
+		<PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
+		<!-- Sem o Microsoft.Testing.Platform: o mesmo "dotnet test" (VSTest) roda no SDK 9 do CI e no SDK 10
+		     da sessão da nuvem, com o filtro "Categoria!=Banco". -->
+		<PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\API\API.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Xunit" />
+	</ItemGroup>
+
+</Project>
