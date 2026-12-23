@@ -36,4 +36,4 @@ Data: 23/12/2026. Leitura do código do Kanban na `docs/M02-spec` (HEAD `c198099
 - M02-61 ("os inativos que têm tarefa no quadro"): o código usa as tarefas do quadro, já
   filtradas pelo colaborador; bate com o texto.
 - Lacuna levada ao Daniel (Q1 do design): lote em que todas as tarefas alteráveis já estão com o
-  escolhido.
+  escolhido. Respondida em 23/12: decisão P7 e cenário M02-66 da spec.

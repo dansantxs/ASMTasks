@@ -7,7 +7,8 @@ Notas de leitura do código: [notas/arquiteto.md](notas/arquiteto.md).
 ## 1. Decisões
 
 O G2 (merge deste PR) registra a escolha de cada D. Já decidido por Daniel em 23/12/2026: P1 a
-P6 da spec (seção 5). Peso dado em todas as D: a issue #43 (regras de negócio no servidor) vem
+P7 da spec (seção 5; a P7, lote em que nenhuma tarefa precisa mudar, foi levantada neste
+design). Peso dado em todas as D: a issue #43 (regras de negócio no servidor) vem
 depois deste marco, e o que se escolhe aqui não pode dificultar levar as regras para lá.
 
 1. **D1 — Onde o resumo é calculado (ETP-18)**
@@ -91,17 +92,25 @@ depois deste marco, e o que se escolhe aqui não pode dificultar levar as regras
      | `abrirResumo` | `colunas`, `linhas`, `totais`, `mensagem` | `servidor` (o `GET api/projetos/kanban` com o filtro de cliente do caso, sem o de colaborador) | M02-03 a M02-20, M02-27 a M02-30 |
      | `escolherNoResumo` | `filtros`, `painelAberto` | — | M02-21, M02-22 |
      | `abrirKanban` | `painelResumoAberto`, `filtros`, `pedido` | `servidor` | M02-01 (painel fechado), M02-25, M02-26, M02-63 |
-     | `filtrarQuadro` | `opcoesColaborador`, `opcoesCliente`, `filtros`, `limparVisivel`, `pedido` | `servidor` | M02-60, M02-61, M02-62, M02-65 |
+     | `filtrarQuadro` | `opcoesColaborador`, `opcoesCliente`, `filtros`, `limparVisivel`, `pedido` | `servidor` | M02-60, M02-61, M02-62, M02-65, M02-67 |
      | `carregarKanban` (existe) | parte nova `cartoes` (quantos cartões por coluna) | `servidor` com `quando.filtros` | M02-23 |
      | `abrirDialogoTrocarVarias` | `tarefas`, `riscadas`, `opcoes`, `semResponsavel`, `mostrarTodosSetores`, `podeMostrarTodosSetores`, `aviso`, `confirmarHabilitado` | `servidor` | M02-33 a M02-36, M02-42 a M02-47, M02-50 a M02-52 |
-     | `trocarVarias` | `dialogo`, `enviadas`, `trocadas`, `aviso`, `linhaDoTempo` | `tarefas`, `historicos`, `servidor` | M02-37 a M02-41, M02-48, M02-49, M02-53 a M02-58 |
+     | `trocarVarias` | `dialogo`, `enviadas`, `trocadas`, `aviso`, `linhaDoTempo` | `tarefas`, `historicos`, `servidor` | M02-37 a M02-41, M02-48, M02-49, M02-53 a M02-58, M02-66 |
 
      Verificação manual (tela, passos e data na coluna Teste): M02-02 (painel acima do quadro), o
      botão "Resumo" de M02-01, M02-24 (o resumo se atualiza sem reabrir), M02-31 e M02-32 (barra de
      seleção), a seleção limpa de M02-57, M02-59 (barra sem o filtro de Projeto) e M02-64 (texto do
      tour). Os cenários que olham o diálogo **e** o que acontece ao confirmar (M02-37, M02-38,
-     M02-48) usam `trocarVarias`, que devolve também o diálogo (`dialogo`), como o `moverVarias`
-     do M01: um arquivo só por cenário.
+     M02-48, M02-66) usam `trocarVarias`, que devolve também o diálogo (`dialogo`, com
+     `confirmarHabilitado`), como o `moverVarias` do M01: um arquivo só por cenário.
+
+     **Como os manuais são conferidos:** o testador do PR que entrega o cenário faz os passos na
+     tela e escreve na coluna Teste a tela, os passos e a data (`specs/processo.md`, seção
+     Testes). M02-01 e M02-57 levam as duas coisas na coluna: o caso automático da parte de regra
+     e o passo manual da parte de tela. O M02-24 depende de a leitura do resumo usar uma chave sob
+     `['kanban-tarefas']`, que mover e trocar já invalidam (decisões de implementação, "Consulta
+     do resumo"): o passo manual move uma tarefa com o painel aberto e confere que o número muda
+     sem fechar o painel, e o revisor confere a chave no código.
    - (b) Testes de componente com jsdom para os cenários de tela: cobriria M02-01, M02-02, M02-31,
      M02-32 e M02-59, mas contraria o ADR 0002, item 2 (sem jsdom), e pediria ADR novo.
    - (c) Testes escritos à mão em `Frontend/testes/*.test.js` para as funções novas: contraria o
@@ -129,7 +138,7 @@ depois deste marco, e o que se escolhe aqui não pode dificultar levar as regras
 6. **D6 — Divisão em PRs** (só deste marco)
 
    - (a) Quatro PRs, alinhados às tabelas da spec (seção 3): filtros (7 cenários), resumo:
-     tabela e bordas (19), resumo: filtros e navegação (11), troca em lote (28) — **recomendado**,
+     tabela e bordas (19), resumo: filtros e navegação (11), troca em lote (29) — **recomendado**,
      porque o filtro de cliente (M02a) vem antes do resumo, que o usa; o resumo fica em dois PRs
      revisáveis; e a troca em lote fica num PR só, porque o seletor (ETP-07, ETP-08), a permissão
      (ETP-03, ETP-04) e a gravação são o mesmo diálogo: separar deixaria a `main`, entre um merge e
@@ -160,7 +169,9 @@ Decisões de implementação (sem portão):
     do filtro) por último (M02-09). Cada célula traz `quantidade` e `texto` ("—" para zero,
     M02-11); na coluna da etapa de elaboração, `divisao` com as faixas de `faixasDaColuna`
     (`situacaoTarefa.js`), as duas sempre listadas, mesmo com zero, para somarem o número (M02-12,
-    P1); nas outras colunas e com a etapa renomeada, sem `divisao` (M02-13, M02-28). Sem nenhuma
+    P1). A faixa vem só do `elaboracaoJaIniciada`, e não do status: em andamento, pausada e ociosa
+    caem em "Em elaboração" (o caso do M02-12 declara `statusAtual` e `elaboracaoJaIniciada` em
+    `entao.servidor`, para o backend provar os três status); nas outras colunas e com a etapa renomeada, sem `divisao` (M02-13, M02-28). Sem nenhuma
     tarefa nas colunas, `mensagem: 'Nenhuma tarefa em aberto.'` e sem linhas (M02-27, P3).
   - `filtrosAoEscolherNoResumo(filtros, colaboradorId)` → filtros com `colaboradorIds: [id]` e os
     demais como estavam (M02-21; id 0 em M02-22, P4). A página fecha o painel.
@@ -185,11 +196,14 @@ Decisões de implementação (sem portão):
     `montarOpcoesSuporte` e `montarOpcoesColaboradores` e tira a de valor `''`. Só os ativos, pela
     `colaboradoresAtivos` que a página já passa (M02-36).
   - `podeConfirmarTroca({ escolhidoId, aEnviar, riscadas })`: desabilitado sem escolhido
-    (M02-33) ou com todas riscadas (M02-42, P5).
+    (M02-33) ou com todas riscadas (M02-42, P5); habilitado quando há escolhido e nenhuma
+    riscada, mesmo com `aEnviar` vazio porque todas já estão com o escolhido (M02-66, P7).
   - `avisoFinalDaTroca({ total, falhas, nomeEscolhido })`, no molde de `avisoFinalDeMoverVarias`:
     `"<n> tarefas passaram para <nome>."`, `"<n> de <total> passaram para <nome>. Não foi possível
     trocar: <título> (<motivo do servidor>)"` e `"Nenhuma tarefa foi trocada. <título> (<motivo>); …"`
-    (M02-55, M02-56). `total` conta só as enviadas (M02-41).
+    (M02-55, M02-56). `total` conta só as enviadas (M02-41). Com nada enviado (todas ignoradas),
+    nenhum pedido sai e o aviso é `"Nenhuma tarefa precisou mudar: todas já estavam com <nome>."`
+    (M02-66, P7).
 - **Tela do lote** (M02d): botão "Trocar responsável" na barra de seleção do `QuadroKanban`
   (M02-32); diálogo novo `kanban/components/DialogoTrocarResponsavelVarias.js`, no molde do
   `DialogoMoverTarefa` (lista com as riscadas e o motivo, seletor `Combobox`, "mostrar todos os
@@ -203,7 +217,9 @@ Decisões de implementação (sem portão):
 - **`filtrosKanban.js`** (ETP-20; extração sem mudar comportamento, além de tirar o Projeto):
   `filtrosIniciais(colaboradorLogadoId)` e `filtrosPadrao({ ehAdmin, colaboradorLogadoId })` sem
   `projetoIds`; `temFiltroAtivo(filtros, { ehAdmin, colaboradorLogadoId })` (o "Limpar filtros" de
-  M02-62); `projetosAtivosDoKanban(projetos)`; `clientesParaFiltro(clientes, projetosAtivos,
+  M02-62); `filtrosPadrao` dá, ao limpar, só o colaborador logado para quem não é administrador
+  (M02-62) e nenhum colaborador escolhido ("Todos") para o administrador (M02-67), como o
+  `FiltrosKanban.limpar` de hoje, enquanto `filtrosIniciais` abre com o logado para os dois; `projetosAtivosDoKanban(projetos)`; `clientesParaFiltro(clientes, projetosAtivos,
   exibicao)`, que passa a usar `nomeClienteDoCadastro` (`utils/nomeCliente.js`), como pede a
   convenção, com o mesmo resultado do código de hoje (M02-65); `colaboradoresParaFiltro({
   colaboradores, tarefas, projetosAtivos, clienteIds })` (M02-60, M02-61); e
@@ -250,6 +266,11 @@ Riscos:
 - **Extrações no `page.js` e no `QuadroKanban`:** `filtrosKanban.js` (M02a) e `colunasDoQuadro.js`
   (M02b) mudam código que o quadro inteiro usa. Os casos do M01 (`arrastar`, `carregarKanban`,
   `moverVarias`) continuam rodando e pegam uma mudança na ordem das colunas ou na cascata.
+- **M02d grande (29 cenários):** fica num PR só, pelo motivo da D6 (separar o seletor deixaria a
+  `main` com um lote que põe qualquer pessoa na etapa de teste). Para caber numa revisão, o
+  revisor e o testador trabalham por grupo de cenários da spec: botão e diálogo (M02-31 a M02-36),
+  quem pode (M02-37 a M02-42), seletor (M02-43 a M02-52) e gravação e fim (M02-53 a M02-58,
+  M02-66); o desenvolvedor faz os commits na mesma ordem.
 - **Trocar os filtros limpa a seleção** (comportamento de hoje, `chaveFiltros`): clicar num nome
   do resumo com tarefas marcadas desmarca todas. Sem mudança; anotado para o testador.
 
@@ -257,15 +278,10 @@ Fora do que o design faz (além da seção 3 da spec): endpoint de resumo (D1 (b
 `projetoIds` da API (D5 (b)) e unificar a fonte da cascata (`GET api/projetos`) com a leitura do
 resumo.
 
-### Pergunta para o Daniel (cenário que falta)
+### Lote em que nada precisa mudar (P7)
 
-- **Q1. Lote em que todas as tarefas que podem ser alteradas já estão com o escolhido.** Exemplo:
-  Adm marca duas tarefas de Ana e escolhe Ana. A ETP-19 diz que elas "são ignoradas" (M02-41), mas
-  nenhum cenário diz o que acontece quando não sobra nenhuma para enviar: o confirmar habilita? qual
-  é o aviso? É o caso obrigatório "lista sem nenhum registro". *Recomendação:* o confirmar fica
-  habilitado (há quem escolher e nenhuma riscada), nada é enviado, nada é gravado, e o aviso final
-  diz "Nenhuma tarefa precisou mudar: todas já estavam com Ana." Pede um cenário novo
-  (M02-66, no grupo "Gravação e fim", PR M02d), que o analista escreve depois da resposta.
+Levantado neste design (era a Q1) e decidido pelo Daniel em 23/12: a spec registra a decisão P7
+e o cenário M02-66, no PR M02d. O design segue a P7 em `podeConfirmarTroca` e `avisoFinalDaTroca`.
 
 ## 2. Impacto nos documentos
 
@@ -286,7 +302,7 @@ resumo.
     `trocarVarias.js` (M02d); os casos `Testes/casos/kanban/M02-*`.
   - "Dependências do cadastro": M02b (elaboração) e M02d (Suporte), ver acima.
   - No último PR (`aoConcluirMarco`): as regras ETP-18, ETP-19 e ETP-20 da spec, seção 4, com a
-    resposta de Q1 na ETP-19; "Última revisão" atualizada.
+    P7 citada na ETP-19; "Última revisão" atualizada.
 - `specs/dominio/comissao.md`: nenhum.
 - `specs/mudancas/2026-12-02-kanban-resumo-por-colaborador/spec.md` e
   `2026-12-02-kanban-trocar-responsavel-varias/spec.md`: marcadas como implementadas, apontando
@@ -316,12 +332,12 @@ para não brigar com as extrações. Ordem: a, b, c, d.
 
 | PR | Branch | Entrega | Cenários |
 |---|---|---|---|
-| M02a | `feat/M02a-filtros-sem-projeto` | ETP-20: `filtrosKanban.js` (extração da cascata, filtros iniciais e padrão, clientes pelo `nomeCliente.js`, parâmetros do pedido), sem o filtro de Projeto na barra, na página e no pedido; texto do tour; ações `filtrarQuadro` e `abrirKanban` (filtros e pedido) | M02-59 a M02-65 |
+| M02a | `feat/M02a-filtros-sem-projeto` | ETP-20: `filtrosKanban.js` (extração da cascata, filtros iniciais e padrão, clientes pelo `nomeCliente.js`, parâmetros do pedido, "Limpar filtros" de cada perfil), sem o filtro de Projeto na barra, na página e no pedido; texto do tour; ações `filtrarQuadro` e `abrirKanban` (filtros e pedido) | M02-59 a M02-65, M02-67 |
 | M02b | `feat/M02b-resumo` | ETP-18, a tabela: botão "Resumo" e painel acima do quadro, `resumoKanban.js` (`montarResumoDoKanban`), `colunasDoQuadro.js` (extração do `QuadroKanban`), a leitura sem filtro de colaborador; ação `abrirResumo` e `projetos.ativo` no formato dos casos; "Dependências do cadastro" (elaboração) | M02-01 a M02-15, M02-27 a M02-30 |
 | M02c | `feat/M02c-resumo-filtros` | ETP-18 com os filtros: a leitura do resumo passa a seguir o filtro de cliente, clicar num nome ou em "Sem responsável" filtra o quadro e fecha o painel, o navegador lembra o painel; ações `escolherNoResumo`, `abrirKanban` (painel), `quando.filtros` no `abrirResumo` e no `carregarKanban` (`cartoes`) | M02-16 a M02-26 |
-| M02d | `feat/M02d-trocar-responsavel-varias` | ETP-19: botão na barra de seleção, `DialogoTrocarResponsavelVarias.js`, `trocarVarias.js`, `handleTrocarVarias`; ações `abrirDialogoTrocarVarias` e `trocarVarias` nos dois executores; "Dependências do cadastro" (Suporte). Fecha o marco | M02-31 a M02-58 |
+| M02d | `feat/M02d-trocar-responsavel-varias` | ETP-19: botão na barra de seleção, `DialogoTrocarResponsavelVarias.js`, `trocarVarias.js`, `handleTrocarVarias`; ações `abrirDialogoTrocarVarias` e `trocarVarias` nos dois executores; "Dependências do cadastro" (Suporte). Fecha o marco | M02-31 a M02-58, M02-66 |
 
-Total: 7 + 19 + 11 + 28 = 65 cenários, cada um em um PR.
+Total: 8 + 19 + 11 + 29 = 67 cenários, cada um em um PR.
 
 O último PR é o **M02d**. É ele que marca a spec `Concluída`, roda `aoConcluirMarco` (ETP-18 a
 ETP-20 em `etapas-e-fluxo.md`, as duas specs antigas marcadas como implementadas, as linhas do
@@ -334,3 +350,6 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
 
 - 23/12 — rascunho (arquiteto). Títulos das tabelas da spec passaram a nomear o PR de cada grupo.
   Q1 aberta (cenário que falta no lote).
+- 23/12 — devolução do `/fabrica:plano` (Daniel: "Todos"): Q1 virou a P7 da spec, com o M02-66
+  (M02d); M02-67 novo (Limpar do administrador, M02a); M02-12 com os três status; revisão do M02d
+  por grupo de cenários; como os cenários manuais são conferidos.
