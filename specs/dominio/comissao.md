@@ -134,15 +134,7 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 
 ## Perguntas em aberto
 
-- **O período chega ao servidor deslocado pelo fuso (COM-02), achado no M01e.** A tela envia os
-  limites em UTC (`new Date('2026-11-01T00:00:00').toISOString()` = `2026-11-01T03:00:00.000Z`), o
-  ASP.NET liga a data com `Z` como UTC (`DateTimeStyles.AdjustToUniversal`, conferido com um
-  projeto mínimo) e o SQL compara com o `DataHoraAcao`, gravado em hora local (`DateTime.Now`). Com
-  a API no fuso do `docker-compose.yml` (`America/Sao_Paulo`), o recorte do servidor vai de 01/11
-  03:00:00 a 01/12 02:59:59: a tarefa cujo único evento do mês é às 00:00 do dia 1 não vem, e a
-  tarefa concluída de madrugada no dia 1 do mês seguinte vem no mês anterior. O mesmo vale para as conclusões de atendimento. A
-  regra diz início 00:00:00 e fim 23:59:59. Nenhuma regra nem código mudou; o caso M01-08
-  (`Testes/casos/comissao/M01-08.json`) segue a regra e falha no backend enquanto isso valer.
+Nenhuma.
 
 ## Onde está no código
 

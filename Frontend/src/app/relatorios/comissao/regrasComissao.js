@@ -41,12 +41,14 @@ export function anoCompleto(dateValue) {
 // dois limites são inclusivos no servidor.
 export function toIsoStartOfDay(dateValue) {
   if (!dateValue || !anoCompleto(dateValue)) return null;
-  return new Date(`${dateValue}T00:00:00`).toISOString();
+  // COM-02: o período vai em hora local, sem fuso, como o banco grava (DateTime.Now); com
+  // toISOString() ele chegava em UTC e o recorte do servidor andava 3 horas (issue #52).
+  return `${dateValue}T00:00:00`;
 }
 
 export function toIsoEndOfDay(dateValue) {
   if (!dateValue || !anoCompleto(dateValue)) return null;
-  return new Date(`${dateValue}T23:59:59`).toISOString();
+  return `${dateValue}T23:59:59`;
 }
 
 export const compararTexto = (a, b) =>

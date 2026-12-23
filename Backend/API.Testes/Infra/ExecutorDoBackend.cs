@@ -217,8 +217,9 @@ namespace API.Testes.Infra
         }
 
         /// <summary>
-        /// Os limites do período como a tela os envia (`new Date('AAAA-MM-DDT00:00:00').toISOString()` e o
-        /// mesmo com 23:59:59, no fuso dos testes): entao.pedido, quando o caso o declara, ou quando.periodo.
+        /// Os limites do período como a tela os envia (COM-02): `AAAA-MM-DDT00:00:00` e o mesmo com
+        /// 23:59:59, em hora local e sem fuso, como o banco grava (issue #52): entao.pedido, quando o
+        /// caso o declara, ou quando.periodo.
         /// </summary>
         private static (string Inicio, string Fim) PeriodoDoPedido(Caso caso)
         {
@@ -227,11 +228,7 @@ namespace API.Testes.Infra
             var pedido = caso.Entao["pedido"] as JsonObject;
             var inicio = Texto(pedido ?? new JsonObject(), "dataInicio") ?? $"{Texto(periodo, "inicio")}T00:00:00";
             var fim = Texto(pedido ?? new JsonObject(), "dataFim") ?? $"{Texto(periodo, "fim")}T23:59:59";
-            var fuso = TimeZoneInfo.FindSystemTimeZoneById(ConfiguracaoDeTeste.Fuso);
-            string EmUtc(string local) =>
-                TimeZoneInfo.ConvertTimeToUtc(DateTime.Parse(local, CultureInfo.InvariantCulture, DateTimeStyles.None), fuso)
-                    .ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
-            return (EmUtc(inicio), EmUtc(fim));
+            return (inicio, fim);
         }
 
         // ETP-03, ETP-04, ETP-05, ETP-13, ETP-15 (mover), ETP-17 (trocarResponsavel), ETP-11 e ETP-14
