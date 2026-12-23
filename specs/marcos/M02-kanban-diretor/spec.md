@@ -41,9 +41,9 @@ nessa ordem: **Análise**, **Elaboração** (reconhecida pelo nome, ETP-09), **A
 quando o cenário diz outra coisa, as tarefas são de projetos ativos e não concluídos (os que o
 Kanban mostra).
 
-### Resumo por colaborador e etapa (ETP-18)
+### Resumo por colaborador e etapa (ETP-18) (M02b e M02c)
 
-**Tabela**
+**Tabela (M02b)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Kanban mostra).
 | M02-14 | Uma etapa inativa no cadastro com tarefas de Ana | O resumo abre | A etapa não vira coluna e essas tarefas não entram no total de Ana, como no quadro, que não mostra a coluna (CA-1, CA-9) | — |
 | M02-15 | Um colaborador inativo que ainda é responsável por uma tarefa na Análise | O resumo abre | Ele aparece com a sua linha, como aparece hoje no filtro de colaborador do quadro (CA-2) | — |
 
-**Filtros e navegação**
+**Filtros e navegação (M02c)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -79,7 +79,7 @@ Kanban mostra).
 | M02-25 | A pessoa deixou o painel aberto e saiu do Kanban | Ela volta ao Kanban no mesmo navegador | O painel já abre aberto (CA-10) | — |
 | M02-26 | A pessoa deixou o painel aberto e depois o fechou | Ela volta ao Kanban no mesmo navegador | O painel abre fechado (CA-10) | — |
 
-**Casos de borda e dependências do cadastro**
+**Casos de borda e dependências do cadastro (M02b)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
@@ -88,7 +88,7 @@ Kanban mostra).
 | M02-29 | Nenhuma etapa com a flag "Etapa Final" no cadastro | O resumo abre | Todas as etapas ativas viram colunas, e nenhuma tarefa fora do Atendimento é deixada de fora (CA-1) | — |
 | M02-30 | Só a etapa final cadastrada e ativa | O resumo abre | Não há coluna de etapa; o resumo se comporta como em M02-27 | — |
 
-### Filtros do quadro sem o de Projeto (ETP-20)
+### Filtros do quadro sem o de Projeto (ETP-20) (M02a)
 
 Hoje os filtros do Kanban ficam só na tela (estado da página): o navegador guarda a ordenação dos
 cartões, mas não os filtros. M02-63 garante que isso continue sem erro para quem tinha um projeto
@@ -104,7 +104,7 @@ escolhido.
 | M02-64 | O Kanban aberto | A pessoa segue o tour da tela até o passo "Filtros" | O texto fala dos filtros de colaborador e cliente e não cita mais o de projeto | — |
 | M02-65 | O cliente Alfa com razão social "Alfa Comércio Ltda" e nome fantasia "Alfa", e a configuração "Exibição do nome do cliente" em nome fantasia | A pessoa abre o filtro de Cliente | O cliente aparece como "Alfa"; com a configuração em razão social, como "Alfa Comércio Ltda" (comportamento de hoje, que continua sem o filtro de Projeto) | — |
 
-### Trocar o responsável de várias tarefas (ETP-19)
+### Trocar o responsável de várias tarefas (ETP-19) (M02d)
 
 **Botão e diálogo**
 
