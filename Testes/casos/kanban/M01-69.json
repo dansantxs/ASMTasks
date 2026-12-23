@@ -10,7 +10,8 @@
       "t1": {
         "etapa": "elaboracao",
         "responsavel": "ana",
-        "setor": "desenvolvimento"
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
       }
     }
   },
@@ -25,7 +26,7 @@
     "tarefa": {
       "etapa": "elaboracao",
       "responsavel": "ana",
-      "cronometroAberto": false
+      "cronometroAberto": true
     },
     "historico": []
   }
