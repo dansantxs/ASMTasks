@@ -46,7 +46,10 @@ sobreviver a essa mudança sem ser reescritos.
    - `quando`: uma ação (`mover`, `trocarResponsavel`, `iniciar`, `pausar`, `carregarKanban`,
      `arrastar`, `abrirDialogoMover`, `moverVarias`, `gerarComissao`…) e seus parâmetros;
    - `entao`: o resultado esperado, conferido **por subconjunto** (só o que o caso escreve é
-     conferido).
+     conferido). Duas exceções, conferidas **por igualdade**: o recorte do servidor no Relatório
+     de Comissão (`gerarComissao`), porque uma tarefa ou um evento a mais muda o valor pago; e a
+     `saida` dos Históricos (M01-103, M01-104), comparada com a saída guardada antes da extração.
+     Emenda de 23/12, aprovada pelo Daniel (PR #54, ressalva do revisor).
 
    `Testes/casos/camadas.json` diz qual camada confere cada parte do `entao` de cada ação
    (`backend` ou `frontend`). Um teste de verificação falha se algum caso tem uma parte do `entao`
