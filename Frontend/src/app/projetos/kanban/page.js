@@ -21,6 +21,8 @@ import FiltrosKanban from './components/FiltrosKanban';
 import QuadroKanban from './components/QuadroKanban';
 import TourGuia from '../../../components/TourGuia';
 import DialogoVisualizarTarefa from './components/DialogoVisualizarTarefa';
+import { moverEmSequencia, avisoFinalDeMoverVarias } from './utils/moverVarias';
+import { colaboradoresAtivos as filtrarColaboradoresAtivos } from './utils/opcoesResponsavel';
 import { configuracoesPadrao, useConfiguracoesSistema } from '../../../services/configuracoes/api';
 
 const CHAVE_ORDENACAO = 'asm_kanban_ordenacao';
@@ -118,13 +120,8 @@ export default function KanbanPage() {
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
   }, [clientesRaw, projetosAtivos, exibicaoNomeCliente]);
 
-  const colaboradoresAtivos = useMemo(
-    () =>
-      colaboradores
-        .filter((c) => c.ativo !== false)
-        .sort((a, b) => (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR', { sensitivity: 'base' })),
-    [colaboradores]
-  );
+  // Só os ativos, por nome (ETP-07; utils/opcoesResponsavel.js).
+  const colaboradoresAtivos = useMemo(() => filtrarColaboradoresAtivos(colaboradores), [colaboradores]);
 
   // Colaboradores para o filtro: por padrão, ativos + inativos que ainda têm tarefas no quadro.
   // Quando há cliente e/ou projeto filtrado, restringe aos colaboradores responsáveis por
@@ -239,30 +236,22 @@ export default function KanbanPage() {
   // sequência, para cada uma passar pelas mesmas regras (permissão, histórico, conclusão do
   // projeto). Uma falha não interrompe as outras; o aviso no fim diz quais ficaram.
   const [progressoLote, setProgressoLote] = useState(null); // { feitas, total }
+  // ETP-16: a sequência e o aviso final em utils/moverVarias.js.
   const handleMoverVarias = async (lista, etapaIdDestino) => {
     const nomeDestino = etapas.find((e) => e.id === etapaIdDestino)?.nome ?? 'Atendimento';
-    const falhas = [];
     setProgressoLote({ feitas: 0, total: lista.length });
-    for (let i = 0; i < lista.length; i++) {
-      const { tarefa, colaboradorResponsavelId } = lista[i];
-      try {
-        await moverTarefaEtapa(tarefa.id, etapaIdDestino, colaboradorResponsavelId);
-      } catch (error) {
-        falhas.push(`${tarefa.titulo} (${error?.message ?? 'erro ao mover'})`);
-      }
-      setProgressoLote({ feitas: i + 1, total: lista.length });
-    }
+    const { falhas } = await moverEmSequencia(
+      lista,
+      ({ tarefa, colaboradorResponsavelId }) => moverTarefaEtapa(tarefa.id, etapaIdDestino, colaboradorResponsavelId),
+      (feitas, total) => setProgressoLote({ feitas, total }),
+    );
     setProgressoLote(null);
     queryClient.invalidateQueries({ queryKey: ['kanban-tarefas'] });
 
-    const movidas = lista.length - falhas.length;
-    if (falhas.length === 0) {
-      toast.success(`${movidas} tarefas movidas para ${nomeDestino}.`);
-    } else if (movidas === 0) {
-      toast.error(`Nenhuma tarefa foi movida. ${falhas.join('; ')}`);
-    } else {
-      toast.warning(`${movidas} de ${lista.length} movidas para ${nomeDestino}. Não foi possível mover: ${falhas.join('; ')}`, { duration: 10000 });
-    }
+    const aviso = avisoFinalDeMoverVarias({ total: lista.length, falhas, nomeDestino });
+    if (aviso.tipo === 'sucesso') toast.success(aviso.texto);
+    else if (aviso.tipo === 'erro') toast.error(aviso.texto);
+    else toast.warning(aviso.texto, { duration: 10000 });
   };
 
   const handleMoverTarefa = (tarefa, etapaIdDestino, colaboradorResponsavelId) => {

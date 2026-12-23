@@ -9,6 +9,13 @@ const opcao = (col, prefixo = '') => ({ value: String(col.id), label: `${prefixo
 // Setor não tem uma marcação para isso. Se o setor for renomeado, ajuste aqui.
 export const ehSetorSuporte = (setorNome) => /suporte/i.test(setorNome ?? '');
 
+// Colaboradores que os seletores de responsável do Kanban oferecem: só os ativos, por nome
+// (ETP-07: "sem ninguém ativo no setor, o diálogo avisa"). O cadastro devolve também os inativos.
+export const colaboradoresAtivos = (colaboradores) =>
+  colaboradores
+    .filter((c) => c.ativo !== false)
+    .sort((a, b) => (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR', { sensitivity: 'base' }));
+
 export const colaboradoresDoSuporte = (colaboradores) =>
   colaboradores.filter((col) => ehSetorSuporte(col.setorNome));
 
