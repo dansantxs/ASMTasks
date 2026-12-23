@@ -4,7 +4,7 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core';
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
-import { motivoParaNaoMover } from '../utils/regrasMover';
+import { separarPorPermissao } from '../utils/regrasMover';
 import ColunaKanban from './ColunaKanban';
 import CartaoTarefa from './CartaoTarefa';
 import DialogoMoverTarefa from './DialogoMoverTarefa';
@@ -160,27 +160,23 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
     if (!over || pacote.length === 0) return;
 
     const etapaIdDestino = over.data.current?.etapaId ?? null;
-    // As que já estão na coluna de destino ficam de fora.
-    const aMover = pacote.filter((t) => (t.etapaId ?? null) !== etapaIdDestino);
-    if (aMover.length === 0) return;
+    // ETP-03 e ETP-15: as que já estão na coluna de destino ficam de fora; voltar para Atendimento
+    // só um administrador pode, e pede confirmação antes de limpar o responsável; nas outras
+    // colunas, quem a pessoa não pode mover aparece riscado no diálogo, com o motivo, e não é enviado.
+    const { liberadas, bloqueadas, paraConfirmarAtendimento } = separarPorPermissao(pacote, {
+      ehAdmin,
+      colaboradorLogadoId,
+      etapaDestinoId: etapaIdDestino,
+    });
 
-    // Voltar para Atendimento: apenas admins podem (ETP-15), pede confirmação antes de limpar responsável
     if (etapaIdDestino === null) {
-      if (ehAdmin) setPendenteAtendimento(aMover);
+      if (paraConfirmarAtendimento.length > 0) setPendenteAtendimento(paraConfirmarAtendimento);
       return;
     }
 
-    // Quem a pessoa não pode mover aparece riscado no diálogo, com o motivo, e não é enviado.
-    const contexto = { ehAdmin, colaboradorLogadoId, etapaDestinoId: etapaIdDestino };
-    const liberadas = [];
-    const bloqueadas = [];
-    aMover.forEach((tarefa) => {
-      const motivo = motivoParaNaoMover(tarefa, contexto);
-      if (motivo) bloqueadas.push({ tarefa, motivo });
-      else liberadas.push(tarefa);
-    });
     if (liberadas.length === 0) {
-      toast.error(`Nenhuma das tarefas pode ser movida por você: ${bloqueadas[0].motivo}.`);
+      // Sem bloqueadas, todas já estavam na coluna de destino: nada a fazer.
+      if (bloqueadas.length > 0) toast.error(`Nenhuma das tarefas pode ser movida por você: ${bloqueadas[0].motivo}.`);
       return;
     }
 
