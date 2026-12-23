@@ -1,0 +1,104 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-04",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Cada linha conta as tarefas do colaborador por etapa, com o total, e zero aparece como traço",
+  "dado": {
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "a2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e3": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e4": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e5": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "b1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "suporte"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 2,
+            "texto": "2"
+          },
+          "elaboracao": {
+            "quantidade": 5,
+            "texto": "5"
+          },
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—"
+          }
+        },
+        "total": {
+          "quantidade": 7,
+          "texto": "7"
+        }
+      },
+      {
+        "colaborador": "beto",
+        "nome": "Beto",
+        "celulas": {
+          "analise": {
+            "quantidade": 0,
+            "texto": "—"
+          },
+          "elaboracao": {
+            "quantidade": 0,
+            "texto": "—"
+          },
+          "aprovacao": {
+            "quantidade": 1,
+            "texto": "1"
+          }
+        },
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ]
+  }
+}

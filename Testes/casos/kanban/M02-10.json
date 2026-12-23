@@ -1,0 +1,170 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O exemplo da spec antiga (kanban-resumo-por-colaborador, CA-4). Bruno está na Aprovação sem ser do Suporte: o resumo só conta, não confere ETP-07.",
+  "cenario": "M02-10",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "A última linha é a de totais: Análise 3, Elaboração 8, Aprovação 1 e total geral 12",
+  "dado": {
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "a2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e3": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e4": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e5": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "be1": {
+        "etapa": "elaboracao",
+        "responsavel": "bruno",
+        "setor": "desenvolvimento"
+      },
+      "be2": {
+        "etapa": "elaboracao",
+        "responsavel": "bruno",
+        "setor": "desenvolvimento"
+      },
+      "be3": {
+        "etapa": "elaboracao",
+        "responsavel": "bruno",
+        "setor": "desenvolvimento"
+      },
+      "bAprovacao": {
+        "etapa": "aprovacao",
+        "responsavel": "bruno",
+        "setor": "desenvolvimento"
+      },
+      "semResponsavel": {
+        "etapa": "analise",
+        "responsavel": null
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 2,
+            "texto": "2"
+          },
+          "elaboracao": {
+            "quantidade": 5,
+            "texto": "5"
+          },
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—"
+          }
+        },
+        "total": {
+          "quantidade": 7,
+          "texto": "7"
+        }
+      },
+      {
+        "colaborador": "bruno",
+        "celulas": {
+          "analise": {
+            "quantidade": 0,
+            "texto": "—"
+          },
+          "elaboracao": {
+            "quantidade": 3,
+            "texto": "3"
+          },
+          "aprovacao": {
+            "quantidade": 1,
+            "texto": "1"
+          }
+        },
+        "total": {
+          "quantidade": 4,
+          "texto": "4"
+        }
+      },
+      {
+        "colaborador": "semResponsavel",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1"
+          },
+          "elaboracao": {
+            "quantidade": 0,
+            "texto": "—"
+          },
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—"
+          }
+        },
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ],
+    "totais": {
+      "celulas": {
+        "analise": {
+          "quantidade": 3,
+          "texto": "3"
+        },
+        "elaboracao": {
+          "quantidade": 8,
+          "texto": "8"
+        },
+        "aprovacao": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      },
+      "total": {
+        "quantidade": 12,
+        "texto": "12"
+      }
+    },
+    "mensagem": null
+  }
+}

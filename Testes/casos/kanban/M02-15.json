@@ -1,0 +1,58 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Caio está inativo no cadastro. O nome da linha vem da própria tarefa (colaboradorResponsavelNome), e não da lista de colaboradores ativos.",
+  "cenario": "M02-15",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Um colaborador inativo que ainda é responsável por uma tarefa na Análise aparece com a sua linha",
+  "dado": {
+    "colaboradores": {
+      "caio": {
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "c1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana",
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      },
+      {
+        "colaborador": "caio",
+        "nome": "Caio",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1"
+          }
+        },
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ]
+  }
+}

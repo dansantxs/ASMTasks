@@ -1,13 +1,18 @@
 {
   "marco": "M02",
   "issue": 63,
-  "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M02a-filtros-sem-projeto",
+  "etapa": "IMPLEMENTANDO",
+  "branch": "feat/M02b-resumo",
   "pr": {
     "id": null,
     "numero": null
   },
-  "feitos": [],
+  "feitos": [
+    {
+      "pr": "M02a",
+      "numero": 66
+    }
+  ],
   "contadores": {
     "devolucoesNaEtapa": 0,
     "rodadasNoPr": 0

@@ -1,0 +1,87 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-05",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "As tarefas na etapa final não entram em nenhuma coluna nem no total de Ana",
+  "dado": {
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "a2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "a3": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "c1": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "c2": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "c3": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "c4": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "colunas": [
+      "analise",
+      "elaboracao",
+      "aprovacao"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 3,
+            "texto": "3"
+          },
+          "elaboracao": {
+            "quantidade": 0,
+            "texto": "—"
+          },
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—"
+          }
+        },
+        "total": {
+          "quantidade": 3,
+          "texto": "3"
+        }
+      }
+    ],
+    "totais": {
+      "total": {
+        "quantidade": 3,
+        "texto": "3"
+      }
+    }
+  }
+}

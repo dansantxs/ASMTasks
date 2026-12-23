@@ -26,6 +26,8 @@ import {
   projetosAtivosDoKanban,
   temFiltroAtivo,
 } from '@/app/projetos/kanban/utils/filtrosKanban';
+import { etapasDoQuadro, tarefasPorColuna } from '@/app/projetos/kanban/utils/colunasDoQuadro';
+import { montarResumoDoKanban } from '@/app/projetos/kanban/utils/resumoKanban';
 import { faixasDaColuna } from '@/utils/situacaoTarefa';
 import { montarItensAgrupados } from '@/app/relatorios/useItensAgrupados';
 import {
@@ -65,6 +67,9 @@ export const REGRAS_DO_FRONTEND = {
   clientesParaFiltro,
   colaboradoresParaFiltro,
   parametrosDoKanban,
+  etapasDoQuadro,
+  tarefasPorColuna,
+  montarResumoDoKanban,
   montarItensAgrupados,
   periodoPadrao,
   toIsoStartOfDay,
@@ -155,8 +160,9 @@ const pedidoComChaves = (cadastro, params) => ({
 
 /**
  * As tarefas que o quadro recebe de GET api/projetos/kanban com o pedido: as de entao.servidor, se o
- * caso o declara (D8), ou o recorte implícito com os filtros do pedido (projeto não concluído, cliente e
- * responsável; id 0 = sem responsável), o mesmo que o backend confere (ExecutorDoBackend.RecorteImplicito).
+ * caso o declara (D8), ou o recorte implícito com os filtros do pedido (projeto ativo e não concluído,
+ * cliente e responsável; id 0 = sem responsável), o mesmo que o backend confere
+ * (ExecutorDoBackend.RecorteImplicito).
  */
 function tarefasDoQuadro(caso, cadastro, params) {
   const declaradas = caso.entao?.servidor?.tarefas;
@@ -166,11 +172,25 @@ function tarefasDoQuadro(caso, cadastro, params) {
   return tarefasDoServidor(caso, cadastro, []).filter((tarefa) => {
     if (declaradas) return cadastro.chaveDaTarefa[tarefa.id] in declaradas;
     const projeto = projetoPorId[tarefa.projetoId];
-    if (projeto?.concluido) return false;
+    if (projeto?.concluido || projeto?.ativo === false) return false;
     if (clienteIds.length && !clienteIds.includes(projeto?.clienteId)) return false;
     if (colaboradorIds.length && !colaboradorIds.includes(tarefa.colaboradorResponsavelId ?? ID_SEM_RESPONSAVEL)) return false;
     return true;
   });
+}
+
+/**
+ * ETP-09 (D8): o `elaboracaoJaIniciada` que o servidor calcula. Vem de entao.servidor; sem ele, só a
+ * tarefa sem nenhum evento no histórico do `dado` fica com false (nunca iniciada). A que tem histórico
+ * precisa declará-lo, para o frontend não deduzir o que é do servidor.
+ */
+function comElaboracaoIniciada(caso, cadastro, tarefa) {
+  if (tarefa.elaboracaoJaIniciada !== undefined) return tarefa;
+  const chave = cadastro.chaveDaTarefa[tarefa.id];
+  if ((cadastro.efetivo.tarefas[chave]?.historico ?? []).length > 0) {
+    throw new Error(`entao.servidor.tarefas.${chave}.elaboracaoJaIniciada é obrigatório: a tarefa tem histórico, e é o servidor que o calcula (D8).`);
+  }
+  return { ...tarefa, elaboracaoJaIniciada: false };
 }
 
 // Opções que quando.variacoes pode trocar no filtrarQuadro: só a exibição do nome do cliente, que não
@@ -548,6 +568,45 @@ const ACOES = {
     }));
   },
 
+  // ETP-18: o resumo aberto, como kanban/page.js o monta: as tarefas que GET api/projetos/kanban
+  // devolve sem o filtro de colaborador (e, no M02b, sem o de cliente), com as etapas do cadastro, em
+  // montarResumoDoKanban (resumoKanban.js). As tarefas vêm de entao.servidor ou do recorte implícito;
+  // o backend confere as duas coisas (`servidor`, `quadro`).
+  abrirResumo(caso, cadastro, regras) {
+    if (caso.quando.filtros !== undefined) {
+      throw new Error('abrirResumo ainda não segue o filtro de cliente (M02c): o resumo lê o Kanban sem filtros.');
+    }
+    const params = regras.parametrosDoKanban({ colaboradorIds: [], clienteIds: [] });
+    const tarefas = tarefasDoQuadro(caso, cadastro, params).map((tarefa) => comElaboracaoIniciada(caso, cadastro, tarefa));
+    const { colunas, linhas, totais, mensagem } = regras.montarResumoDoKanban({
+      tarefas,
+      etapas: Object.values(cadastro.etapas),
+    });
+    const chaveDaEtapa = (id) => Object.keys(cadastro.etapas).find((chave) => cadastro.etapas[chave].id === id) ?? `#${id}`;
+    const celulasComChaves = (celulas) =>
+      Object.fromEntries(
+        celulas.map((celula, i) => [
+          chaveDaEtapa(colunas[i].id),
+          {
+            quantidade: celula.quantidade,
+            texto: celula.texto,
+            divisao: celula.divisao ? celula.divisao.map((f) => ({ faixa: f.titulo, quantidade: f.quantidade })) : null,
+          },
+        ]),
+      );
+    return {
+      colunas: colunas.map((coluna) => chaveDaEtapa(coluna.id)),
+      linhas: linhas.map((linha) => ({
+        colaborador: chaveNoFiltroDeColaborador(cadastro, linha.colaboradorId),
+        nome: linha.nome,
+        celulas: celulasComChaves(linha.celulas),
+        total: linha.total,
+      })),
+      totais: totais ? { celulas: celulasComChaves(totais.celulas), total: totais.total } : null,
+      mensagem,
+    };
+  },
+
   // ETP-03, ETP-15 (e ETP-16 com várias): o que o quadro faz ao soltar as tarefas arrastadas numa
   // coluna. QuadroKanban.handleDragEnd e este executor chamam a mesma função, separarPorPermissao
   // (regrasMover.js), com motivoParaNaoMover injetável. 'arrastaveis' é o cartão que a coluna deixa
@@ -590,10 +649,12 @@ const ACOES = {
   carregarKanban(caso, cadastro, regras) {
     const tarefas = tarefasDoServidor(caso, cadastro, ['elaboracaoJaIniciada']);
     const chave = (tarefa) => cadastro.chaveDaTarefa[tarefa.id];
-    // Como o QuadroKanban: Atendimento e as etapas ativas.
-    const colunas = [{ id: null, nome: 'Atendimento' }, ...Object.values(cadastro.etapas).filter((e) => e.ativo)];
+    // Como o QuadroKanban: Atendimento e as etapas do quadro, com as tarefas de cada coluna
+    // (colunasDoQuadro.js).
+    const colunas = [{ id: null, nome: 'Atendimento' }, ...regras.etapasDoQuadro(Object.values(cadastro.etapas))];
+    const porColuna = regras.tarefasPorColuna(tarefas, colunas);
     const reservadas = colunas.flatMap((coluna) => {
-      const daColuna = tarefas.filter((t) => (t.etapaId ?? null) === coluna.id);
+      const daColuna = porColuna.get(coluna.id) ?? [];
       const faixas = regras.faixasDaColuna({ titulo: coluna.nome, tarefas: daColuna, isAtendimento: coluna.id === null });
       return (faixas?.find((faixa) => faixa.chave === 'reservado')?.tarefas ?? []).map(chave);
     });

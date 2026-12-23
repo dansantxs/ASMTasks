@@ -1,0 +1,37 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "As outras etapas do cadastro padrão saem do dado: sobra só Concluído, a etapa final. Como em M02-27 (decisão P3).",
+  "cenario": "M02-30",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Com só a etapa final cadastrada e ativa não há coluna de etapa e o painel mostra Nenhuma tarefa em aberto",
+  "dado": {
+    "etapas": {
+      "analise": null,
+      "elaboracao": null,
+      "aprovacao": null
+    },
+    "tarefas": {
+      "c1": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "atendimento": {
+        "etapa": null,
+        "responsavel": null
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "colunas": [],
+    "linhas": [],
+    "totais": null,
+    "mensagem": "Nenhuma tarefa em aberto."
+  }
+}

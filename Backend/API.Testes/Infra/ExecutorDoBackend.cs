@@ -28,9 +28,10 @@ namespace API.Testes.Infra
         public const string GerarComissao = "gerarComissao";
         public const string AbrirKanban = "abrirKanban";
         public const string FiltrarQuadro = "filtrarQuadro";
+        public const string AbrirResumo = "abrirResumo";
 
         public static readonly IReadOnlySet<string> Acoes =
-            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao, AbrirKanban, FiltrarQuadro };
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao, AbrirKanban, FiltrarQuadro, AbrirResumo };
 
         /// <summary>ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0 na API).</summary>
         public const string SemResponsavel = "semResponsavel";
@@ -60,13 +61,15 @@ namespace API.Testes.Infra
                 },
                 // ETP-20: o Kanban lido com o pedido que a barra de filtros monta.
                 AbrirKanban or FiltrarQuadro => await QuadroFiltradoAsync(caso, cadastro, clientePara, cancelamento),
+                // ETP-18: o resumo lê o Kanban sem o filtro de colaborador (e, até o M02c, sem o de cliente).
+                AbrirResumo => await QuadroDoResumoAsync(caso, cadastro, clientePara, cancelamento),
                 _ => throw new InvalidOperationException($"A ação \"{caso.Acao}\" não tem executor no backend.")
             };
         }
 
         /// <summary>
         /// Recorte implícito do servidor (ADR 0002, item 8) para as ações que partem do Kanban
-        /// (`arrastar`, `carregarKanban`, `abrirDialogoMover`, `moverVarias`, `abrirKanban`, `filtrarQuadro`): as tarefas do `dado` de projetos não concluídos, com etapa, responsável e setor
+        /// (`arrastar`, `carregarKanban`, `abrirDialogoMover`, `moverVarias`, `abrirKanban`, `filtrarQuadro`, `abrirResumo`): as tarefas do `dado` de projetos ativos e não concluídos, com etapa, responsável e setor
         /// do próprio `dado`. Em `abrirKanban` e `filtrarQuadro`, só as que passam pelos filtros de entao.pedido
         /// (cliente do projeto e responsável; `semResponsavel` = sem responsável), como o servidor filtra (ETP-20).
         /// É o que o executor do frontend usa como entrada.
@@ -83,8 +86,9 @@ namespace API.Testes.Infra
             {
                 var item = valor as JsonObject ?? new JsonObject();
                 var projeto = item["projeto"]?.GetValue<string>() ?? "projeto";
-                // GET api/projetos/kanban não traz tarefa de projeto concluído (p.Concluido = 0).
+                // GET api/projetos/kanban só traz tarefa de projeto ativo e não concluído (p.Ativo = 1 AND p.Concluido = 0).
                 if (projetos[projeto]?["concluido"]?.GetValue<bool>() == true) continue;
+                if (projetos[projeto]?["ativo"]?.GetValue<bool>() == false) continue;
                 if (clientes.Count > 0 && !clientes.Contains(projetos[projeto]?["cliente"]?.GetValue<string>() ?? "cliente")) continue;
                 if (colaboradores.Count > 0 && !colaboradores.Contains(item["responsavel"]?.GetValue<string>() ?? SemResponsavel)) continue;
                 tarefas[chave] = new JsonObject
@@ -170,6 +174,26 @@ namespace API.Testes.Infra
                 parametros.Add($"clienteIds={(cadastro.Clientes.TryGetValue(chave, out var id) ? id : throw new InvalidOperationException($"entao.pedido cita o cliente \"{chave}\", que não está no cadastro."))}");
 
             var servidor = await RecorteDoKanbanAsync(cadastro, clientePara(por), cancelamento, string.Join("&", parametros));
+            var quadro = (servidor["tarefas"] as JsonObject ?? new JsonObject())
+                .Select(p => p.Key)
+                .OrderBy(k => k, StringComparer.Ordinal)
+                .Select(k => (JsonNode)k!)
+                .ToArray();
+            return new JsonObject { ["servidor"] = servidor, ["quadro"] = new JsonArray(quadro) };
+        }
+
+        /// <summary>
+        /// ETP-18: o Kanban como o resumo o lê, por quem o caso diz (quando.por; ausente = o leitor): GET
+        /// api/projetos/kanban sem o filtro de colaborador nem o de cliente (o de cliente entra no M02c).
+        /// `servidor` são as tarefas que vêm, e `quadro` as chaves delas em ordem alfabética, para conferir
+        /// também as que não deviam vir (projeto inativo ou concluído, por exemplo).
+        /// </summary>
+        private static async Task<JsonObject> QuadroDoResumoAsync(Caso caso, CadastroMontado cadastro,
+            Func<string, HttpClient> clientePara, CancellationToken cancelamento)
+        {
+            if (caso.Quando.ContainsKey("filtros"))
+                throw new InvalidOperationException("abrirResumo ainda não segue o filtro de cliente (M02c): o resumo lê o Kanban sem filtros.");
+            var servidor = await RecorteDoKanbanAsync(cadastro, clientePara(Texto(caso.Quando, "por") ?? LeitorDe(cadastro)), cancelamento);
             var quadro = (servidor["tarefas"] as JsonObject ?? new JsonObject())
                 .Select(p => p.Key)
                 .OrderBy(k => k, StringComparer.Ordinal)

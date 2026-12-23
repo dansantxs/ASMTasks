@@ -1,0 +1,61 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Revisão (etapa só deste caso) está inativa no cadastro: o quadro não mostra a coluna (etapasDoQuadro), mas GET api/projetos/kanban devolve as duas tarefas dela, que o resumo deixa de fora.",
+  "cenario": "M02-14",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Uma etapa inativa não vira coluna e as tarefas de Ana nela não entram no total",
+  "dado": {
+    "etapas": {
+      "revisao": {
+        "nome": "Revisão",
+        "ordem": 5,
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "rev1": {
+        "etapa": "revisao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "rev2": {
+        "etapa": "revisao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "colunas": [
+      "analise",
+      "elaboracao",
+      "aprovacao"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ],
+    "totais": {
+      "total": {
+        "quantidade": 1,
+        "texto": "1"
+      }
+    }
+  }
+}

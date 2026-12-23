@@ -1,0 +1,62 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "As duas tarefas do Atendimento não têm responsável (ETP-04): também não viram a linha \"Sem responsável\", que é só para as tarefas fora do Atendimento.",
+  "cenario": "M02-06",
+  "regras": [
+    "ETP-18",
+    "ETP-04"
+  ],
+  "descricao": "As tarefas no Atendimento, sem responsável, não entram em nenhuma linha nem em nenhum total",
+  "dado": {
+    "tarefas": {
+      "atendimento1": {
+        "etapa": null,
+        "responsavel": null
+      },
+      "atendimento2": {
+        "etapa": null,
+        "responsavel": null
+      },
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ],
+    "totais": {
+      "celulas": {
+        "analise": {
+          "quantidade": 1,
+          "texto": "1"
+        },
+        "elaboracao": {
+          "quantidade": 0,
+          "texto": "—"
+        },
+        "aprovacao": {
+          "quantidade": 0,
+          "texto": "—"
+        }
+      },
+      "total": {
+        "quantidade": 1,
+        "texto": "1"
+      }
+    }
+  }
+}

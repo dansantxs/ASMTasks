@@ -1,0 +1,87 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "A etapa Concluído perde a flag Etapa Final: passa a ser uma etapa como as outras, e a tarefa nela é contada.",
+  "cenario": "M02-29",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Sem etapa final no cadastro todas as etapas ativas viram colunas e nenhuma tarefa fora do Atendimento fica de fora",
+  "dado": {
+    "etapas": {
+      "concluido": {
+        "final": false
+      }
+    },
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "ap1": {
+        "etapa": "aprovacao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "c1": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "atendimento": {
+        "etapa": null,
+        "responsavel": null
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "colunas": [
+      "analise",
+      "elaboracao",
+      "aprovacao",
+      "concluido"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1"
+          },
+          "elaboracao": {
+            "quantidade": 1,
+            "texto": "1"
+          },
+          "aprovacao": {
+            "quantidade": 1,
+            "texto": "1"
+          },
+          "concluido": {
+            "quantidade": 1,
+            "texto": "1"
+          }
+        },
+        "total": {
+          "quantidade": 4,
+          "texto": "4"
+        }
+      }
+    ],
+    "totais": {
+      "total": {
+        "quantidade": 4,
+        "texto": "4"
+      }
+    }
+  }
+}

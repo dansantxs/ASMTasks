@@ -75,6 +75,14 @@
       "servidor": "backend",
       "quadro": "backend"
     },
+    "abrirResumo": {
+      "colunas": "frontend",
+      "linhas": "frontend",
+      "totais": "frontend",
+      "mensagem": "frontend",
+      "servidor": "backend",
+      "quadro": "backend"
+    },
     "abrirComissao": {
       "periodo": "frontend"
     },

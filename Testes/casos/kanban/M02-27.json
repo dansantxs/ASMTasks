@@ -1,0 +1,69 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Decisão P3. As tarefas de projeto inativo (projetos.ativo) e de projeto concluído também estão no dado: o Kanban não as mostra (GET api/projetos/kanban, p.Ativo = 1 AND p.Concluido = 0), e o resumo conta as mesmas tarefas do quadro. A parte quadro confere que o servidor não as devolve.",
+  "cenario": "M02-27",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Sem tarefa fora do Atendimento e da etapa final o painel mostra Nenhuma tarefa em aberto no lugar da tabela",
+  "dado": {
+    "projetos": {
+      "projetoInativo": {
+        "titulo": "Projeto inativo",
+        "cliente": "cliente",
+        "ativo": false
+      },
+      "projetoConcluido": {
+        "titulo": "Projeto concluído",
+        "cliente": "cliente",
+        "concluido": true
+      }
+    },
+    "tarefas": {
+      "atendimento1": {
+        "etapa": null,
+        "responsavel": null
+      },
+      "atendimento2": {
+        "etapa": null,
+        "responsavel": null
+      },
+      "concluida": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "doInativo": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "projetoInativo"
+      },
+      "doConcluido": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "projeto": "projetoConcluido"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "quadro": [
+      "atendimento1",
+      "atendimento2",
+      "concluida"
+    ],
+    "linhas": [],
+    "totais": null,
+    "mensagem": "Nenhuma tarefa em aberto.",
+    "colunas": [
+      "analise",
+      "elaboracao",
+      "aprovacao"
+    ]
+  }
+}
