@@ -107,7 +107,8 @@ O relatório não calcula valores, só conta itens por colaborador.
 - **COM-19. Detalhada.** Itens agrupados em seções por quem recebe o crédito, em ordem
   alfabética. Dentro da seção, os itens são numerados a partir de 1 e ordenados por Cliente ou
   por Data de conclusão (a mais recente das passagens), crescente ou decrescente; a chave não
-  escolhida serve de desempate.
+  escolhida serve de desempate, no mesmo sentido (no decrescente, o desempate também é
+  decrescente). Confirmado pelo Daniel em 23/12 (M01-49).
 - **COM-20. Resumo.** Por colaborador, a quantidade de itens e as horas realizadas deles, do
   maior total para o menor (empate por nome), com uma linha final de total. Pode totalizar por
   elaboração ou por aprovação; por aprovação, só contam tarefas. Detalhada e Resumo sempre
