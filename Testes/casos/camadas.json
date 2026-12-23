@@ -56,6 +56,25 @@
       "historicos": "backend",
       "servidor": "backend"
     },
+    "abrirKanban": {
+      "filtros": "frontend",
+      "limparVisivel": "frontend",
+      "pedido": "frontend",
+      "servidor": "backend",
+      "quadro": "backend"
+    },
+    "filtrarQuadro": {
+      "filtros": "frontend",
+      "pedido": "frontend",
+      "opcoesColaboradorAntes": "frontend",
+      "opcoesColaborador": "frontend",
+      "opcoesCliente": "frontend",
+      "limparVisivelAntes": "frontend",
+      "limparVisivel": "frontend",
+      "variacoes": "frontend",
+      "servidor": "backend",
+      "quadro": "backend"
+    },
     "abrirComissao": {
       "periodo": "frontend"
     },

@@ -1,6 +1,7 @@
 'use client';
 
 import { requisicaoApi } from '../../../../api/http';
+import { parametrosDoKanban } from '../utils/filtrosKanban';
 
 async function handleResponse(res) {
   const text = await res.text();
@@ -31,13 +32,9 @@ async function handleResponse(res) {
   return data;
 }
 
-export async function getTarefasKanban({ colaboradorIds = [], projetoIds = [], clienteIds = [] } = {}) {
-  const params = new URLSearchParams();
-  colaboradorIds.forEach((id) => params.append('colaboradorIds', id));
-  projetoIds.forEach((id) => params.append('projetoIds', id));
-  clienteIds.forEach((id) => params.append('clienteIds', id));
-
-  const query = params.toString();
+// ETP-20: os parâmetros saem dos filtros do quadro (Colaborador e Cliente; sem Projeto, #38).
+export async function getTarefasKanban(filtros = {}) {
+  const query = parametrosDoKanban(filtros).toString();
   const res = await requisicaoApi(`/projetos/kanban${query ? `?${query}` : ''}`, { cache: 'no-store' });
   const data = await handleResponse(res);
   return Array.isArray(data) ? data : [];

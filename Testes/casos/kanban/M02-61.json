@@ -1,0 +1,123 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Edu (personagem só deste caso) e Ana estão inativos. Com o cliente Alfa o filtro lista só os responsáveis das tarefas dele, e \"Sem responsável\" porque há uma sem responsável no recorte. Sem o cliente, o quadro filtrado por Ana só tem tarefa dela: Ana, inativa com tarefa no quadro, continua na lista, e Edu sai. Quem faz é Caio, que não é administrador: o \"Limpar filtros\" continua visível só pelo filtro de colaborador.",
+  "cenario": "M02-61",
+  "regras": [
+    "ETP-20"
+  ],
+  "descricao": "Tirar o filtro de cliente volta a lista de colaboradores aos ativos e aos inativos com tarefa no quadro, e Ana continua escolhida",
+  "dado": {
+    "setores": {
+      "comercial": {
+        "nome": "Comercial"
+      }
+    },
+    "colaboradores": {
+      "duda": {
+        "nome": "Duda",
+        "setor": "comercial"
+      },
+      "ana": {
+        "ativo": false
+      },
+      "edu": {
+        "nome": "Edu",
+        "setor": "desenvolvimento",
+        "ativo": false
+      }
+    },
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaEdu": {
+        "projeto": "projetoAlfa",
+        "etapa": "elaboracao",
+        "responsavel": "edu",
+        "setor": "desenvolvimento"
+      },
+      "tarefaSemResponsavel": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": null
+      },
+      "tarefaDuda": {
+        "projeto": "projetoBeta",
+        "etapa": "analise",
+        "responsavel": "duda",
+        "setor": "comercial"
+      }
+    }
+  },
+  "quando": {
+    "acao": "filtrarQuadro",
+    "por": "caio",
+    "filtros": {
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "escolher": {
+      "clientes": []
+    }
+  },
+  "entao": {
+    "opcoesColaboradorAntes": [
+      "semResponsavel",
+      "ana",
+      "edu"
+    ],
+    "limparVisivel": true,
+    "filtros": {
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": []
+    },
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": []
+    },
+    "opcoesColaborador": [
+      "semResponsavel",
+      "adm",
+      "ana",
+      "beto",
+      "bia",
+      "caio",
+      "duda"
+    ],
+    "quadro": [
+      "tarefaAna"
+    ]
+  }
+}

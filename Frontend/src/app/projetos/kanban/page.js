@@ -23,6 +23,13 @@ import TourGuia from '../../../components/TourGuia';
 import DialogoVisualizarTarefa from './components/DialogoVisualizarTarefa';
 import { moverEmSequencia, avisoFinalDeMoverVarias } from './utils/moverVarias';
 import { colaboradoresAtivos as filtrarColaboradoresAtivos } from './utils/opcoesResponsavel';
+import {
+  alterarFiltros,
+  clientesParaFiltro,
+  colaboradoresParaFiltro as montarColaboradoresParaFiltro,
+  filtrosIniciais,
+  projetosAtivosDoKanban,
+} from './utils/filtrosKanban';
 import { configuracoesPadrao, useConfiguracoesSistema } from '../../../services/configuracoes/api';
 
 const CHAVE_ORDENACAO = 'asm_kanban_ordenacao';
@@ -36,11 +43,8 @@ export default function KanbanPage() {
   const { data: systemSettings = configuracoesPadrao } = useConfiguracoesSistema();
   const exibicaoNomeCliente = systemSettings?.exibicaoNomeCliente ?? 'razaoSocial';
 
-  const [filtros, setFiltros] = useState({
-    colaboradorIds: colaboradorLogadoId ? [colaboradorLogadoId] : [],
-    projetoIds: [],
-    clienteIds: [],
-  });
+  // ETP-20: o quadro abre filtrado pelo colaborador logado (utils/filtrosKanban.js).
+  const [filtros, setFiltros] = useState(() => filtrosIniciais(colaboradorLogadoId));
 
 
   // Ordenacao dos cartoes dentro de cada coluna. Preferencia por usuario, lida so depois da
@@ -92,86 +96,34 @@ export default function KanbanPage() {
     queryFn: () => getTarefasKanban(filtros),
     refetchInterval: 30_000,
   });
-  // Apenas projetos ativos e não concluídos — normaliza titulo → nome para o filtro
-  const projetosAtivos = useMemo(
-    () =>
-      projetosRaw
-        .filter((p) => p.ativo !== false && !p.concluido)
-        .map((p) => ({ ...p, nome: p.titulo }))
-        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' })),
-    [projetosRaw]
+  // ETP-20: projetos ativos e não concluídos, clientes do filtro e a cascata cliente → colaborador
+  // (utils/filtrosKanban.js).
+  const projetosAtivos = useMemo(() => projetosAtivosDoKanban(projetosRaw), [projetosRaw]);
+
+  const clientesFiltrados = useMemo(
+    () => clientesParaFiltro(clientesRaw, projetosAtivos, exibicaoNomeCliente),
+    [clientesRaw, projetosAtivos, exibicaoNomeCliente]
   );
-
-  // Filtros combinados: o filtro de Projeto só lista projetos do(s) cliente(s) selecionado(s)
-  const projetosParaFiltro = useMemo(() => {
-    if (filtros.clienteIds.length === 0) return projetosAtivos;
-    return projetosAtivos.filter((p) => filtros.clienteIds.includes(p.clienteId));
-  }, [projetosAtivos, filtros.clienteIds]);
-
-  // Clientes que possuem ao menos um projeto ativo — nome exibido conforme parametrização
-  const clientesFiltrados = useMemo(() => {
-    const clienteIdsComProjeto = new Set(projetosAtivos.map((p) => p.clienteId));
-    return clientesRaw
-      .filter((c) => clienteIdsComProjeto.has(c.id))
-      .map((c) => ({
-        ...c,
-        nome: exibicaoNomeCliente === 'nomeFantasia' && c.nomeFantasia ? c.nomeFantasia : c.nome,
-      }))
-      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }));
-  }, [clientesRaw, projetosAtivos, exibicaoNomeCliente]);
 
   // Só os ativos, por nome (ETP-07; utils/opcoesResponsavel.js).
   const colaboradoresAtivos = useMemo(() => filtrarColaboradoresAtivos(colaboradores), [colaboradores]);
 
-  // Colaboradores para o filtro: por padrão, ativos + inativos que ainda têm tarefas no quadro.
-  // Quando há cliente e/ou projeto filtrado, restringe aos colaboradores responsáveis por
-  // alguma tarefa desse escopo. Item sintético "Sem responsável" (id 0, nunca existe em
-  // Colaborador) para filtrar tarefas sem responsável atribuído.
-  const colaboradoresParaFiltro = useMemo(() => {
-    const { clienteIds, projetoIds } = filtros;
-    const escopado = clienteIds.length > 0 || projetoIds.length > 0;
-
-    let idsComTarefas;
-    let temSemResponsavel;
-    if (escopado) {
-      const tarefasEscopo = projetosAtivos
-        .filter(
-          (p) =>
-            (clienteIds.length === 0 || clienteIds.includes(p.clienteId)) &&
-            (projetoIds.length === 0 || projetoIds.includes(p.id))
-        )
-        .flatMap((p) => p.tarefas ?? []);
-      idsComTarefas = new Set(tarefasEscopo.map((t) => t.colaboradorResponsavelId).filter(Boolean));
-      temSemResponsavel = tarefasEscopo.some((t) => !t.colaboradorResponsavelId);
-    } else {
-      idsComTarefas = new Set(tarefas.map((t) => t.colaboradorResponsavelId).filter(Boolean));
-      temSemResponsavel = true;
-    }
-
-    const base = colaboradores
-      .filter((c) => (escopado ? idsComTarefas.has(c.id) : c.ativo !== false || idsComTarefas.has(c.id)))
-      .sort((a, b) => (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR', { sensitivity: 'base' }));
-
-    return temSemResponsavel ? [{ id: 0, nome: 'Sem responsável' }, ...base] : base;
-  }, [colaboradores, tarefas, projetosAtivos, filtros]);
-
-  // Ao restringir o filtro de cliente, descarta seleções de projeto que saíram do escopo
-  // (o filtro de colaborador é preservado para não afetar a visibilidade padrão do usuário)
-  const handleAlterarFiltros = useCallback(
-    (novos) => {
-      setFiltros((prev) => {
-        const next = { ...prev, ...novos };
-        if (next.clienteIds.length > 0 && next.projetoIds.length > 0) {
-          const projetosValidos = new Set(
-            projetosAtivos.filter((p) => next.clienteIds.includes(p.clienteId)).map((p) => p.id)
-          );
-          next.projetoIds = next.projetoIds.filter((id) => projetosValidos.has(id));
-        }
-        return next;
-      });
-    },
-    [projetosAtivos]
+  const colaboradoresParaFiltro = useMemo(
+    () =>
+      montarColaboradoresParaFiltro({
+        colaboradores,
+        tarefas,
+        projetosAtivos,
+        clienteIds: filtros.clienteIds,
+      }),
+    [colaboradores, tarefas, projetosAtivos, filtros.clienteIds]
   );
+
+  // O filtro de colaborador é preservado ao mudar o de cliente, para não afetar a visibilidade
+  // padrão do usuário.
+  const handleAlterarFiltros = useCallback((novos) => {
+    setFiltros((prev) => alterarFiltros(prev, novos));
+  }, []);
 
   const mover = useMutation({
     mutationFn: ({ tarefaId, etapaId, colaboradorResponsavelId }) =>
@@ -369,7 +321,7 @@ export default function KanbanPage() {
             popover: {
               title: 'Filtros',
               description:
-                'Filtre as tarefas por <strong>colaborador</strong>, <strong>projeto</strong> ou <strong>cliente</strong>. Use múltiplos filtros simultaneamente. Por padrão, exibe as tarefas do colaborador logado.<br>Em <strong>Ordenar por</strong>, alterne entre <strong>Prioridade</strong> e <strong>Lançamento</strong> (data em que a tarefa foi lançada) e use a seta para inverter a ordem.',
+                'Filtre as tarefas por <strong>colaborador</strong> ou <strong>cliente</strong>. Use os dois filtros ao mesmo tempo. Por padrão, exibe as tarefas do colaborador logado.<br>Em <strong>Ordenar por</strong>, alterne entre <strong>Prioridade</strong> e <strong>Lançamento</strong> (data em que a tarefa foi lançada) e use a seta para inverter a ordem.',
               side: 'bottom',
               align: 'start',
             },
@@ -433,7 +385,6 @@ export default function KanbanPage() {
             aoAlterarFiltros={handleAlterarFiltros}
             colaboradorLogadoId={colaboradorLogadoId}
             colaboradores={colaboradoresParaFiltro}
-            projetos={projetosParaFiltro}
             clientes={clientesFiltrados}
             ehAdmin={ehAdmin}
             ordenacao={ordenacao}

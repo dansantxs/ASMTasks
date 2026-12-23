@@ -1,0 +1,98 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Adm com o filtro de colaborador em \"Todos\", para o quadro mostrar as tarefas de todos os responsáveis do cliente escolhido. Nenhuma tarefa sem responsável no cliente Alfa: o filtro de colaborador não traz \"Sem responsável\".",
+  "cenario": "M02-60",
+  "regras": [
+    "ETP-20"
+  ],
+  "descricao": "Filtrar pelo cliente Alfa mostra só as tarefas dele e o filtro de colaborador lista só Ana e Caio",
+  "dado": {
+    "setores": {
+      "comercial": {
+        "nome": "Comercial"
+      }
+    },
+    "colaboradores": {
+      "duda": {
+        "nome": "Duda",
+        "setor": "comercial"
+      }
+    },
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaCaio": {
+        "projeto": "projetoAlfa",
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "tarefaDuda": {
+        "projeto": "projetoBeta",
+        "etapa": "analise",
+        "responsavel": "duda",
+        "setor": "comercial"
+      }
+    }
+  },
+  "quando": {
+    "acao": "filtrarQuadro",
+    "por": "adm",
+    "filtros": {
+      "colaboradores": []
+    },
+    "escolher": {
+      "clientes": [
+        "alfa"
+      ]
+    }
+  },
+  "entao": {
+    "filtros": {
+      "colaboradores": [],
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "pedido": {
+      "parametros": [
+        "clienteIds"
+      ],
+      "colaboradores": [],
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "opcoesColaborador": [
+      "ana",
+      "caio"
+    ],
+    "quadro": [
+      "tarefaAna",
+      "tarefaCaio"
+    ],
+    "limparVisivel": true
+  }
+}
