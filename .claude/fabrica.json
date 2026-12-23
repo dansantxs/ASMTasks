@@ -1,0 +1,80 @@
+{
+  "$comentario": "Configuração da fábrica agêntica no ASMTasks. Como usar: specs/processo.md. Caminhos relativos à raiz.",
+  "projeto": "ASMTasks",
+  "decisor": "Daniel",
+  "regrasDoProjeto": "CLAUDE.md",
+  "processo": "specs/processo.md",
+  "estado": "specs/estado.md",
+  "estrategia": null,
+  "specs": "specs/marcos",
+  "templates": null,
+  "marcosLegados": [],
+  "requisitos": "specs/dominio",
+  "adrs": "specs/adr",
+  "documentos": [
+    "specs/README.md",
+    "Backend/Database/schema.sql",
+    "GUIA-POWERSHELL.md",
+    "README.md"
+  ],
+  "convencoes": {
+    "codigo": "specs/convencoes/codigo.md",
+    "commit": "specs/convencoes/commit.md",
+    "pr": "specs/convencoes/pr.md"
+  },
+  "branches": {
+    "spec": "docs/<marco>-spec",
+    "pr": "feat/<marco><letra>-<nome>"
+  },
+  "verificacao": [],
+  "testes": [
+    "dotnet build Backend/ASMTasks-Backend.sln",
+    "npm --prefix Frontend run build"
+  ],
+  "casosObrigatorios": [
+    "permissão negada: quem não é o responsável nem administrador (ETP-03, ETP-15)",
+    "dado inválido ou vazio: campo em branco, cadastro sem o item, lista sem nenhum registro",
+    "regra que depende do nome do cadastro: o que acontece se a etapa ou o setor for renomeado",
+    "nome do cliente conforme a configuração \"Exibição do nome do cliente\"",
+    "filtro de colaborador do Início e do Kanban, quando a tela tem um"
+  ],
+  "regrasRevisao": [
+    "Regra de negócio implementada cita o ID da regra (COM-NN, ETP-NN…) num comentário",
+    "Divergência entre o código e a spec de domínio é apontada, não corrigida em silêncio para um dos lados",
+    "Texto de interface, comentários e mensagens em português",
+    "Mudança no banco traz o script de migração em Backend/Database e atualiza o schema.sql",
+    "Frontend/src/versao.js não muda no PR do marco: a versão vai numa branch própria, por último"
+  ],
+  "aoComecarMarco": [
+    "Ler a spec de domínio da área em specs/dominio/ antes de escrever cenários",
+    "Se a issue aponta uma spec antiga em specs/mudancas/, reaproveitar os critérios de aceite e as decisões dela nos cenários e nas D"
+  ],
+  "aoConcluirMarco": [
+    "Incorporar as regras novas ou alteradas na spec de domínio da área (ID novo ou o mesmo ID atualizado), e criar a spec de domínio se ela ainda não existir",
+    "Se o marco veio de uma spec antiga em specs/mudancas/, marcar a antiga como implementada, apontando para o marco",
+    "Acrescentar a linha do changelog que o marco pede em specs/estado.md (seção da próxima versão), para a branch de versão juntar depois"
+  ],
+  "papeis": {
+    "analista": [
+      "Cenários no formato do projeto: um comportamento por cenário, com os casos de borda (vazio, sem responsável, sem cadastro)",
+      "Regra nova ganha ID na spec de domínio da área (prefixo da área), nunca reaproveitando um ID removido"
+    ],
+    "arquiteto": [
+      "Backend: Controller → DAO (ADO.NET puro, SQL parametrizado) → DTO; sem ORM",
+      "Frontend: tela em Frontend/src/app/<tela>/ com api/ própria e React Query",
+      "Mudança de banco sempre com script de migração e schema.sql no mesmo PR"
+    ],
+    "desenvolvedor": [
+      "Seguir specs/convencoes/codigo.md",
+      "Rodar os dois builds antes de devolver"
+    ],
+    "testador": [
+      "Enquanto não houver projeto de testes (issue #28), registrar na coluna Teste a verificação manual: tela, passos e data"
+    ],
+    "revisor": [
+      "Conferir que o PR não depende do nome de etapa ou setor sem registrar em \"Dependências do cadastro\" da spec de domínio"
+    ]
+  },
+  "deploy": null,
+  "producao": null
+}
