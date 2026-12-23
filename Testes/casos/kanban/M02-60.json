@@ -92,6 +92,7 @@
     "quadro": [
       "tarefaAna",
       "tarefaCaio"
-    ]
+    ],
+    "limparVisivel": true
   }
 }

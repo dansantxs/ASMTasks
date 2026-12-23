@@ -53,7 +53,7 @@ export function temFiltroAtivo(filtros, { ehAdmin, colaboradorLogadoId }) {
   return clienteIds.length > 0 || colaboradorFiltroAtivo;
 }
 
-/** Projetos que o Kanban mostra (ativos e não concluídos), de GET api/projetos, por nome. */
+/** ETP-20: projetos que o Kanban mostra (ativos e não concluídos), de GET api/projetos, por nome. */
 export function projetosAtivosDoKanban(projetos) {
   return (projetos ?? [])
     .filter((p) => p.ativo !== false && !p.concluido)
