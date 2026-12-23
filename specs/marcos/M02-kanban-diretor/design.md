@@ -359,3 +359,9 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   `entao.pedido` é obrigatório, e o backend lê o quadro com ele; `quando.variacoes` só troca
   `exibicaoNomeCliente`; o montador do frontend passou a montar `clientes` e `projetos`. Desvio da
   D4 (a): M02-59 e M02-64 conferidos só por leitura de código; falta conferir na tela.
+- 23/12 — M02b (PR #67): `colunasDoQuadro.js` (extraído do `QuadroKanban`), `resumoKanban.js`,
+  `ResumoKanban.js` e o botão "Resumo"; ação `abrirResumo`, com a parte `quadro`, e `projetos.ativo`
+  nos casos. O resumo ainda não segue o filtro de cliente, e o executor repete o filtro da página:
+  extrair `filtrosDoResumo` no M02c. O M02-03 cadastra as etapas fora de ordem. Desvio da D4 (a):
+  M02-01 e M02-02 conferidos só por leitura do código; falta conferir na tela. Falha na primeira
+  leitura mostra mensagem própria ("Não foi possível carregar o resumo."), e não a do M02-27.

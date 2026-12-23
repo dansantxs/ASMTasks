@@ -1,7 +1,7 @@
 {
   "marco": "M02",
   "issue": 63,
-  "etapa": "TESTANDO",
+  "etapa": "AGUARDANDO_MERGE",
   "branch": "feat/M02b-resumo",
   "pr": {
     "id": null,
@@ -23,10 +23,12 @@
   "portoes": {
     "G1": "\"Marco 2\" (Daniel, 2026-12-23)",
     "G2": "PR #64 mesclado (2026-12-23)",
-    "G3": []
+    "G3": [
+      "PR #66 mesclado (2026-12-23)"
+    ]
   },
   "ressalvas": [
-    "M02-59 e M02-64 conferidos só por leitura do código (desvio da D4 (a)); conferir na tela antes da spec virar Concluída"
+    "M02-59, M02-64, M02-01 e M02-02 conferidos só por leitura do código (desvio da D4 (a)); conferir na tela antes da spec virar Concluída"
   ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
