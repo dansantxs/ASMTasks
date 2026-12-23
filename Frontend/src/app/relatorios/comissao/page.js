@@ -21,13 +21,14 @@ import { getColaboradoresKanban, getClientesKanban, getEtapasKanban } from '../.
 import { getHistoricoAtendimentos } from '../atendimentos-historico/api/historicoAtendimentos';
 import { getAtendimentos } from '../../atendimentos/api/atendimentos';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { useItensAgrupados, formatarTempoComPrevisto, formatarHoras } from '../useItensAgrupados';
+import { useItensAgrupados, formatarHoras } from '../useItensAgrupados';
 import {
   compararTexto,
   filtrarPorColaborador,
   montarResumo,
   montarSecoes,
   periodoPadrao as calcularPeriodoPadrao,
+  temposDoItem,
   toIsoEndOfDay,
   toIsoStartOfDay,
   totaisDoResumo,
@@ -249,13 +250,8 @@ export default function RelatorioComissaoPage() {
    */
   function buildTemposGrupo(grupo) {
     if (!selectedColumns.includes('tempos')) return null;
-
-    const tempos = [];
-    const execucao = formatarTempoComPrevisto(grupo.execucaoRealizadaMin, grupo.execucaoPrevistaMin);
-    const teste = formatarTempoComPrevisto(grupo.testeRealizadoMin, grupo.testePrevistoMin);
-    if (execucao) tempos.push(`Execução: ${execucao}`);
-    if (teste) tempos.push(`Teste: ${teste}`);
-    return tempos.length > 0 ? tempos.join(' · ') : null;
+    // COM-09: o texto sai de regrasComissao.temposDoItem.
+    return temposDoItem(grupo);
   }
 
   const toggleColumn = (id) => {
