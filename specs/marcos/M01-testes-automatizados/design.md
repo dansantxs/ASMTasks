@@ -294,3 +294,15 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   tarefas do caso depois da ação. ETP-10 é conferida só no servidor (o cartão exibe o texto da API).
   Divergência achada: o `I` e o `P` gravam quem está logado; registrada em "Perguntas em aberto" de
   `etapas-e-fluxo.md`, sem mudar regra nem código.
+- 23/12 — **M01d** (Kanban, sugestão, seletor e mover várias; M01-70 a M01-84). Extrações (D6), sem
+  mudar comportamento: em `regrasMover.js`, as previstas `valorInicialDoSeletor` e
+  `avisoSuporteVazio`, e a mais `MANTER_SUGERIDO`, `sugestoesDoDialogo`, `setorComumDasTarefas`,
+  `opcoesDoSeletor` e `responsaveisEscolhidos` (sem elas o executor copiaria a regra); em
+  `moverVarias.js` (novo), `moverEmSequencia(lista, moverUma, aoAvancar)` e
+  `avisoFinalDeMoverVarias`; em `opcoesResponsavel.js`, `colaboradoresAtivos`, tirada de
+  `kanban/page.js` (a única que mexe no que a página passa aos diálogos; sem ela o M01-79 não pegaria
+  a regra). `executarCaso` e `verificarCaso` do frontend ficaram assíncronas. O M01-75 é conferido
+  num ramo de `responsavelSugerido` que a tela não usa (o quadro confirma o Atendimento no JSX).
+  O filtro de tarefa já na coluna de destino (ETP-16) continua sem caso: proposto o M01-105, que
+  pede spec e G2. Spec de domínio: o `I` e o `P` passam a gravar o responsável (decisão do Daniel;
+  correção do código na #48).

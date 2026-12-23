@@ -153,26 +153,26 @@ regras próprias desses relatórios não são verificadas aqui.
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-70 | Tarefa que nunca passou pela Aprovação | O diálogo de mover para a Aprovação abre | Sem responsável sugerido (ETP-06) | — |
-| M01-71 | Tarefa testada antes por Beto, que continua no Suporte | O diálogo de mover para a Aprovação abre | Beto vem sugerido (ETP-06) | — |
-| M01-72 | Tarefa testada antes por Beto, que saiu do Suporte | O diálogo de mover para a Aprovação abre | Sem responsável sugerido (ETP-06) | — |
-| M01-73 | Tarefa do setor Desenvolvimento elaborada antes por Ana, hoje na Aprovação com Beto | O diálogo de mover para a Elaboração abre | Ana vem sugerida, com a lista do setor (ETP-06) | — |
-| M01-74 | Tarefa do setor Suporte elaborada antes por Ana (setor Desenvolvimento) | O diálogo de mover para a Elaboração abre | Ana vem sugerida e a lista abre mostrando todos os setores (ETP-06) | — |
-| M01-75 | Tarefa na Análise com Caio | O diálogo de mover para o Atendimento abre | Sem responsável sugerido (ETP-04, ETP-06) | — |
-| M01-76 | Tarefa na Elaboração com Ana | O diálogo de mover para o Concluído abre | Ana, a responsável atual, vem sugerida (ETP-06) | — |
-| M01-77 | A etapa "Elaboração" renomeada para "Programação"; tarefa elaborada antes por Ana, hoje na Aprovação com Beto | O diálogo de mover para a Programação abre | Beto, o responsável atual, vem sugerido, sem erro ("Dependências do cadastro") | — |
-| M01-78 | Beto e Bia ativos no Suporte, Ana e Caio em outro setor | O seletor de responsável da Aprovação abre | Só Beto e Bia aparecem (ETP-07) | — |
-| M01-79 | Nenhum colaborador ativo no Suporte | O seletor de responsável da Aprovação abre | O diálogo avisa que não há ninguém no Suporte (ETP-07) | — |
-| M01-80 | O setor "Suporte" renomeado para "Atendimento ao Cliente" | O seletor de responsável da Aprovação abre | A lista fica vazia, sem erro ("Dependências do cadastro") | — |
+| M01-70 | Tarefa que nunca passou pela Aprovação | O diálogo de mover para a Aprovação abre | Sem responsável sugerido (ETP-06) | `backend + frontend · Testes/casos/kanban/M01-70.json` |
+| M01-71 | Tarefa testada antes por Beto, que continua no Suporte | O diálogo de mover para a Aprovação abre | Beto vem sugerido (ETP-06) | `backend + frontend · Testes/casos/kanban/M01-71.json` |
+| M01-72 | Tarefa testada antes por Beto, que saiu do Suporte | O diálogo de mover para a Aprovação abre | Sem responsável sugerido (ETP-06) | `backend + frontend · Testes/casos/kanban/M01-72.json` |
+| M01-73 | Tarefa do setor Desenvolvimento elaborada antes por Ana, hoje na Aprovação com Beto | O diálogo de mover para a Elaboração abre | Ana vem sugerida, com a lista do setor (ETP-06) | `backend + frontend · Testes/casos/kanban/M01-73.json` |
+| M01-74 | Tarefa do setor Suporte elaborada antes por Ana (setor Desenvolvimento) | O diálogo de mover para a Elaboração abre | Ana vem sugerida e a lista abre mostrando todos os setores (ETP-06) | `backend + frontend · Testes/casos/kanban/M01-74.json` |
+| M01-75 | Tarefa na Análise com Caio | O diálogo de mover para o Atendimento abre | Sem responsável sugerido (ETP-04, ETP-06) | `backend + frontend · Testes/casos/kanban/M01-75.json` |
+| M01-76 | Tarefa na Elaboração com Ana | O diálogo de mover para o Concluído abre | Ana, a responsável atual, vem sugerida (ETP-06) | `backend + frontend · Testes/casos/kanban/M01-76.json` |
+| M01-77 | A etapa "Elaboração" renomeada para "Programação"; tarefa elaborada antes por Ana, hoje na Aprovação com Beto | O diálogo de mover para a Programação abre | Beto, o responsável atual, vem sugerido, sem erro ("Dependências do cadastro") | `backend + frontend · Testes/casos/kanban/M01-77.json` |
+| M01-78 | Beto e Bia ativos no Suporte, Ana e Caio em outro setor | O seletor de responsável da Aprovação abre | Só Beto e Bia aparecem (ETP-07) | `backend + frontend · Testes/casos/kanban/M01-78.json` |
+| M01-79 | Nenhum colaborador ativo no Suporte | O seletor de responsável da Aprovação abre | O diálogo avisa que não há ninguém no Suporte (ETP-07) | `backend + frontend · Testes/casos/kanban/M01-79.json` |
+| M01-80 | O setor "Suporte" renomeado para "Atendimento ao Cliente" | O seletor de responsável da Aprovação abre | A lista fica vazia, sem erro ("Dependências do cadastro") | `backend + frontend · Testes/casos/kanban/M01-80.json` |
 
 **Mover várias de uma vez (M01d)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-81 | Caio, não administrador, marca três tarefas da Análise: uma dele, uma sem responsável e uma de Ana | Arrasta as três para a Elaboração | O diálogo é um só; a de Ana aparece riscada com o motivo "está com Ana" e não é enviada; as outras duas são movidas (ETP-16) | — |
-| M01-82 | Duas tarefas movidas juntas para a Aprovação, ambas com cronômetro fechado | A movimentação termina | Cada uma tem no histórico o `A` e o `E` dela, como se tivesse sido movida sozinha (ETP-16, ETP-05) | — |
-| M01-83 | Três tarefas movidas juntas, e o servidor recusa a segunda | A movimentação termina | A primeira e a terceira são movidas, e o aviso final diz que a segunda ficou (ETP-16) | — |
-| M01-84 | Duas tarefas com sugestões de responsável diferentes para a etapa de destino | O diálogo de mover várias abre | O seletor vem em "Manter o sugerido de cada tarefa" (ETP-16) | — |
+| M01-81 | Caio, não administrador, marca três tarefas da Análise: uma dele, uma sem responsável e uma de Ana | Arrasta as três para a Elaboração | O diálogo é um só; a de Ana aparece riscada com o motivo "está com Ana" e não é enviada; as outras duas são movidas (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-81.json` |
+| M01-82 | Duas tarefas movidas juntas para a Aprovação, ambas com cronômetro fechado | A movimentação termina | Cada uma tem no histórico o `A` e o `E` dela, como se tivesse sido movida sozinha (ETP-16, ETP-05) | `backend · Testes/casos/kanban/M01-82.json` |
+| M01-83 | Três tarefas movidas juntas, e o servidor recusa a segunda | A movimentação termina | A primeira e a terceira são movidas, e o aviso final diz que a segunda ficou (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-83.json` |
+| M01-84 | Duas tarefas com sugestões de responsável diferentes para a etapa de destino | O diálogo de mover várias abre | O seletor vem em "Manter o sugerido de cada tarefa" (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-84.json` |
 
 **Situação da tarefa (M01c)**
 

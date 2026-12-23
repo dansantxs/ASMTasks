@@ -28,7 +28,7 @@ relatórios de histórico e de comissão.
 | `E` | Mudança de etapa | O responsável **de antes** da mudança, ou seja, quem fez a etapa que está sendo deixada |
 | `A` | Troca de responsável | O novo responsável |
 | `I` | Início (cronômetro aberto) | O responsável da tarefa no momento, mesmo quando um administrador inicia por ele |
-| `P` | Pausa | O responsável da tarefa no momento, mesmo quando um administrador pausa por ele |
+| `P` | Pausa | O responsável da tarefa no momento, mesmo quando um administrador pausa por ele (o `P` da troca de responsável segue ETP-05 e ETP-17) |
 | `F` | Fim da elaboração por mudança de etapa com cronômetro aberto | — |
 
 ### Como o histórico é mostrado
