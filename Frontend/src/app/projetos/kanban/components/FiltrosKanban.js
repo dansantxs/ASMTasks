@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { Filter, ChevronDown, X, Check, Search, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { Button } from '../../../../components/ui/base/button';
 import { cn } from '../../../../components/ui/form/utils';
+import { filtrosPadrao, temFiltroAtivo as calcularFiltroAtivo } from '../utils/filtrosKanban';
 
 const opcoesOrdenacao = [
   { id: 'prioridade', label: 'Prioridade' },
@@ -144,30 +145,19 @@ export default function FiltrosKanban({
   aoAlterarFiltros,
   colaboradorLogadoId,
   colaboradores,
-  projetos,
   clientes,
   ehAdmin,
   ordenacao,
   aoAlterarOrdenacao,
 }) {
-  const { colaboradorIds, projetoIds, clienteIds } = filtros;
+  const { colaboradorIds, clienteIds } = filtros;
 
-  // Para não-admins, o filtro de colaborador é "ativo" apenas quando difere do padrão (somente o próprio ID)
-  const colaboradorFiltroAtivo = ehAdmin
-    ? colaboradorIds.length > 0
-    : !(colaboradorIds.length === 1 && colaboradorIds[0] === colaboradorLogadoId);
-
-  const temFiltroAtivo =
-    projetoIds.length > 0 ||
-    clienteIds.length > 0 ||
-    colaboradorFiltroAtivo;
+  // ETP-20: "Limpar filtros" só aparece fora do padrão e volta ao padrão de cada perfil
+  // (utils/filtrosKanban.js).
+  const temFiltroAtivo = calcularFiltroAtivo(filtros, { ehAdmin, colaboradorLogadoId });
 
   const limpar = () => {
-    aoAlterarFiltros({
-      colaboradorIds: ehAdmin ? [] : (colaboradorLogadoId ? [colaboradorLogadoId] : []),
-      projetoIds: [],
-      clienteIds: [],
-    });
+    aoAlterarFiltros(filtrosPadrao({ ehAdmin, colaboradorLogadoId }));
   };
 
   return (
@@ -182,14 +172,6 @@ export default function FiltrosKanban({
         items={colaboradores}
         selectedIds={colaboradorIds}
         onChange={(ids) => aoAlterarFiltros({ ...filtros, colaboradorIds: ids })}
-        emptyLabel="Todos"
-      />
-
-      <MultiSelectDropdown
-        label="Projeto"
-        items={projetos}
-        selectedIds={projetoIds}
-        onChange={(ids) => aoAlterarFiltros({ ...filtros, projetoIds: ids })}
         emptyLabel="Todos"
       />
 
