@@ -1,0 +1,34 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-64",
+  "regras": [
+    "ETP-05"
+  ],
+  "descricao": "Caio move para a Elaboração mantendo-se responsável e grava só o E",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "caio",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": null,
+    "historico": [
+      {
+        "tipo": "E",
+        "etapa": "elaboracao",
+        "colaborador": "caio"
+      }
+    ]
+  }
+}

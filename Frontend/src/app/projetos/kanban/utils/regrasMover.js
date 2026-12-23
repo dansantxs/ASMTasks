@@ -19,6 +19,36 @@ export function motivoParaNaoMover(tarefa, { ehAdmin, colaboradorLogadoId, etapa
   return null;
 }
 
+/**
+ * Separação das tarefas soltas numa coluna do quadro (QuadroKanban.handleDragEnd). As que já estão
+ * na coluna de destino ficam de fora; várias tarefas seguem a mesma regra de uma só (ETP-16).
+ * - Destino Atendimento (etapaDestinoId null), ETP-15 e ETP-04: só um administrador devolve; as
+ *   tarefas dele vão para a confirmação (paraConfirmarAtendimento), e para os demais nada acontece.
+ * - Outra etapa, ETP-03 (e ETP-15 para quem tira do Atendimento): as que a pessoa não pode mover
+ *   vão para bloqueadas, com o motivo (aparecem riscadas e não são enviadas); as demais, liberadas.
+ * `motivo` é injetável para os testes (Frontend/testes/casos/executor.js).
+ */
+export function separarPorPermissao(tarefas, { ehAdmin, colaboradorLogadoId, etapaDestinoId }, motivo = motivoParaNaoMover) {
+  const destino = etapaDestinoId ?? null;
+  const aMover = tarefas.filter((t) => (t.etapaId ?? null) !== destino);
+  const liberadas = [];
+  const bloqueadas = [];
+  const paraConfirmarAtendimento = [];
+
+  if (destino === null) {
+    if (ehAdmin) paraConfirmarAtendimento.push(...aMover);
+    return { liberadas, bloqueadas, paraConfirmarAtendimento };
+  }
+
+  const contexto = { ehAdmin, colaboradorLogadoId, etapaDestinoId: destino };
+  aMover.forEach((tarefa) => {
+    const texto = motivo(tarefa, contexto);
+    if (texto) bloqueadas.push({ tarefa, motivo: texto });
+    else liberadas.push(tarefa);
+  });
+  return { liberadas, bloqueadas, paraConfirmarAtendimento };
+}
+
 export function podeMoverTarefa(tarefa, contexto) {
   return motivoParaNaoMover(tarefa, { ...contexto, etapaDestinoId: undefined }) === null;
 }

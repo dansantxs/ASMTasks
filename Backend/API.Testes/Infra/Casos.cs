@@ -86,15 +86,37 @@ namespace API.Testes.Infra
         }
 
         /// <summary>
-        /// Dados de um [Theory] por área: um caso por linha, com o nome do caso (ADR 0002, item 9).
-        /// Só os casos com parte do backend na ação pedida.
+        /// A ação tem a parte `servidor` (ADR 0002, item 8) na camada backend: o backend confere o
+        /// recorte da API mesmo quando o caso não o declara (recorte implícito), e por isso o caso
+        /// roda no backend ainda que as outras partes sejam só do frontend.
         /// </summary>
-        public static IEnumerable<TheoryDataRow<Caso>> DoBackend(string area, params string[] acoes)
+        public static bool ServidorDoBackend(Caso caso, JsonObject camadas) =>
+            (camadas["acoes"]?[caso.Acao] as JsonObject)?["servidor"]?.GetValue<string>() == Backend;
+
+        /// <summary>O executor do backend roda o caso: tem parte do backend ou recorte do servidor a conferir.</summary>
+        public static bool ConferidoPeloBackend(Caso caso, JsonObject camadas) =>
+            PartesDaCamada(caso, camadas, Backend).Count > 0 || ServidorDoBackend(caso, camadas);
+
+        /// <summary>Um caso pelo caminho relativo a Testes/casos (ex.: "kanban/M01-56.json").</summary>
+        public static Caso Ler(string arquivo)
+        {
+            var area = arquivo.Split('/')[0];
+            return new Caso(area, arquivo, LerJson(Path.Combine(Caminhos.Casos, arquivo)));
+        }
+
+        /// <summary>
+        /// Dados de um [Theory] por área: um caso por linha, com o nome do caso (ADR 0002, item 9).
+        /// Só os casos que o backend confere (ConferidoPeloBackend) nas ações pedidas. A linha leva o
+        /// caminho do caso (texto, serializável), para o xUnit listar um teste por caso já na descoberta;
+        /// o teste lê o caso com Ler.
+        /// </summary>
+        public static IEnumerable<TheoryDataRow<string>> DoBackend(string area, IEnumerable<string> acoes)
         {
             var camadas = Camadas();
+            var lista = acoes.ToHashSet();
             return Carregar()
-                .Where(c => c.Area == area && acoes.Contains(c.Acao) && PartesDaCamada(c, camadas, Backend).Count > 0)
-                .Select(c => new TheoryDataRow<Caso>(c) { TestDisplayName = c.Nome });
+                .Where(c => c.Area == area && lista.Contains(c.Acao) && ConferidoPeloBackend(c, camadas))
+                .Select(c => new TheoryDataRow<string>(c.Arquivo) { TestDisplayName = c.Nome });
         }
     }
 }

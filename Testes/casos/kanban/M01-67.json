@@ -1,0 +1,43 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O colaborador e a etapa do P não são conferidos: hoje saem vazios, diferente do P do diálogo de mover (decisão P3, issue #42).",
+  "cenario": "M01-67",
+  "regras": [
+    "ETP-17"
+  ],
+  "descricao": "Ana troca o responsável para Caio sem mover, com o cronômetro aberto, e grava P e A",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "ana",
+    "tarefa": "t1",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": "caio",
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "P",
+        "observacao": "Troca de colaborador"
+      },
+      {
+        "tipo": "A",
+        "colaborador": "caio"
+      }
+    ]
+  }
+}

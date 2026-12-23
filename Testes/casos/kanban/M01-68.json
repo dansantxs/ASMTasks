@@ -1,0 +1,30 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-68",
+  "regras": [
+    "ETP-17"
+  ],
+  "descricao": "Caio não troca o responsável da tarefa de Ana, e nada é gravado",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "caio",
+    "tarefa": "t1",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa.",
+    "tarefa": {
+      "responsavel": "ana"
+    },
+    "historico": []
+  }
+}

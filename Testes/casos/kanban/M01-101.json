@@ -1,0 +1,40 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-101",
+  "regras": [
+    "ETP-13"
+  ],
+  "descricao": "Uma tarefa sai do Concluído para a Aprovação, e o projeto volta a ficar em aberto",
+  "dado": {
+    "projetos": {
+      "projeto": {
+        "concluido": true
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "adm",
+    "tarefa": "t1",
+    "para": "aprovacao",
+    "responsavel": "beto"
+  },
+  "entao": {
+    "erro": null,
+    "projeto": {
+      "concluido": false
+    }
+  }
+}

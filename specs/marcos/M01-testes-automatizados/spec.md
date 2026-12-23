@@ -128,26 +128,26 @@ regras próprias desses relatórios não são verificadas aqui.
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-55 | Tarefa na Análise com Ana como responsável | Ana a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | — |
-| M01-56 | Tarefa na Análise com Ana como responsável | Caio, que não é administrador, tenta movê-la | A mudança é recusada com "Apenas o responsável ou um administrador pode mover esta tarefa.", a tarefa continua na Análise com Ana e nada é gravado no histórico (ETP-03) | — |
-| M01-57 | Tarefa na Análise com Ana como responsável | Adm a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | — |
-| M01-58 | Tarefa na Análise sem responsável | Caio, que não é administrador, a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | — |
-| M01-59 | Tarefa no Atendimento | Caio, que não é administrador, tenta tirá-la de lá | O quadro não deixa: a regra é verificada onde está hoje, no frontend (ETP-15; decisão P2) | — |
-| M01-60 | Tarefa na Análise com Caio como responsável | Caio, que não é administrador, tenta devolvê-la para o Atendimento | O quadro não deixa: a regra é verificada onde está hoje, no frontend (ETP-15; decisão P2) | — |
-| M01-61 | Tarefa no Atendimento | Adm a move para a Análise com Ana | A tarefa vai para a Análise com Ana (ETP-15) | — |
-| M01-62 | Tarefa na Elaboração com Ana como responsável | Adm a devolve para o Atendimento e confirma | A tarefa fica no Atendimento sem responsável (ETP-04) | — |
+| M01-55 | Tarefa na Análise com Ana como responsável | Ana a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | `backend · Testes/casos/kanban/M01-55.json` |
+| M01-56 | Tarefa na Análise com Ana como responsável | Caio, que não é administrador, tenta movê-la | A mudança é recusada com "Apenas o responsável ou um administrador pode mover esta tarefa.", a tarefa continua na Análise com Ana e nada é gravado no histórico (ETP-03) | `backend · Testes/casos/kanban/M01-56.json` |
+| M01-57 | Tarefa na Análise com Ana como responsável | Adm a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | `backend · Testes/casos/kanban/M01-57.json` |
+| M01-58 | Tarefa na Análise sem responsável | Caio, que não é administrador, a move para a Elaboração | A tarefa vai para a Elaboração (ETP-03) | `backend · Testes/casos/kanban/M01-58.json` |
+| M01-59 | Tarefa no Atendimento | Caio, que não é administrador, tenta tirá-la de lá | O quadro não deixa: a regra é verificada onde está hoje, no frontend (ETP-15; decisão P2) | `frontend · Testes/casos/kanban/M01-59.json` |
+| M01-60 | Tarefa na Análise com Caio como responsável | Caio, que não é administrador, tenta devolvê-la para o Atendimento | O quadro não deixa: a regra é verificada onde está hoje, no frontend (ETP-15; decisão P2) | `frontend · Testes/casos/kanban/M01-60.json` |
+| M01-61 | Tarefa no Atendimento | Adm a move para a Análise com Ana | A tarefa vai para a Análise com Ana (ETP-15) | `backend · Testes/casos/kanban/M01-61.json` |
+| M01-62 | Tarefa na Elaboração com Ana como responsável | Adm a devolve para o Atendimento e confirma | A tarefa fica no Atendimento sem responsável (ETP-04) | `backend · Testes/casos/kanban/M01-62.json` |
 
 **O que é gravado ao mover e ao trocar o responsável (M01b)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-63 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana a move para a Aprovação com Beto | O histórico ganha, nesta ordem e no mesmo instante, um `F`, um `A` com Beto e um `E` (Aprovação) com Ana; o cronômetro fica fechado; não há `P` (ETP-05) | — |
-| M01-64 | Tarefa na Análise com Caio, cronômetro fechado | Caio a move para a Elaboração mantendo-se como responsável | O histórico ganha só um `E` (Elaboração) com Caio (ETP-05) | — |
-| M01-65 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana troca o responsável para Caio pelo diálogo de mover, sem mudar de etapa | O histórico ganha um `P` com a observação "Troca de colaborador" e depois um `A` com Caio; não há `F` nem `E`; o cronômetro fica fechado (ETP-05) | — |
-| M01-66 | Tarefa na Análise sem responsável | Caio a move para a Elaboração com Ana | O histórico ganha um `A` com Ana e um `E` (Elaboração) sem colaborador (ETP-05) | — |
-| M01-67 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana troca o responsável para Caio pela troca de responsável (sem mover) | O responsável passa a ser Caio; o histórico ganha um `P` "Troca de colaborador" e um `A` com Caio; o cronômetro fica fechado (ETP-17) | — |
-| M01-68 | Tarefa na Elaboração com Ana | Caio, que não é administrador, tenta trocar o responsável | A troca é recusada com "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa." e nada é gravado (ETP-17) | — |
-| M01-69 | Tarefa na Elaboração com Ana | Ana "troca" o responsável para ela mesma | Nada muda e nada é gravado no histórico (ETP-17) | — |
+| M01-63 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana a move para a Aprovação com Beto | O histórico ganha, nesta ordem e no mesmo instante, um `F`, um `A` com Beto e um `E` (Aprovação) com Ana; o cronômetro fica fechado; não há `P` (ETP-05) | `backend · Testes/casos/kanban/M01-63.json` |
+| M01-64 | Tarefa na Análise com Caio, cronômetro fechado | Caio a move para a Elaboração mantendo-se como responsável | O histórico ganha só um `E` (Elaboração) com Caio (ETP-05) | `backend · Testes/casos/kanban/M01-64.json` |
+| M01-65 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana troca o responsável para Caio pelo diálogo de mover, sem mudar de etapa | O histórico ganha um `P` com a observação "Troca de colaborador" e depois um `A` com Caio; não há `F` nem `E`; o cronômetro fica fechado (ETP-05) | `backend · Testes/casos/kanban/M01-65.json` |
+| M01-66 | Tarefa na Análise sem responsável | Caio a move para a Elaboração com Ana | O histórico ganha um `A` com Ana e um `E` (Elaboração) sem colaborador (ETP-05) | `backend · Testes/casos/kanban/M01-66.json` |
+| M01-67 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana troca o responsável para Caio pela troca de responsável (sem mover) | O responsável passa a ser Caio; o histórico ganha um `P` "Troca de colaborador" e um `A` com Caio; o cronômetro fica fechado (ETP-17) | `backend · Testes/casos/kanban/M01-67.json` |
+| M01-68 | Tarefa na Elaboração com Ana | Caio, que não é administrador, tenta trocar o responsável | A troca é recusada com "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa." e nada é gravado (ETP-17) | `backend · Testes/casos/kanban/M01-68.json` |
+| M01-69 | Tarefa na Elaboração com Ana | Ana "troca" o responsável para ela mesma | Nada muda e nada é gravado no histórico (ETP-17) | `backend · Testes/casos/kanban/M01-69.json` |
 
 **Responsável sugerido e seletor (M01d)**
 
@@ -198,9 +198,9 @@ regras próprias desses relatórios não são verificadas aqui.
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-100 | Projeto com duas tarefas, uma já em Concluído | A outra é movida para Concluído | O projeto fica concluído e o histórico do projeto ganha um registro de conclusão (ETP-13) | — |
-| M01-101 | Projeto concluído | Uma das tarefas é movida de Concluído para a Aprovação | O projeto volta a ficar em aberto (ETP-13) | — |
-| M01-102 | Projeto com a tarefa A na Aprovação e a tarefa B no Atendimento | A é movida para Concluído | O projeto continua em aberto e nada é gravado no histórico do projeto: tarefa no Atendimento não está na etapa final (ETP-13) | — |
+| M01-100 | Projeto com duas tarefas, uma já em Concluído | A outra é movida para Concluído | O projeto fica concluído e o histórico do projeto ganha um registro de conclusão (ETP-13) | `backend · Testes/casos/kanban/M01-100.json` |
+| M01-101 | Projeto concluído | Uma das tarefas é movida de Concluído para a Aprovação | O projeto volta a ficar em aberto (ETP-13) | `backend · Testes/casos/kanban/M01-101.json` |
+| M01-102 | Projeto com a tarefa A na Aprovação e a tarefa B no Atendimento | A é movida para Concluído | O projeto continua em aberto e nada é gravado no histórico do projeto: tarefa no Atendimento não está na etapa final (ETP-13) | `backend · Testes/casos/kanban/M01-102.json` |
 
 ## 3. Fora de escopo
 

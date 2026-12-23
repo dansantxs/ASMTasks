@@ -137,5 +137,10 @@ o trabalho". Detalhes e exemplos em
 - Status e Reservado: `Backend/API/DB/DAOs/TarefaSql.cs`, `Frontend/src/utils/situacaoTarefa.js`
 - Diálogo de mover e seletor de responsável: `Frontend/src/app/projetos/kanban/components/DialogoMoverTarefa.js`,
   `Frontend/src/app/projetos/kanban/utils/opcoesResponsavel.js`
+- Quem pode mover no quadro (ETP-03, ETP-15, ETP-16): `Frontend/src/app/projetos/kanban/utils/regrasMover.js`
+  (`motivoParaNaoMover`, `separarPorPermissao`), chamado por `QuadroKanban.handleDragEnd`
 - Cadastro de etapas: `Backend/API/Models/Etapa.cs`, `EtapasController`
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
+- Casos de teste: `Testes/casos/kanban/` (um por cenário do M01; mover, trocar responsável e
+  conclusão do projeto pela API em `Backend/API.Testes/CasosDoKanbanTestes.cs`; arrastar no quadro
+  em `Frontend/testes/casos/executor.js`)

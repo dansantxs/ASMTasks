@@ -1,0 +1,36 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-102",
+  "regras": [
+    "ETP-13"
+  ],
+  "descricao": "Com outra tarefa no Atendimento, levar uma ao Concluído não conclui o projeto",
+  "dado": {
+    "tarefas": {
+      "a": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      },
+      "b": {
+        "etapa": null,
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "adm",
+    "tarefa": "a",
+    "para": "concluido",
+    "responsavel": "beto"
+  },
+  "entao": {
+    "erro": null,
+    "projeto": {
+      "concluido": false
+    },
+    "historicoDoProjeto": []
+  }
+}

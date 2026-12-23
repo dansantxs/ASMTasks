@@ -1,0 +1,33 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-69",
+  "regras": [
+    "ETP-17"
+  ],
+  "descricao": "Ana troca o responsável para ela mesma, e nada muda nem é gravado",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "ana",
+    "tarefa": "t1",
+    "responsavel": "ana"
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": "ana",
+      "cronometroAberto": true
+    },
+    "historico": []
+  }
+}

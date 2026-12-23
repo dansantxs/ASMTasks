@@ -1,0 +1,38 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-66",
+  "regras": [
+    "ETP-05"
+  ],
+  "descricao": "Caio move a tarefa sem responsável para a Elaboração com Ana e grava A e E sem colaborador",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "caio",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": "ana"
+  },
+  "entao": {
+    "erro": null,
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": "ana"
+      },
+      {
+        "tipo": "E",
+        "etapa": "elaboracao",
+        "colaborador": null
+      }
+    ]
+  }
+}

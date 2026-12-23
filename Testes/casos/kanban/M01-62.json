@@ -1,0 +1,32 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O pedido é o que o quadro envia ao confirmar a volta para o Atendimento (etapa e responsável nulos): o servidor não força ETP-04 (issue #41). A confirmação na tela está fora do escopo do M01.",
+  "cenario": "M01-62",
+  "regras": [
+    "ETP-04"
+  ],
+  "descricao": "Adm devolve a tarefa de Ana para o Atendimento, que fica sem responsável",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "adm",
+    "tarefa": "t1",
+    "para": null,
+    "responsavel": null
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "etapa": null,
+      "responsavel": null
+    }
+  }
+}

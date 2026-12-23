@@ -1,0 +1,32 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-56",
+  "regras": [
+    "ETP-03"
+  ],
+  "descricao": "Caio não move a tarefa de Ana, e nada é gravado",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "caio",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": "Apenas o responsável ou um administrador pode mover esta tarefa.",
+    "tarefa": {
+      "etapa": "analise",
+      "responsavel": "ana"
+    },
+    "historico": []
+  }
+}

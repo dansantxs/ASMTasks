@@ -1,0 +1,42 @@
+using System.Text.Json.Nodes;
+using API.Testes.Infra;
+
+namespace API.Testes
+{
+    /// <summary>
+    /// Casos de Testes/casos/kanban que o backend confere (ADR 0002, item 7): mover, trocar o
+    /// responsável (ETP-03, ETP-04, ETP-05, ETP-13, ETP-15, ETP-17) e o recorte do Kanban que o
+    /// frontend usa no arrastar (item 8). Um teste por caso, com o nome do caso (item 9). Precisam
+    /// do Docker (ou de ASMTASKS_TESTES_SQL).
+    /// </summary>
+    [Collection(ColecaoDoBanco.Nome)]
+    [Trait(ConfiguracaoDeTeste.Categoria, ConfiguracaoDeTeste.Banco)]
+    public class CasosDoKanbanTestes(BancoDeTeste banco) : TesteDeBanco(banco)
+    {
+        public static IEnumerable<TheoryDataRow<string>> CasosDoKanban() =>
+            Casos.DoBackend("kanban", ExecutorDoBackend.Acoes);
+
+        [Theory]
+        [MemberData(nameof(CasosDoKanban))]
+        public async Task CasoDoKanban(string arquivo)
+        {
+            var caso = Casos.Ler(arquivo);
+            var camadas = Casos.Camadas();
+            var cadastro = await MontarAsync(caso.Dado);
+
+            var obtido = await ExecutorDoBackend.ExecutarAsync(caso, cadastro, chave => ClientePara(cadastro, chave),
+                TestContext.Current.CancellationToken);
+
+            var esperado = new JsonObject();
+            foreach (var parte in Casos.PartesDaCamada(caso, camadas, Casos.Backend))
+                esperado[parte] = caso.Entao[parte]?.DeepClone();
+            // Sem `entao.servidor`, vale o recorte implícito, conferido do mesmo jeito (ADR 0002, item 8).
+            if (Casos.ServidorDoBackend(caso, camadas) && !caso.Entao.ContainsKey("servidor"))
+                esperado["servidor"] = ExecutorDoBackend.RecorteImplicito(caso);
+
+            var diferencas = Conferencia.Diferencas(esperado, obtido);
+            Assert.True(diferencas.Count == 0,
+                $"{caso.Nome}\n{string.Join("\n", diferencas)}\nobtido: {obtido.ToJsonString()}");
+        }
+    }
+}

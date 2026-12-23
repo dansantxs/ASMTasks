@@ -1,0 +1,31 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-58",
+  "regras": [
+    "ETP-03"
+  ],
+  "descricao": "Caio move a tarefa sem responsável para a Elaboração",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "caio",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": null
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": null
+    }
+  }
+}
