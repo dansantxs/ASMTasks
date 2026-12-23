@@ -4,12 +4,12 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M01d: casos do diálogo de mover, seletor de responsável e mover várias.
+- M01: cenário M01-105 na spec (ETP-16), para aprovação.
 
 ## Marco atual
 
 **M01 — Testes automatizados** (#28). Spec e design aprovados no G2 (PR #44), em
-`specs/marcos/M01-testes-automatizados/`. M01a (PR #45), M01b (PR #46) e M01c (PR #47) mesclados. Em revisão: M01d. Depois: M01e a M01g, nessa ordem.
+`specs/marcos/M01-testes-automatizados/`. M01a (PR #45), M01b (PR #46), M01c (PR #47) e M01d (PR #49) mesclados. Depois: M01e a M01g, nessa ordem (o M01e inclui o M01-105).
 
 ## Próximos marcos já combinados
 
