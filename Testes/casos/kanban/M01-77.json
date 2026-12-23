@@ -1,0 +1,72 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Dependências do cadastro (etapas-e-fluxo.md): a etapa de elaboração é reconhecida pelo nome, no servidor (último responsável pela elaboração vem vazio) e no diálogo (cai em 'demais etapas'). Nenhum erro aparece.",
+  "cenario": "M01-77",
+  "regras": [
+    "ETP-06"
+  ],
+  "descricao": "Com a Elaboração renomeada para Programação, a tarefa volta para ela com Beto, o responsável atual, sugerido",
+  "dado": {
+    "etapas": {
+      "elaboracao": {
+        "nome": "Programação"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T12:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "elaboracao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "aprovacao",
+          "responsavel": "beto",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": "beto"
+    },
+    "seletor": {
+      "responsavel": "beto",
+      "manterSugeridoDeCadaTarefa": false
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "No quadro, soltar na coluna Atendimento abre a confirmação 'Mover para Atendimento?', que envia o pedido sem responsável (QuadroKanban); o caso confere a sugestão do diálogo de mover (responsavelSugerido), que dá o mesmo resultado.",
+  "cenario": "M01-75",
+  "regras": [
+    "ETP-04",
+    "ETP-06"
+  ],
+  "descricao": "Tarefa da Análise com Caio vai para o Atendimento sem responsável sugerido",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-02T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": null
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "caio",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": null
+    },
+    "seletor": {
+      "responsavel": null,
+      "manterSugeridoDeCadaTarefa": false
+    }
+  }
+}

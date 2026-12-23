@@ -1,0 +1,52 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-78",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "O seletor da Aprovação oferece só Beto e Bia, do Suporte",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "aprovacao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "opcoes": [
+      "beto",
+      "bia"
+    ],
+    "aviso": null
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O servidor continua devolvendo Beto como último responsável pelo teste; é o diálogo que não o sugere, porque ele não é mais do Suporte.",
+  "cenario": "M01-72",
+  "regras": [
+    "ETP-06"
+  ],
+  "descricao": "Tarefa testada antes por Beto, que saiu do Suporte, vai à Aprovação sem responsável sugerido",
+  "dado": {
+    "colaboradores": {
+      "beto": {
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "aprovacao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "ultimoResponsavelTeste": "beto",
+          "ultimoResponsavelElaboracao": "ana"
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": null
+    },
+    "seletor": {
+      "responsavel": null,
+      "manterSugeridoDeCadaTarefa": false
+    }
+  }
+}

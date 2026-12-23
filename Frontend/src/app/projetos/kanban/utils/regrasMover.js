@@ -2,7 +2,7 @@
 // uma vez (ver specs/mudancas/2026-10-30-kanban-mover-varias-tarefas). O servidor confere de novo
 // a permissão; aqui é para o quadro não oferecer o que vai ser recusado.
 
-import { colaboradoresDoSuporte } from './opcoesResponsavel';
+import { colaboradoresDoSuporte, montarOpcoesColaboradores, montarOpcoesSuporte } from './opcoesResponsavel';
 import { ehEtapaElaboracao } from '../../../../utils/situacaoTarefa';
 
 /**
@@ -80,4 +80,74 @@ export function responsavelSugerido(tarefa, etapaDestino, colaboradores) {
   }
 
   return { colaboradorId: tarefa?.colaboradorResponsavelId ?? null, mostrarTodosSetores: false };
+}
+
+// Valor do seletor que aplica a sugestão de ETP-06 tarefa por tarefa, quando ela não é a mesma
+// para todas (ETP-16). Não é id de colaborador.
+export const MANTER_SUGERIDO = '__manter';
+
+/** Sugestão de ETP-06 para cada tarefa do diálogo de mover: [{ tarefa, colaboradorId, mostrarTodosSetores }]. */
+export function sugestoesDoDialogo(tarefas, etapaDestino, colaboradores) {
+  return tarefas.map((t) => ({ tarefa: t, ...responsavelSugerido(t, etapaDestino, colaboradores) }));
+}
+
+/**
+ * Com que valor o seletor de responsável do diálogo abre (DialogoMoverTarefa).
+ * ETP-06: com uma sugestão só (ou a mesma para todas), ela vem selecionada, e a lista abre em
+ * "todos os setores" quando a sugestão pede. ETP-16: com sugestões diferentes entre as tarefas,
+ * o seletor vem em "Manter o sugerido de cada tarefa" (MANTER_SUGERIDO).
+ * `sugestoesIguais` diz se a opção "Manter o sugerido" fica de fora da lista.
+ */
+export function valorInicialDoSeletor(sugestoes) {
+  const sugestoesIguais = sugestoes.every((s) => s.colaboradorId === sugestoes[0]?.colaboradorId);
+  if (sugestoesIguais) {
+    return {
+      colaboradorId: sugestoes[0]?.colaboradorId ?? null,
+      mostrarTodosSetores: sugestoes[0]?.mostrarTodosSetores ?? false,
+      sugestoesIguais,
+    };
+  }
+  return { colaboradorId: MANTER_SUGERIDO, mostrarTodosSetores: false, sugestoesIguais };
+}
+
+/** Setor das opções do seletor: o das tarefas, ou null (todos) quando são de setores diferentes. */
+export function setorComumDasTarefas(tarefas) {
+  const primeira = tarefas[0] ?? null;
+  return tarefas.every((t) => t.setorId === primeira?.setorId) ? primeira?.setorId ?? null : null;
+}
+
+/**
+ * Opções do seletor de responsável do diálogo de mover. ETP-07: na etapa de teste, só o setor
+ * Suporte. ETP-08: nas outras, o setor da tarefa, com a opção de todos os setores. ETP-16: com
+ * sugestões diferentes, a primeira opção é "Manter o sugerido de cada tarefa".
+ */
+export function opcoesDoSeletor({ etapaDestino, colaboradores, setorComum, mostrarTodosSetores, sugestoesIguais }) {
+  const moverParaTeste = etapaDestino?.id != null && !!etapaDestino?.ehEtapaTeste;
+  const base = moverParaTeste
+    ? montarOpcoesSuporte(colaboradores)
+    : montarOpcoesColaboradores(colaboradores, setorComum, mostrarTodosSetores);
+  return sugestoesIguais ? base : [{ value: MANTER_SUGERIDO, label: 'Manter o sugerido de cada tarefa' }, ...base];
+}
+
+/**
+ * ETP-07: sem ninguém ativo no setor Suporte, o diálogo de mover para a etapa de teste avisa.
+ * Devolve o aviso, ou null quando o destino não é a etapa de teste ou há alguém no Suporte.
+ * `colaboradores` são os ativos (colaboradoresAtivos, em opcoesResponsavel.js).
+ */
+export function avisoSuporteVazio(etapaDestino, colaboradores) {
+  const moverParaTeste = etapaDestino?.id != null && !!etapaDestino?.ehEtapaTeste;
+  if (!moverParaTeste) return null;
+  return colaboradoresDoSuporte(colaboradores).length === 0 ? 'Nenhum colaborador ativo no setor Suporte.' : null;
+}
+
+/**
+ * O que o diálogo envia ao confirmar: [{ tarefa, colaboradorResponsavelId }]. Com
+ * MANTER_SUGERIDO (ETP-16), cada tarefa vai com a própria sugestão (ETP-06); senão, todas com o
+ * responsável escolhido.
+ */
+export function responsaveisEscolhidos(sugestoes, colaboradorId) {
+  return sugestoes.map((s) => ({
+    tarefa: s.tarefa,
+    colaboradorResponsavelId: colaboradorId === MANTER_SUGERIDO ? s.colaboradorId : colaboradorId,
+  }));
 }

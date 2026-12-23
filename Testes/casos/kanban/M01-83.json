@@ -1,0 +1,90 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "A recusa do servidor é simulada no frontend (design do M01, 'M01-83'): o pedido de mover da t2 falha com a mensagem de quando.recusadas.",
+  "cenario": "M01-83",
+  "regras": [
+    "ETP-16"
+  ],
+  "descricao": "Com o servidor recusando a segunda de três tarefas, as outras seguem e o aviso final diz qual ficou",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "titulo": "Tarefa 1",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "titulo": "Tarefa 2",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "titulo": "Tarefa 3",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "moverVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "para": "elaboracao",
+    "recusadas": {
+      "t2": "Tarefa não encontrada."
+    }
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        },
+        "t2": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        },
+        "t3": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "ana"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "ana"
+      },
+      {
+        "tarefa": "t3",
+        "responsavel": "ana"
+      }
+    ],
+    "movidas": [
+      "t1",
+      "t3"
+    ],
+    "aviso": {
+      "tipo": "aviso",
+      "texto": "2 de 3 movidas para Elaboração. Não foi possível mover: Tarefa 2 (Tarefa não encontrada.)"
+    }
+  }
+}

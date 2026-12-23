@@ -8,6 +8,13 @@
       "paraConfirmarAtendimento": "frontend",
       "servidor": "backend"
     },
+    "abrirDialogoMover": {
+      "sugeridos": "frontend",
+      "seletor": "frontend",
+      "opcoes": "frontend",
+      "aviso": "frontend",
+      "servidor": "backend"
+    },
     "carregarKanban": {
       "reservadas": "frontend",
       "servidor": "backend"
@@ -39,6 +46,15 @@
       "historicoNoMesmoInstante": "backend",
       "projeto": "backend",
       "historicoDoProjeto": "backend"
+    },
+    "moverVarias": {
+      "dialogo": "frontend",
+      "enviadas": "frontend",
+      "movidas": "frontend",
+      "aviso": "frontend",
+      "tarefas": "backend",
+      "historicos": "backend",
+      "servidor": "backend"
     }
   }
 }

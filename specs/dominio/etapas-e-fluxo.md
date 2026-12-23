@@ -27,8 +27,8 @@ relatórios de histórico e de comissão.
 |---|---|---|
 | `E` | Mudança de etapa | O responsável **de antes** da mudança, ou seja, quem fez a etapa que está sendo deixada |
 | `A` | Troca de responsável | O novo responsável |
-| `I` | Início (cronômetro aberto) | — |
-| `P` | Pausa | O responsável que pausou |
+| `I` | Início (cronômetro aberto) | O responsável da tarefa no momento, mesmo quando um administrador inicia por ele |
+| `P` | Pausa | O responsável da tarefa no momento, mesmo quando um administrador pausa por ele (o `P` da troca de responsável segue ETP-05 e ETP-17) |
 | `F` | Fim da elaboração por mudança de etapa com cronômetro aberto | — |
 
 ### Como o histórico é mostrado
@@ -123,11 +123,6 @@ o trabalho". Detalhes e exemplos em
 
 ## Perguntas em aberto
 
-- **Colaborador do `I` e do `P`.** A tabela "Eventos do histórico da tarefa" diz que o `I` não grava
-  colaborador e que o `P` grava o responsável que pausou. O código (`ProjetosController.IniciarTarefa`
-  e `PausarTarefa`) grava quem está logado nos dois: um administrador que inicia ou pausa a tarefa
-  de outra pessoa aparece como colaborador do evento. Achado no M01c; falta o Daniel decidir qual
-  lado vale.
 - **ETP-15, ETP-04 e ETP-07 só no frontend.** O servidor confere só ETP-03 ao mover: pela API, um
   não administrador tira do Atendimento uma tarefa sem responsável ou devolve para lá uma dele, e
   o servidor não força "sem responsável" ao voltar para o Atendimento nem "só Suporte" no teste.
@@ -136,18 +131,32 @@ o trabalho". Detalhes e exemplos em
 - **`P` da troca de responsável (ETP-17).** Sai sem colaborador e sem etapa, enquanto o `P` da
   troca pelo diálogo de mover (ETP-05) sai com o responsável de antes e a etapa. Decisão P3 do M01; correção na issue #42.
 
+## Divergências conhecidas do código
+
+- **Colaborador do `I` e do `P`.** O código (`ProjetosController.IniciarTarefa` e `PausarTarefa`)
+  grava quem está logado, e não o responsável. Daniel decidiu em 23/12 que vale o responsável
+  (tabela acima); correção na issue #48.
+
 ## Onde está no código
 
 - Mover, trocar responsável, iniciar e pausar: `ProjetosController` (`MoverEtapa`, `TrocarColaborador`, `IniciarTarefa`, `PausarTarefa`)
 - Status e Reservado: `Backend/API/DB/DAOs/TarefaSql.cs` (`StatusAtual`, `ElaboracaoJaIniciada`),
   `Frontend/src/utils/situacaoTarefa.js` (faixa "Reservado" da coluna em `faixasDaColuna`, chamada por `ColunaKanban`)
 - Diálogo de mover e seletor de responsável: `Frontend/src/app/projetos/kanban/components/DialogoMoverTarefa.js`,
-  `Frontend/src/app/projetos/kanban/utils/opcoesResponsavel.js`
+  que chama `Frontend/src/app/projetos/kanban/utils/regrasMover.js` (ETP-06: `responsavelSugerido`,
+  `sugestoesDoDialogo`, `valorInicialDoSeletor`; ETP-07 e ETP-08: `opcoesDoSeletor`, `avisoSuporteVazio`;
+  ETP-16: `responsaveisEscolhidos` e o "Manter o sugerido de cada tarefa") e
+  `Frontend/src/app/projetos/kanban/utils/opcoesResponsavel.js` (`colaboradoresAtivos`, chamado por
+  `kanban/page.js`, e as opções por setor); o último responsável pelo teste e pela elaboração vem de
+  `ProjetosDAO.ObterTarefasKanbanAsync` (`UltimoResponsavelTesteId`, `UltimoResponsavelElaboracaoId`)
 - Quem pode mover no quadro (ETP-03, ETP-15, ETP-16): `Frontend/src/app/projetos/kanban/utils/regrasMover.js`
   (`motivoParaNaoMover`, `separarPorPermissao`), chamado por `QuadroKanban.handleDragEnd`
+- Mover várias em sequência e o aviso final (ETP-16): `Frontend/src/app/projetos/kanban/utils/moverVarias.js`
+  (`moverEmSequencia`, `avisoFinalDeMoverVarias`), chamado por `kanban/page.js handleMoverVarias`
 - Cadastro de etapas: `Backend/API/Models/Etapa.cs`, `EtapasController`
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
 - Casos de teste: `Testes/casos/kanban/` (um por cenário do M01; mover, trocar responsável,
-  iniciar, pausar, conclusão do projeto e o status e o Reservado que o Kanban devolve pela API em
-  `Backend/API.Testes/CasosDoKanbanTestes.cs`; arrastar e a faixa Reservado no quadro em
-  `Frontend/testes/casos/executor.js`)
+  iniciar, pausar, mover várias, conclusão do projeto e o status, o Reservado e o último responsável
+  pelo teste e pela elaboração que o Kanban devolve pela API em
+  `Backend/API.Testes/CasosDoKanbanTestes.cs`; arrastar, a faixa Reservado, o diálogo de mover e
+  mover várias no quadro em `Frontend/testes/casos/executor.js`)

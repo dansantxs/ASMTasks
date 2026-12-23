@@ -5,12 +5,15 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '../../../../components/ui/base/button';
 import { Label } from '../../../../components/ui/form/label';
 import { Combobox } from '../../../../components/ui/form/combobox';
-import { colaboradoresDoSuporte, montarOpcoesColaboradores, montarOpcoesSuporte } from '../utils/opcoesResponsavel';
-import { responsavelSugerido } from '../utils/regrasMover';
-
-// Valor do seletor que aplica a sugestão de ETP-06 tarefa por tarefa, quando ela não é a mesma
-// para todas. Não é id de colaborador.
-const MANTER_SUGERIDO = '__manter';
+import {
+  MANTER_SUGERIDO,
+  avisoSuporteVazio,
+  opcoesDoSeletor,
+  responsaveisEscolhidos,
+  setorComumDasTarefas,
+  sugestoesDoDialogo,
+  valorInicialDoSeletor,
+} from '../utils/regrasMover';
 
 /**
  * Diálogo de mover uma ou várias tarefas para a mesma etapa.
@@ -28,49 +31,37 @@ export default function DialogoMoverTarefa({ open, onOpenChange, tarefas = [], b
   const tarefa = tarefas[0] ?? null;
   const moverParaAtendimento = etapaDestino?.id == null;
   const moverParaTeste = !moverParaAtendimento && !!etapaDestino?.ehEtapaTeste;
-  const suporte = colaboradoresDoSuporte(colaboradores);
 
+  // ETP-06: a sugestão de cada tarefa (regrasMover.js).
   const sugestoes = useMemo(
-    () => tarefas.map((t) => ({ tarefa: t, ...responsavelSugerido(t, etapaDestino, colaboradores) })),
+    () => sugestoesDoDialogo(tarefas, etapaDestino, colaboradores),
     // Só a abertura do diálogo escolhe o padrão; `colaboradores` fica de fora de propósito.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tarefas, etapaDestino]
   );
-  const sugestoesIguais = sugestoes.every((s) => s.colaboradorId === sugestoes[0]?.colaboradorId);
+  // ETP-06 e ETP-16: o valor com que o seletor abre, ou "Manter o sugerido de cada tarefa".
+  const inicial = useMemo(() => valorInicialDoSeletor(sugestoes), [sugestoes]);
+  const { sugestoesIguais } = inicial;
 
   // Setor das opções: o da tarefa, ou todos quando as tarefas são de setores diferentes.
-  const setorComum = tarefas.every((t) => t.setorId === tarefa?.setorId) ? tarefa?.setorId ?? null : null;
+  const setorComum = setorComumDasTarefas(tarefas);
 
   useEffect(() => {
     if (!open || sugestoes.length === 0) return;
-    if (sugestoesIguais) {
-      setColaboradorId(sugestoes[0].colaboradorId);
-      setMostrarTodosSetores(sugestoes[0].mostrarTodosSetores);
-    } else {
-      setColaboradorId(MANTER_SUGERIDO);
-      setMostrarTodosSetores(false);
-    }
+    setColaboradorId(inicial.colaboradorId);
+    setMostrarTodosSetores(inicial.mostrarTodosSetores);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, sugestoes]);
 
   const handleConfirmar = () => {
-    onConfirmar(
-      sugestoes.map((s) => ({
-        tarefa: s.tarefa,
-        colaboradorResponsavelId: colaboradorId === MANTER_SUGERIDO ? s.colaboradorId : colaboradorId,
-      }))
-    );
+    onConfirmar(responsaveisEscolhidos(sugestoes, colaboradorId));
   };
 
   if (!tarefa) return null;
 
   const nomeEtapaDestino = etapaDestino?.nome ?? 'Atendimento';
-  const opcoesBase = moverParaTeste
-    ? montarOpcoesSuporte(colaboradores)
-    : montarOpcoesColaboradores(colaboradores, setorComum, mostrarTodosSetores);
-  const opcoes = sugestoesIguais
-    ? opcoesBase
-    : [{ value: MANTER_SUGERIDO, label: 'Manter o sugerido de cada tarefa' }, ...opcoesBase];
+  // ETP-07 (só o Suporte no teste), ETP-08 e ETP-16 (regrasMover.js).
+  const opcoes = opcoesDoSeletor({ etapaDestino, colaboradores, setorComum, mostrarTodosSetores, sugestoesIguais });
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -132,9 +123,7 @@ export default function DialogoMoverTarefa({ open, onOpenChange, tarefas = [], b
                 />
                 {moverParaTeste && (
                   <p className="text-xs text-gray-500 mt-1">
-                    {suporte.length === 0
-                      ? 'Nenhum colaborador ativo no setor Suporte.'
-                      : 'Etapa de teste: só colaboradores do setor Suporte.'}
+                    {avisoSuporteVazio(etapaDestino, colaboradores) ?? 'Etapa de teste: só colaboradores do setor Suporte.'}
                   </p>
                 )}
                 {!varias && (

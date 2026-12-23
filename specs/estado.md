@@ -4,12 +4,12 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M01c: casos da situação da tarefa no Kanban (status, Reservado, iniciar e pausar).
+- M01d: casos do diálogo de mover, seletor de responsável e mover várias.
 
 ## Marco atual
 
 **M01 — Testes automatizados** (#28). Spec e design aprovados no G2 (PR #44), em
-`specs/marcos/M01-testes-automatizados/`. M01a (PR #45) e M01b (PR #46) mesclados. Em revisão: M01c. Depois: M01d a M01g, nessa ordem.
+`specs/marcos/M01-testes-automatizados/`. M01a (PR #45), M01b (PR #46) e M01c (PR #47) mesclados. Em revisão: M01d. Depois: M01e a M01g, nessa ordem.
 
 ## Próximos marcos já combinados
 

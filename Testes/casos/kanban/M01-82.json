@@ -1,0 +1,72 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Beto escolhido no 'Responsável para todas'. O backend envia um pedido de mover por tarefa, em sequência, como moverEmSequencia (kanban/utils/moverVarias.js).",
+  "cenario": "M01-82",
+  "regras": [
+    "ETP-16",
+    "ETP-05"
+  ],
+  "descricao": "Duas tarefas movidas juntas para a Aprovação gravam cada uma o próprio A e E",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "moverVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "para": "aprovacao",
+    "responsavel": "beto"
+  },
+  "entao": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "cronometroAberto": false
+      },
+      "t2": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "cronometroAberto": false
+      }
+    },
+    "historicos": {
+      "t1": [
+        {
+          "tipo": "A",
+          "colaborador": "beto"
+        },
+        {
+          "tipo": "E",
+          "etapa": "aprovacao",
+          "colaborador": "ana"
+        }
+      ],
+      "t2": [
+        {
+          "tipo": "A",
+          "colaborador": "beto"
+        },
+        {
+          "tipo": "E",
+          "etapa": "aprovacao",
+          "colaborador": "caio"
+        }
+      ]
+    }
+  }
+}
