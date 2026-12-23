@@ -12,6 +12,8 @@ namespace API.Testes.Infra
         public Dictionary<string, int> Clientes { get; } = [];
         public Dictionary<string, int> Projetos { get; } = [];
         public Dictionary<string, int> Tarefas { get; } = [];
+        /// <summary>Chave do projeto de cada tarefa (pela chave da tarefa).</summary>
+        public Dictionary<string, string> ProjetoDaTarefa { get; } = [];
         public Dictionary<string, ColaboradorMontado> Colaboradores { get; } = [];
         public int PrioridadeId { get; set; }
         public int CargoId { get; set; }
@@ -20,6 +22,30 @@ namespace API.Testes.Infra
             Colaboradores.TryGetValue(chave, out var col)
                 ? col
                 : throw new InvalidOperationException($"O caso cita o colaborador \"{chave}\", que não está no cadastro.");
+
+        /// <summary>Chave do colaborador pelo id que a API devolve (null fica null).</summary>
+        public string? ChaveDoColaborador(int? id) =>
+            id == null ? null : Colaboradores.FirstOrDefault(p => p.Value.Id == id).Key ?? $"#{id}";
+
+        public string? ChaveDaEtapa(int? id) => ChavePorId(Etapas, id);
+
+        public string? ChaveDoSetor(int? id) => ChavePorId(Setores, id);
+
+        public string? ChaveDaTarefa(int? id) => ChavePorId(Tarefas, id);
+
+        public int IdDaTarefa(string chave) =>
+            Tarefas.TryGetValue(chave, out var id)
+                ? id
+                : throw new InvalidOperationException($"O caso cita a tarefa \"{chave}\", que não está em dado.tarefas.");
+
+        public int IdDaEtapa(string chave) =>
+            Etapas.TryGetValue(chave, out var id)
+                ? id
+                : throw new InvalidOperationException($"O caso cita a etapa \"{chave}\", que não está no cadastro.");
+
+        // Id sem chave no caso (não deveria acontecer) aparece como "#id" na diferença.
+        private static string? ChavePorId(Dictionary<string, int> ids, int? id) =>
+            id == null ? null : ids.FirstOrDefault(p => p.Value == id).Key ?? $"#{id}";
 
         public string TokenDe(string chaveColaborador)
         {
@@ -168,17 +194,23 @@ namespace API.Testes.Infra
                 var responsavel = Texto(item, "responsavel", null);
                 var etapa = Texto(item, "etapa", null);
                 var setor = Texto(item, "setor", null);
+                var projeto = Texto(item, "projeto", "projeto")!;
+                // Cronômetro aberto = DataHoraInicio preenchida (ETP-10, ETP-11). Só abre o cronômetro:
+                // o `I` do histórico não é gravado (o caso não traz histórico no M01b).
+                var cronometroAberto = Logico(item, "cronometroAberto", false);
+                montado.ProjetoDaTarefa[chave] = projeto;
                 montado.Tarefas[chave] = await InserirAsync(con,
                     @"INSERT INTO ProjetoTarefa (ProjetoId, Titulo, Descricao, PrioridadeId, ColaboradorResponsavelId,
-                                                 DataHoraAtribuicao, EtapaId, SetorId, CadastradoPorColaboradorId, DataCadastro)
+                                                 DataHoraAtribuicao, EtapaId, DataHoraInicio, SetorId, CadastradoPorColaboradorId, DataCadastro)
                       OUTPUT INSERTED.Id
-                      VALUES (@ProjetoId, @Titulo, NULL, @PrioridadeId, @Responsavel, @Atribuicao, @EtapaId, @SetorId,
+                      VALUES (@ProjetoId, @Titulo, NULL, @PrioridadeId, @Responsavel, @Atribuicao, @EtapaId, @Inicio, @SetorId,
                               @CadastradoPor, @DataCadastro)",
-                    ("@ProjetoId", Id(montado.Projetos, Texto(item, "projeto", "projeto")!, "o projeto")),
+                    ("@ProjetoId", Id(montado.Projetos, projeto, "o projeto")),
                     ("@Titulo", Texto(item, "titulo", chave)), ("@PrioridadeId", montado.PrioridadeId),
                     ("@Responsavel", responsavel == null ? null : montado.Colaborador(responsavel).Id),
                     ("@Atribuicao", responsavel == null ? null : agora),
                     ("@EtapaId", etapa == null ? null : Id(montado.Etapas, etapa, "a etapa")),
+                    ("@Inicio", cronometroAberto ? agora.AddHours(-1) : null),
                     ("@SetorId", setor == null ? null : Id(montado.Setores, setor, "o setor")),
                     ("@CadastradoPor", cadastradoPor), ("@DataCadastro", agora));
             }

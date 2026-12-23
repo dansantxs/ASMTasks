@@ -1,0 +1,40 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-100",
+  "regras": [
+    "ETP-13"
+  ],
+  "descricao": "A última tarefa vai para o Concluído, e o projeto é concluído com registro no histórico",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "adm",
+    "tarefa": "t2",
+    "para": "concluido",
+    "responsavel": "beto"
+  },
+  "entao": {
+    "erro": null,
+    "projeto": {
+      "concluido": true
+    },
+    "historicoDoProjeto": [
+      {
+        "tipo": "C"
+      }
+    ]
+  }
+}

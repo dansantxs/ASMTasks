@@ -1,0 +1,36 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "ETP-15 verificada onde está hoje, no quadro (decisão P2; servidor na issue #41): o cartão do Atendimento não arrasta para quem não é administrador e, se chegar a ser solto, fica riscado.",
+  "cenario": "M01-59",
+  "regras": [
+    "ETP-15"
+  ],
+  "descricao": "Caio não tira a tarefa do Atendimento no quadro",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "arrastar",
+    "por": "caio",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "analise"
+  },
+  "entao": {
+    "arrastaveis": [],
+    "liberadas": [],
+    "bloqueadas": [
+      {
+        "tarefa": "t1",
+        "motivo": "está em Atendimento, que só um administrador movimenta"
+      }
+    ]
+  }
+}

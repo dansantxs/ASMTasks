@@ -1,0 +1,31 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-55",
+  "regras": [
+    "ETP-03"
+  ],
+  "descricao": "Ana move a própria tarefa da Análise para a Elaboração",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": "ana"
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": "ana"
+    }
+  }
+}

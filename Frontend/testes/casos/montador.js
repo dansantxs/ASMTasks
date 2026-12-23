@@ -80,6 +80,8 @@ export function montarCadastro(dado, padrao) {
           colaboradorResponsavelId: responsavel?.id ?? null,
           colaboradorResponsavelNome: responsavel?.nome ?? null,
           setorId: idOuNulo('setores', t.setor, 'o setor'),
+          // Cronômetro aberto (ETP-10): o Kanban devolve a DataHoraInicio; a hora em si não importa aqui.
+          dataHoraInicio: t.cronometroAberto ? '2026-11-01T08:00:00' : null,
         },
       ];
     }),

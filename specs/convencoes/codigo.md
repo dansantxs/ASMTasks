@@ -39,10 +39,14 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
   `Testes/casos/caso.schema.json`. Cada parte do `entao` tem a camada que a confere em
   `Testes/casos/camadas.json`; ação nova entra lá e no executor da camada
   (`Backend/API.Testes/Infra/ExecutorDoBackend.cs` ou `Frontend/testes/casos/executor.js`).
+  Ação com a parte `servidor` no backend (ADR 0002, item 8) roda também no backend, que confere
+  o recorte da API (o declarado no caso ou, sem ele, o implícito), mesmo quando as outras partes
+  são do frontend.
 - **Nome do teste:** `<regras> · <cenário> · <descrição>` (ex.: `ETP-03 · M01-56 · Caio não move a
   tarefa de Ana`), gerado do caso. Teste de infraestrutura, escrito em código, começa pelo
-  cenário (`M01-04 · ...`): no backend, no `DisplayName` do `[Fact]`; no frontend, no `it`. Um
-  teste de verificação de cada lado confere o padrão.
+  cenário (`M01-04 · ...`): no backend, no `DisplayName` do `[Fact]`; no frontend, no `it`
+  (aspas, crase ou `it.each`; nome calculado só pelo caso). Um teste de verificação de cada lado
+  confere o padrão.
 - **Regra do frontend em função pura**, sem React, chamada pelo hook ou componente; o executor
   chama a função. A extração vai no PR do teste e não muda comportamento.
 - **Backend pela API HTTP** (`WebApplicationFactory`, token de `Infra/TokenDeTeste.cs`), com o

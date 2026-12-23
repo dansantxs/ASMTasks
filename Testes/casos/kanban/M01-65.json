@@ -1,0 +1,43 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-65",
+  "regras": [
+    "ETP-05"
+  ],
+  "descricao": "Ana troca o responsável para Caio pelo diálogo de mover, sem mudar de etapa, e grava P e A",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": null,
+    "historico": [
+      {
+        "tipo": "P",
+        "observacao": "Troca de colaborador"
+      },
+      {
+        "tipo": "A",
+        "colaborador": "caio"
+      }
+    ],
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": "caio",
+      "cronometroAberto": false
+    }
+  }
+}

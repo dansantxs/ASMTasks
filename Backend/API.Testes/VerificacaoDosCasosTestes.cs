@@ -29,8 +29,8 @@ namespace API.Testes
         {
             var camadas = Casos.Camadas();
             var semExecutor = Casos.Carregar()
-                .Where(c => Casos.PartesDaCamada(c, camadas, Casos.Backend).Count > 0 && !ExecutorDoBackend.Acoes.Contains(c.Acao))
-                .Select(c => $"{c.Arquivo}: a ação \"{c.Acao}\" tem parte do backend, mas o executor do backend não a implementa")
+                .Where(c => Casos.ConferidoPeloBackend(c, camadas) && !ExecutorDoBackend.Acoes.Contains(c.Acao))
+                .Select(c => $"{c.Arquivo}: a ação \"{c.Acao}\" tem parte do backend (ou o recorte do servidor), mas o executor do backend não a implementa")
                 .ToList();
             Assert.Empty(semExecutor);
         }

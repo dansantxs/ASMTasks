@@ -1,0 +1,31 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-61",
+  "regras": [
+    "ETP-15"
+  ],
+  "descricao": "Adm tira a tarefa do Atendimento para a Análise com Ana",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "adm",
+    "tarefa": "t1",
+    "para": "analise",
+    "responsavel": "ana"
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "etapa": "analise",
+      "responsavel": "ana"
+    }
+  }
+}

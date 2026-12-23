@@ -104,7 +104,8 @@
               "projeto": { "description": "Chave de 'projetos'. Padrão: 'projeto'.", "type": "string" },
               "etapa": { "description": "Chave de 'etapas'; null = Atendimento.", "type": ["string", "null"] },
               "responsavel": { "description": "Chave de 'colaboradores'; null = sem responsável.", "type": ["string", "null"] },
-              "setor": { "description": "Chave de 'setores'; padrão: sem setor.", "type": ["string", "null"] }
+              "setor": { "description": "Chave de 'setores'; padrão: sem setor.", "type": ["string", "null"] },
+              "cronometroAberto": { "description": "Tarefa em andamento (DataHoraInicio preenchida, ETP-10). Só abre o cronômetro: o 'I' do histórico não é gravado.", "type": "boolean", "default": false }
             }
           }
         }
@@ -119,13 +120,13 @@
         "por": { "type": "string" }
       },
       "additionalProperties": true,
-      "$comment": "Parâmetros por ação. arrastar: 'por', 'tarefas' (chaves, na ordem do pacote arrastado) e 'para' (chave da etapa de destino; null = Atendimento)."
+      "$comment": "Parâmetros por ação. arrastar: 'por', 'tarefas' (chaves, na ordem do pacote arrastado) e 'para' (chave da etapa de destino; null = Atendimento). mover: 'por', 'tarefa' (chave), 'para' (obrigatório; chave da etapa de destino, null = Atendimento) e 'responsavel' (chave do responsável escolhido no diálogo, null = sem responsável; ausente = o responsável atual), enviados a PUT api/projetos/tarefas/{id}/etapa. trocarResponsavel: 'por', 'tarefa' e 'responsavel', enviados a PUT api/projetos/tarefas/{id}/colaborador."
     },
     "entao": {
       "description": "Resultado esperado, conferido por subconjunto: num objeto só as chaves escritas são conferidas; numa lista, o tamanho e cada item, na ordem (cada item também por subconjunto). Cada chave de primeiro nível é uma 'parte' e precisa de camada em camadas.json para a ação do caso. A parte 'servidor' (ADR 0002, item 8) declara o que a API devolve e o frontend usa como entrada; sem ela vale o recorte implícito da ação: no relatório (gerarComissao), todas as tarefas e eventos do 'dado' e os tempos realizados zero; no Kanban, as tarefas do 'dado' com etapa e responsável do próprio 'dado'.",
       "type": "object",
       "minProperties": 1,
-      "$comment": "Partes por ação. arrastar: 'liberadas' (chaves das tarefas que seguem para o diálogo de mover) e 'bloqueadas' (lista de { tarefa, motivo }, as que aparecem riscadas)."
+      "$comment": "Partes por ação. arrastar: 'liberadas' (chaves das tarefas que seguem para o diálogo de mover), 'bloqueadas' (lista de { tarefa, motivo }, as que aparecem riscadas), 'arrastaveis' (chaves, entre as de quando.tarefas, cujo cartão a pessoa consegue arrastar), 'paraConfirmarAtendimento' (chaves que vão para a confirmação 'Mover para Atendimento?'; destino Atendimento) e 'servidor' ({ tarefas: { <chave>: { etapa, responsavel, setor } } }, o que GET api/projetos/kanban devolve; implícito: as tarefas do 'dado' de projetos não concluídos, com etapa, responsável e setor do 'dado'). mover e trocarResponsavel: 'erro' (mensagem da recusa; null = aceito), 'tarefa' ({ etapa, responsavel, cronometroAberto } depois da ação), 'historico' (eventos que a ação gravou no histórico da tarefa, na ordem de gravação: { tipo, colaborador, etapa, observacao, realizadoPor }), 'historicoNoMesmoInstante' (true se todos esses eventos têm a mesma data e hora), 'projeto' ({ concluido }) e 'historicoDoProjeto' (eventos que a ação gravou no histórico do projeto: { tipo, realizadoPor }). Chaves de colaborador e etapa no lugar dos ids."
     }
   }
 }

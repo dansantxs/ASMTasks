@@ -139,3 +139,6 @@ o trabalho". Detalhes e exemplos em
   `Frontend/src/app/projetos/kanban/utils/opcoesResponsavel.js`
 - Cadastro de etapas: `Backend/API/Models/Etapa.cs`, `EtapasController`
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
+- Casos de teste: `Testes/casos/kanban/` (um por cenário do M01; mover, trocar responsável e
+  conclusão do projeto pela API em `Backend/API.Testes/CasosDoKanbanTestes.cs`; arrastar no quadro
+  em `Frontend/testes/casos/executor.js`)
