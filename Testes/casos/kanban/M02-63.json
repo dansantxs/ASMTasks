@@ -1,0 +1,75 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Os filtros do Kanban nunca foram guardados no navegador (só a ordenação, asm_kanban_ordenacao): ao abrir, ou recarregar, a página começa de filtrosIniciais, sem projeto. Caio tem tarefas em dois projetos: o pedido não leva projetoIds e o quadro traz as duas.",
+  "cenario": "M02-63",
+  "regras": [
+    "ETP-20"
+  ],
+  "descricao": "O Kanban abre sem filtro de projeto, com todas as tarefas que os filtros de colaborador e cliente permitem",
+  "dado": {
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaCaioAlfa": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "tarefaCaioBeta": {
+        "projeto": "projetoBeta",
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "tarefaAna": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirKanban",
+    "por": "caio"
+  },
+  "entao": {
+    "filtros": {
+      "colaboradores": [
+        "caio"
+      ],
+      "clientes": []
+    },
+    "limparVisivel": false,
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "caio"
+      ],
+      "clientes": []
+    },
+    "quadro": [
+      "tarefaCaioAlfa",
+      "tarefaCaioBeta"
+    ]
+  }
+}

@@ -55,7 +55,8 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
 - **Variações do mesmo relatório:** quando o cenário pede o mesmo relatório com outra opção da
   tela (ordem, nome do cliente, tipo do Resumo), o caso usa `quando.variacoes` e confere cada
   resultado na parte `variacoes`, num arquivo só. Trocar o período numa variação é recusado, porque
-  ele muda o que o servidor devolve; aí é outro caso.
+  ele muda o que o servidor devolve; aí é outro caso. O filtro de Cliente do Kanban (`filtrarQuadro`)
+  segue o mesmo formato, só com a troca de `exibicaoNomeCliente` (M02-65).
 - **Nome do teste:** `<regras> · <cenário> · <descrição>` (ex.: `ETP-03 · M01-56 · Caio não move a
   tarefa de Ana`), gerado do caso. Teste de infraestrutura, escrito em código, começa pelo
   cenário (`M01-04 · ...`): no backend, no `DisplayName` do `[Fact]`; no frontend, no `it`

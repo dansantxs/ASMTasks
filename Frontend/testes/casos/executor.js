@@ -15,6 +15,17 @@ import {
 } from '@/app/projetos/kanban/utils/regrasMover';
 import { colaboradoresAtivos } from '@/app/projetos/kanban/utils/opcoesResponsavel';
 import { avisoFinalDeMoverVarias, moverEmSequencia } from '@/app/projetos/kanban/utils/moverVarias';
+import {
+  ID_SEM_RESPONSAVEL,
+  alterarFiltros,
+  clientesParaFiltro,
+  colaboradoresParaFiltro,
+  filtrosIniciais,
+  filtrosPadrao,
+  parametrosDoKanban,
+  projetosAtivosDoKanban,
+  temFiltroAtivo,
+} from '@/app/projetos/kanban/utils/filtrosKanban';
 import { faixasDaColuna } from '@/utils/situacaoTarefa';
 import { montarItensAgrupados } from '@/app/relatorios/useItensAgrupados';
 import {
@@ -46,6 +57,14 @@ export const REGRAS_DO_FRONTEND = {
   responsaveisEscolhidos,
   moverEmSequencia,
   avisoFinalDeMoverVarias,
+  filtrosIniciais,
+  filtrosPadrao,
+  alterarFiltros,
+  temFiltroAtivo,
+  projetosAtivosDoKanban,
+  clientesParaFiltro,
+  colaboradoresParaFiltro,
+  parametrosDoKanban,
   montarItensAgrupados,
   periodoPadrao,
   toIsoStartOfDay,
@@ -86,6 +105,77 @@ const idDoColaborador = (cadastro, chave, onde) => {
 /** Chave do colaborador pelo id (null fica null). */
 const chaveDoColaborador = (cadastro, id) =>
   id == null ? null : Object.keys(cadastro.colaboradores).find((chave) => cadastro.colaboradores[chave].id === id) ?? `#${id}`;
+
+// ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0).
+const SEM_RESPONSAVEL = 'semResponsavel';
+
+const chaveDoCliente = (cadastro, id) =>
+  Object.keys(cadastro.ids.clientes).find((chave) => cadastro.ids.clientes[chave] === id) ?? `#${id}`;
+
+/** Chave de um item do filtro de colaborador: a do colaborador, ou 'semResponsavel' para o id 0. */
+const chaveNoFiltroDeColaborador = (cadastro, id) =>
+  id === ID_SEM_RESPONSAVEL ? SEM_RESPONSAVEL : chaveDoColaborador(cadastro, id);
+
+/**
+ * Filtros do caso ({ colaboradores, clientes }, com chaves) no formato da página
+ * ({ colaboradorIds, clienteIds }). Só as chaves escritas: { clientes: [] } muda só o de cliente.
+ */
+function filtrosDoCaso(cadastro, filtros, onde) {
+  const { colaboradores, clientes, ...resto } = filtros ?? {};
+  if (Object.keys(resto).length) {
+    throw new Error(`${onde} só tem 'colaboradores' e 'clientes' (não há filtro de Projeto, #38); veio ${Object.keys(resto).join(', ')}.`);
+  }
+  const resultado = {};
+  if (colaboradores !== undefined) {
+    resultado.colaboradorIds = colaboradores.map((chave) =>
+      chave === SEM_RESPONSAVEL ? ID_SEM_RESPONSAVEL : idDoColaborador(cadastro, chave, onde),
+    );
+  }
+  if (clientes !== undefined) {
+    resultado.clienteIds = clientes.map((chave) => {
+      if (!(chave in cadastro.ids.clientes)) throw new Error(`${onde} cita o cliente "${chave}", que não está no cadastro.`);
+      return cadastro.ids.clientes[chave];
+    });
+  }
+  return resultado;
+}
+
+/** Os filtros da página com as chaves do caso. */
+const filtrosComChaves = (cadastro, filtros) => ({
+  colaboradores: filtros.colaboradorIds.map((id) => chaveNoFiltroDeColaborador(cadastro, id)),
+  clientes: filtros.clienteIds.map((id) => chaveDoCliente(cadastro, id)),
+});
+
+/** O pedido de GET api/projetos/kanban (URLSearchParams) com as chaves do caso, e os nomes dos parâmetros. */
+const pedidoComChaves = (cadastro, params) => ({
+  parametros: [...new Set(params.keys())],
+  colaboradores: params.getAll('colaboradorIds').map((v) => chaveNoFiltroDeColaborador(cadastro, Number(v))),
+  clientes: params.getAll('clienteIds').map((v) => chaveDoCliente(cadastro, Number(v))),
+});
+
+/**
+ * As tarefas que o quadro recebe de GET api/projetos/kanban com o pedido: as de entao.servidor, se o
+ * caso o declara (D8), ou o recorte implícito com os filtros do pedido (projeto não concluído, cliente e
+ * responsável; id 0 = sem responsável), o mesmo que o backend confere (ExecutorDoBackend.RecorteImplicito).
+ */
+function tarefasDoQuadro(caso, cadastro, params) {
+  const declaradas = caso.entao?.servidor?.tarefas;
+  const colaboradorIds = params.getAll('colaboradorIds').map(Number);
+  const clienteIds = params.getAll('clienteIds').map(Number);
+  const projetoPorId = Object.fromEntries(Object.values(cadastro.projetos).map((p) => [p.id, p]));
+  return tarefasDoServidor(caso, cadastro, []).filter((tarefa) => {
+    if (declaradas) return cadastro.chaveDaTarefa[tarefa.id] in declaradas;
+    const projeto = projetoPorId[tarefa.projetoId];
+    if (projeto?.concluido) return false;
+    if (clienteIds.length && !clienteIds.includes(projeto?.clienteId)) return false;
+    if (colaboradorIds.length && !colaboradorIds.includes(tarefa.colaboradorResponsavelId ?? ID_SEM_RESPONSAVEL)) return false;
+    return true;
+  });
+}
+
+// Opções que quando.variacoes pode trocar no filtrarQuadro: só a exibição do nome do cliente, que não
+// muda o que o servidor devolve.
+const OPCOES_DA_VARIACAO_DO_FILTRO = ['exibicaoNomeCliente'];
 
 // D8 (ADR 0002, item 8): campos que o servidor calcula e o caso declara em entao.servidor.tarefas;
 // o frontend os recebe como vieram (colaborador pela chave, trocada pelo id), no lugar do que o
@@ -326,6 +416,83 @@ function relatorioDaComissao(caso, quando, cadastro, regras) {
 }
 
 const ACOES = {
+  // ETP-20: o Kanban aberto por quando.por: os filtros com que a página começa (filtrosIniciais), o
+  // "Limpar filtros" visível ou não e o pedido de GET api/projetos/kanban (parametrosDoKanban, que
+  // api/kanban.js usa). O que o servidor devolve com esse pedido é do backend (`servidor`, `quadro`).
+  abrirKanban(caso, cadastro, regras) {
+    const { por } = caso.quando;
+    if (!por) throw new Error('quando.por é obrigatório em abrirKanban.');
+    const pessoa = exigirColaborador(cadastro, por);
+    const filtros = regras.filtrosIniciais(pessoa.id);
+    return {
+      filtros: filtrosComChaves(cadastro, filtros),
+      limparVisivel: regras.temFiltroAtivo(filtros, { ehAdmin: pessoa.ehAdministrador, colaboradorLogadoId: pessoa.id }),
+      pedido: pedidoComChaves(cadastro, regras.parametrosDoKanban(filtros)),
+    };
+  },
+
+  // ETP-20: uma mudança na barra de filtros do Kanban, como kanban/page.js e FiltrosKanban.js a fazem.
+  // Parte de quando.filtros (ausente = os filtros com que o quadro abre; o que não está escrito fica como
+  // ao abrir) e aplica quando.escolher (o que a barra muda, por alterarFiltros) ou quando.limpar ("Limpar
+  // filtros", filtrosPadrao); sem nenhum dos dois, nada muda. Depois: o
+  // pedido, as opções do filtro de colaborador (a cascata, colaboradoresParaFiltro, com as tarefas que
+  // o quadro recebe e os projetos de GET api/projetos), as do filtro de cliente (clientesParaFiltro,
+  // com quando.exibicaoNomeCliente) e o "Limpar filtros" antes e depois.
+  filtrarQuadro(caso, cadastro, regras) {
+    const { por, filtros, escolher, limpar = false, exibicaoNomeCliente = 'razaoSocial', variacoes } = caso.quando;
+    if (!por) throw new Error('quando.por é obrigatório em filtrarQuadro.');
+    if (limpar && escolher !== undefined) {
+      throw new Error('filtrarQuadro aceita quando.escolher (a mudança na barra) ou quando.limpar: true, não os dois.');
+    }
+    const pessoa = exigirColaborador(cadastro, por);
+    const contexto = { ehAdmin: pessoa.ehAdministrador, colaboradorLogadoId: pessoa.id };
+
+    const antes = filtros === undefined
+      ? regras.filtrosIniciais(pessoa.id)
+      : regras.alterarFiltros(regras.filtrosIniciais(pessoa.id), filtrosDoCaso(cadastro, filtros, 'quando.filtros'));
+    // Sem escolher nem limpar, a barra fica como está (a pessoa só abre um dos filtros, M02-65).
+    const novos = limpar ? regras.filtrosPadrao(contexto) : filtrosDoCaso(cadastro, escolher ?? {}, 'quando.escolher');
+    const depois = regras.alterarFiltros(antes, novos);
+
+    const params = regras.parametrosDoKanban(depois);
+    const projetosAtivos = regras.projetosAtivosDoKanban(Object.values(cadastro.projetos));
+    const opcoesColaborador = regras
+      .colaboradoresParaFiltro({
+        colaboradores: Object.values(cadastro.colaboradores),
+        tarefas: tarefasDoQuadro(caso, cadastro, params),
+        projetosAtivos,
+        clienteIds: depois.clienteIds,
+      })
+      .map((item) => chaveNoFiltroDeColaborador(cadastro, item.id));
+    const opcoesCliente = (exibicao) =>
+      regras
+        .clientesParaFiltro(Object.values(cadastro.clientes), projetosAtivos, exibicao)
+        .map((cliente) => ({ cliente: chaveDoCliente(cadastro, cliente.id), nome: cliente.nome }));
+
+    const resultado = {
+      filtros: filtrosComChaves(cadastro, depois),
+      pedido: pedidoComChaves(cadastro, params),
+      opcoesColaborador,
+      opcoesCliente: opcoesCliente(exibicaoNomeCliente),
+      limparVisivelAntes: regras.temFiltroAtivo(antes, contexto),
+      limparVisivel: regras.temFiltroAtivo(depois, contexto),
+    };
+    if (variacoes === undefined) return resultado;
+    if (!Array.isArray(variacoes) || variacoes.length === 0) {
+      throw new Error('quando.variacoes, quando existe, é uma lista com as opções trocadas.');
+    }
+    return {
+      ...resultado,
+      variacoes: variacoes.map((variacao, i) => {
+        const invalidas = Object.keys(variacao ?? {}).filter((chave) => !OPCOES_DA_VARIACAO_DO_FILTRO.includes(chave));
+        if (invalidas.length) {
+          throw new Error(`quando.variacoes[${i}] troca ${invalidas.join(', ')}; só vale ${OPCOES_DA_VARIACAO_DO_FILTRO.join(', ')}.`);
+        }
+        return { opcoesCliente: opcoesCliente(variacao.exibicaoNomeCliente ?? exibicaoNomeCliente) };
+      }),
+    };
+  },
+
   // COM-01: o relatório aberto em quando.hoje ('AAAA-MM-DD'): o período com que os campos de data
   // começam, pela mesma função que comissao/page.js chama (regrasComissao.periodoPadrao).
   abrirComissao(caso, _cadastro, regras) {

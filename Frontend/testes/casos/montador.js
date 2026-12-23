@@ -90,5 +90,40 @@ export function montarCadastro(dado, padrao) {
 
   const chaveDaTarefa = Object.fromEntries(Object.entries(tarefas).map(([chave, t]) => [t.id, chave]));
 
-  return { efetivo, ids, colaboradores, etapas, tarefas, chaveDaTarefa };
+  // Formato de GET api/clientes (o que o filtro de Cliente do Kanban recebe, ETP-20).
+  const clientes = Object.fromEntries(
+    Object.entries(efetivo.clientes).map(([chave, c]) => [
+      chave,
+      { id: ids.clientes[chave], nome: c.nome ?? chave, nomeFantasia: c.nomeFantasia ?? null },
+    ]),
+  );
+
+  // Formato de GET api/projetos (ProjetoResponse, com as tarefas do projeto): a fonte da cascata
+  // cliente → colaborador do Kanban (ETP-20). Todas as tarefas do `dado`, inclusive as do Atendimento
+  // e as da etapa final, como o servidor devolve.
+  const projetos = Object.fromEntries(
+    Object.entries(efetivo.projetos).map(([chave, p]) => [
+      chave,
+      {
+        id: ids.projetos[chave],
+        titulo: p.titulo ?? chave,
+        // Lido só pelas ações do filtro: um projeto sem cliente no cadastro fica sem cliente.
+        clienteId: ids.clientes[p.cliente ?? 'cliente'] ?? null,
+        ativo: p.ativo ?? true,
+        concluido: p.concluido ?? false,
+        tarefas: Object.values(tarefas)
+          .filter((t) => t.projetoId === ids.projetos[chave])
+          .map((t) => ({
+            id: t.id,
+            projetoId: t.projetoId,
+            titulo: t.titulo,
+            colaboradorResponsavelId: t.colaboradorResponsavelId,
+            etapaId: t.etapaId,
+            setorId: t.setorId,
+          })),
+      },
+    ]),
+  );
+
+  return { efetivo, ids, colaboradores, etapas, tarefas, chaveDaTarefa, clientes, projetos };
 }

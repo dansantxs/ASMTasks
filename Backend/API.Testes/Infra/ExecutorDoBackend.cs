@@ -26,9 +26,14 @@ namespace API.Testes.Infra
         public const string AbrirDialogoMover = "abrirDialogoMover";
         public const string MoverVarias = "moverVarias";
         public const string GerarComissao = "gerarComissao";
+        public const string AbrirKanban = "abrirKanban";
+        public const string FiltrarQuadro = "filtrarQuadro";
 
         public static readonly IReadOnlySet<string> Acoes =
-            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao };
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao, AbrirKanban, FiltrarQuadro };
+
+        /// <summary>ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0 na API).</summary>
+        public const string SemResponsavel = "semResponsavel";
 
         /// <summary>Quem lê o estado antes e depois da ação (a leitura não depende de permissão): adm, se o caso o tem.</summary>
         private static string LeitorDe(CadastroMontado cadastro) =>
@@ -53,19 +58,26 @@ namespace API.Testes.Infra
                     ["servidor"] = await RecorteDoKanbanAsync(cadastro,
                         clientePara(Texto(caso.Quando, "por") ?? LeitorDe(cadastro)), cancelamento)
                 },
+                // ETP-20: o Kanban lido com o pedido que a barra de filtros monta.
+                AbrirKanban or FiltrarQuadro => await QuadroFiltradoAsync(caso, cadastro, clientePara, cancelamento),
                 _ => throw new InvalidOperationException($"A ação \"{caso.Acao}\" não tem executor no backend.")
             };
         }
 
         /// <summary>
         /// Recorte implícito do servidor (ADR 0002, item 8) para as ações que partem do Kanban
-        /// (`arrastar`, `carregarKanban`, `abrirDialogoMover`, `moverVarias`): as tarefas do `dado` de projetos não concluídos, com etapa, responsável e setor
-        /// do próprio `dado`. É o que o executor do frontend usa como entrada.
+        /// (`arrastar`, `carregarKanban`, `abrirDialogoMover`, `moverVarias`, `abrirKanban`, `filtrarQuadro`): as tarefas do `dado` de projetos não concluídos, com etapa, responsável e setor
+        /// do próprio `dado`. Em `abrirKanban` e `filtrarQuadro`, só as que passam pelos filtros de entao.pedido
+        /// (cliente do projeto e responsável; `semResponsavel` = sem responsável), como o servidor filtra (ETP-20).
+        /// É o que o executor do frontend usa como entrada.
         /// </summary>
         public static JsonObject RecorteImplicito(Caso caso)
         {
             var efetivo = MontadorDeCadastro.JuntarCadastro(caso.Dado);
             var projetos = efetivo["projetos"] as JsonObject ?? new JsonObject();
+            var pedido = caso.Acao is AbrirKanban or FiltrarQuadro ? caso.Entao["pedido"] as JsonObject : null;
+            var colaboradores = ChavesDe(pedido?["colaboradores"]);
+            var clientes = ChavesDe(pedido?["clientes"]);
             var tarefas = new JsonObject();
             foreach (var (chave, valor) in efetivo["tarefas"] as JsonObject ?? new JsonObject())
             {
@@ -73,6 +85,8 @@ namespace API.Testes.Infra
                 var projeto = item["projeto"]?.GetValue<string>() ?? "projeto";
                 // GET api/projetos/kanban não traz tarefa de projeto concluído (p.Concluido = 0).
                 if (projetos[projeto]?["concluido"]?.GetValue<bool>() == true) continue;
+                if (clientes.Count > 0 && !clientes.Contains(projetos[projeto]?["cliente"]?.GetValue<string>() ?? "cliente")) continue;
+                if (colaboradores.Count > 0 && !colaboradores.Contains(item["responsavel"]?.GetValue<string>() ?? SemResponsavel)) continue;
                 tarefas[chave] = new JsonObject
                 {
                     ["etapa"] = item["etapa"]?.DeepClone(),
@@ -133,6 +147,39 @@ namespace API.Testes.Infra
             }
             return new JsonObject { ["tarefas"] = tarefas, ["atendimentos"] = atendimentos };
         }
+
+        private static HashSet<string> ChavesDe(JsonNode? lista) =>
+            (lista as JsonArray ?? []).Select(n => n!.GetValue<string>()).ToHashSet();
+
+        /// <summary>
+        /// ETP-20: o Kanban lido por quem o caso diz (quando.por), com o pedido que a página monta
+        /// (entao.pedido, conferido no frontend por parametrosDoKanban): `servidor`, as tarefas que GET
+        /// api/projetos/kanban devolve, e `quadro`, as chaves delas em ordem alfabética, para conferir
+        /// também as que não deviam vir (a conferência por subconjunto não as vê em `servidor`).
+        /// </summary>
+        private static async Task<JsonObject> QuadroFiltradoAsync(Caso caso, CadastroMontado cadastro,
+            Func<string, HttpClient> clientePara, CancellationToken cancelamento)
+        {
+            var por = Texto(caso.Quando, "por") ?? throw new InvalidOperationException($"quando.por é obrigatório em {caso.Acao}.");
+            var pedido = caso.Entao["pedido"] as JsonObject
+                         ?? throw new InvalidOperationException($"entao.pedido é obrigatório em {caso.Acao}: é com ele que o backend lê o quadro.");
+            var parametros = new List<string>();
+            foreach (var chave in ChavesNaOrdem(pedido["colaboradores"]))
+                parametros.Add($"colaboradorIds={(chave == SemResponsavel ? 0 : cadastro.Colaborador(chave).Id)}");
+            foreach (var chave in ChavesNaOrdem(pedido["clientes"]))
+                parametros.Add($"clienteIds={(cadastro.Clientes.TryGetValue(chave, out var id) ? id : throw new InvalidOperationException($"entao.pedido cita o cliente \"{chave}\", que não está no cadastro."))}");
+
+            var servidor = await RecorteDoKanbanAsync(cadastro, clientePara(por), cancelamento, string.Join("&", parametros));
+            var quadro = (servidor["tarefas"] as JsonObject ?? new JsonObject())
+                .Select(p => p.Key)
+                .OrderBy(k => k, StringComparer.Ordinal)
+                .Select(k => (JsonNode)k!)
+                .ToArray();
+            return new JsonObject { ["servidor"] = servidor, ["quadro"] = new JsonArray(quadro) };
+        }
+
+        private static List<string> ChavesNaOrdem(JsonNode? lista) =>
+            (lista as JsonArray ?? []).Select(n => n!.GetValue<string>()).ToList();
 
         private static List<string> ConclusoesDoDado(JsonNode? atendimento) =>
             (atendimento?["historico"] as JsonArray ?? [])
@@ -425,10 +472,11 @@ namespace API.Testes.Infra
         /// ProjetosDAO.ObterTarefasKanbanAsync), com a chave do colaborador.
         /// </summary>
         private static async Task<JsonObject> RecorteDoKanbanAsync(CadastroMontado cadastro, HttpClient cliente,
-            CancellationToken cancelamento)
+            CancellationToken cancelamento, string consulta = "")
         {
             var tarefas = new JsonObject();
-            foreach (var t in await LerListaAsync(cliente, "/api/projetos/kanban", cancelamento))
+            var rota = string.IsNullOrEmpty(consulta) ? "/api/projetos/kanban" : $"/api/projetos/kanban?{consulta}";
+            foreach (var t in await LerListaAsync(cliente, rota, cancelamento))
             {
                 tarefas[cadastro.ChaveDaTarefa(Inteiro(t, "id"))!] = new JsonObject
                 {

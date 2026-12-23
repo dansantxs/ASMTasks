@@ -1,0 +1,68 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Nome do cliente conforme a configuração \"Exibição do nome do cliente\" (utils/nomeCliente.js). O filtro de Cliente lista os clientes com projeto ativo, em ordem alfabética: Alfa e o cliente do cadastro padrão. A variação gera de novo a lista com a configuração em razão social.",
+  "cenario": "M02-65",
+  "regras": [
+    "ETP-20"
+  ],
+  "descricao": "O filtro de Cliente mostra o nome fantasia ou a razão social conforme a configuração",
+  "dado": {
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa Comércio Ltda",
+        "nomeFantasia": "Alfa"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      }
+    }
+  },
+  "quando": {
+    "acao": "filtrarQuadro",
+    "por": "adm",
+    "exibicaoNomeCliente": "nomeFantasia",
+    "variacoes": [
+      {
+        "exibicaoNomeCliente": "razaoSocial"
+      }
+    ]
+  },
+  "entao": {
+    "opcoesCliente": [
+      {
+        "cliente": "alfa",
+        "nome": "Alfa"
+      },
+      {
+        "cliente": "cliente",
+        "nome": "Cliente de Teste"
+      }
+    ],
+    "variacoes": [
+      {
+        "opcoesCliente": [
+          {
+            "cliente": "alfa",
+            "nome": "Alfa Comércio Ltda"
+          },
+          {
+            "cliente": "cliente",
+            "nome": "Cliente de Teste"
+          }
+        ]
+      }
+    ],
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "adm"
+      ],
+      "clientes": []
+    }
+  }
+}

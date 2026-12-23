@@ -1,0 +1,109 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Edu é um colaborador inativo (personagem só deste caso) com tarefa no cliente Alfa: com o cliente escolhido ele aparece no filtro; sem o cliente, o quadro filtrado por Ana não tem tarefa dele, e ele sai da lista. \"Sem responsável\" volta a aparecer sempre.",
+  "cenario": "M02-61",
+  "regras": [
+    "ETP-20"
+  ],
+  "descricao": "Tirar o filtro de cliente volta a lista de colaboradores aos ativos e aos inativos com tarefa no quadro, e Ana continua escolhida",
+  "dado": {
+    "setores": {
+      "comercial": {
+        "nome": "Comercial"
+      }
+    },
+    "colaboradores": {
+      "duda": {
+        "nome": "Duda",
+        "setor": "comercial"
+      },
+      "edu": {
+        "nome": "Edu",
+        "setor": "desenvolvimento",
+        "ativo": false
+      }
+    },
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaEdu": {
+        "projeto": "projetoAlfa",
+        "etapa": "elaboracao",
+        "responsavel": "edu",
+        "setor": "desenvolvimento"
+      },
+      "tarefaDuda": {
+        "projeto": "projetoBeta",
+        "etapa": "analise",
+        "responsavel": "duda",
+        "setor": "comercial"
+      }
+    }
+  },
+  "quando": {
+    "acao": "filtrarQuadro",
+    "por": "adm",
+    "filtros": {
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "escolher": {
+      "clientes": []
+    }
+  },
+  "entao": {
+    "filtros": {
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": []
+    },
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": []
+    },
+    "opcoesColaborador": [
+      "semResponsavel",
+      "adm",
+      "ana",
+      "beto",
+      "bia",
+      "caio",
+      "duda"
+    ],
+    "quadro": [
+      "tarefaAna"
+    ]
+  }
+}

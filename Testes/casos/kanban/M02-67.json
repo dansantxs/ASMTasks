@@ -1,0 +1,94 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Adm abre o quadro com o filtro de colaborador no padrão (só Adm) e escolhe o cliente Alfa. Ao limpar, o administrador fica com o colaborador em \"Todos\" (nenhum parâmetro no pedido) e vê as tarefas de todos.",
+  "cenario": "M02-67",
+  "regras": [
+    "ETP-20"
+  ],
+  "descricao": "Adm limpa os filtros e o de colaborador fica sem ninguém escolhido, com as tarefas de todos",
+  "dado": {
+    "setores": {
+      "comercial": {
+        "nome": "Comercial"
+      }
+    },
+    "colaboradores": {
+      "duda": {
+        "nome": "Duda",
+        "setor": "comercial"
+      }
+    },
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaCaio": {
+        "projeto": "projetoAlfa",
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "tarefaDuda": {
+        "projeto": "projetoBeta",
+        "etapa": "analise",
+        "responsavel": "duda",
+        "setor": "comercial"
+      },
+      "tarefaSemResponsavel": {
+        "projeto": "projetoBeta",
+        "etapa": "analise",
+        "responsavel": null
+      }
+    }
+  },
+  "quando": {
+    "acao": "filtrarQuadro",
+    "por": "adm",
+    "filtros": {
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "limpar": true
+  },
+  "entao": {
+    "limparVisivelAntes": true,
+    "filtros": {
+      "colaboradores": [],
+      "clientes": []
+    },
+    "limparVisivel": false,
+    "pedido": {
+      "parametros": [],
+      "colaboradores": [],
+      "clientes": []
+    },
+    "quadro": [
+      "tarefaAna",
+      "tarefaCaio",
+      "tarefaDuda",
+      "tarefaSemResponsavel"
+    ]
+  }
+}
