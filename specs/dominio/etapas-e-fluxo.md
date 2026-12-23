@@ -75,6 +75,11 @@ o trabalho". Detalhes e exemplos em
   - **demais etapas:** o responsável atual.
 - **ETP-07. Teste só com o Suporte.** Na etapa de teste, o seletor de responsável oferece apenas
   os colaboradores do setor Suporte. Sem ninguém ativo no setor, o diálogo avisa.
+- **ETP-17. Trocar o responsável sem mover.** Fora do diálogo de mover, a troca de responsável
+  segue a mesma permissão de ETP-03 (com responsável, só ele ou um administrador). Trocar para o
+  mesmo responsável não grava nada. Com o cronômetro aberto, a troca o fecha e grava um `P` com a
+  observação "Troca de colaborador" antes do `A` com o novo responsável. *Registrada no M01, a
+  partir do código, para poder ser testada; não muda o comportamento.*
 - **ETP-08. Responsáveis por setor.** Nas outras etapas, o seletor mostra os colaboradores do
   setor da tarefa, com a opção de mostrar todos os setores.
 
@@ -118,11 +123,17 @@ o trabalho". Detalhes e exemplos em
 
 ## Perguntas em aberto
 
-Nenhuma.
+- **ETP-15, ETP-04 e ETP-07 só no frontend.** O servidor confere só ETP-03 ao mover: pela API, um
+  não administrador tira do Atendimento uma tarefa sem responsável ou devolve para lá uma dele, e
+  o servidor não força "sem responsável" ao voltar para o Atendimento nem "só Suporte" no teste.
+  Levantado no M01 (decisão P2 da [spec](../marcos/M01-testes-automatizados/spec.md)); correção na
+  issue #41.
+- **`P` da troca de responsável (ETP-17).** Sai sem colaborador e sem etapa, enquanto o `P` da
+  troca pelo diálogo de mover (ETP-05) sai com o responsável de antes e a etapa. Decisão P3 do M01; correção na issue #42.
 
 ## Onde está no código
 
-- Mover, iniciar e pausar: `ProjetosController` (`MoverEtapa`, `IniciarTarefa`, `PausarTarefa`)
+- Mover, trocar responsável, iniciar e pausar: `ProjetosController` (`MoverEtapa`, `TrocarColaborador`, `IniciarTarefa`, `PausarTarefa`)
 - Status e Reservado: `Backend/API/DB/DAOs/TarefaSql.cs`, `Frontend/src/utils/situacaoTarefa.js`
 - Diálogo de mover e seletor de responsável: `Frontend/src/app/projetos/kanban/components/DialogoMoverTarefa.js`,
   `Frontend/src/app/projetos/kanban/utils/opcoesResponsavel.js`
