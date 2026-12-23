@@ -16,8 +16,20 @@ import {
 import { colaboradoresAtivos } from '@/app/projetos/kanban/utils/opcoesResponsavel';
 import { avisoFinalDeMoverVarias, moverEmSequencia } from '@/app/projetos/kanban/utils/moverVarias';
 import { faixasDaColuna } from '@/utils/situacaoTarefa';
+import { montarItensAgrupados } from '@/app/relatorios/useItensAgrupados';
+import {
+  filtrarPorColaborador,
+  montarResumo,
+  montarSecoes,
+  periodoPadrao,
+  toIsoEndOfDay,
+  toIsoStartOfDay,
+  totaisDoResumo,
+} from '@/app/relatorios/comissao/regrasComissao';
 import { montarCadastro } from './montador';
-import { diferencasDeSubconjunto } from './conferir';
+import { expandirRecorte, montarEntradasDoRelatorio } from './montadorDoRelatorio';
+import { serializarGrupos } from '../referencias/serializar';
+import { diferencasDeIgualdade, diferencasDeSubconjunto } from './conferir';
 
 export const REGRAS_DO_FRONTEND = {
   motivoParaNaoMover,
@@ -33,6 +45,21 @@ export const REGRAS_DO_FRONTEND = {
   responsaveisEscolhidos,
   moverEmSequencia,
   avisoFinalDeMoverVarias,
+  montarItensAgrupados,
+  periodoPadrao,
+  toIsoStartOfDay,
+  toIsoEndOfDay,
+  filtrarPorColaborador,
+  montarSecoes,
+  montarResumo,
+  totaisDoResumo,
+};
+
+// Partes conferidas por igualdade completa, e não por subconjunto: a saída de referência dos
+// Históricos (M01-103, M01-104), que tem de sair igual à guardada antes da extração.
+const PARTES_POR_IGUALDADE = {
+  montarHistoricoTarefas: ['saida'],
+  montarHistoricoAtendimentos: ['saida'],
 };
 
 const exigirColaborador = (cadastro, chave) => {
@@ -158,7 +185,159 @@ function abrirDialogo(tarefas, etapaDestino, cadastro, regras) {
   };
 }
 
+/** Data local sem fuso ('2026-11-05T10:00:00'), como o caso a escreve; null fica null. */
+const dataLocal = (valor) => {
+  if (valor == null) return null;
+  const d = valor instanceof Date ? valor : new Date(valor);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+
+/** Chave do item do relatório: a da tarefa ou a do atendimento ('atendimento-<id>'). */
+function chaveDoItem(cadastro, grupo) {
+  if (grupo.itemTipo === 'atendimento') {
+    const id = Number(String(grupo.tarefaId).replace('atendimento-', ''));
+    return Object.keys(cadastro.ids.atendimentos).find((chave) => cadastro.ids.atendimentos[chave] === id) ?? `#${grupo.tarefaId}`;
+  }
+  return cadastro.chaveDaTarefa[grupo.tarefaId] ?? `#${grupo.tarefaId}`;
+}
+
+/** Um item do relatório com as chaves do caso (formato da parte 'itens' em caso.schema.json). */
+function itemDoCaso(cadastro, grupo) {
+  const colaborador = (id) => chaveDoColaborador(cadastro, id);
+  return {
+    tipo: grupo.itemTipo,
+    desenvolvedor: colaborador(grupo.desenvolvedorId),
+    aprovador: colaborador(grupo.aprovadorId),
+    linhas: grupo.itens.map((linha) => ({
+      etapa: linha.etapaNome,
+      colaborador: colaborador(linha.colaboradorId),
+      data: dataLocal(linha.rawDataHoraAcao),
+      observacao: linha.observacao?.trim() ? linha.observacao : null,
+    })),
+    previsto: { execucao: grupo.execucaoPrevistaMin, teste: grupo.testePrevistoMin },
+    realizado: { execucao: grupo.execucaoRealizadaMin, teste: grupo.testeRealizadoMin },
+    duracaoAgendada: grupo.duracaoAgendadaMin ?? 0,
+  };
+}
+
+const TIPOS_DO_RELATORIO = ['todos', 'tarefa', 'atendimento', 'teste'];
+
+/** O Histórico (de Tarefas ou de Atendimentos) montado com as opções da tela; a saída serializada. */
+function montarHistorico(caso, cadastro, regras, opcoesDaTela) {
+  const recorte = expandirRecorte(cadastro.efetivo, caso.quando.servidor ?? {});
+  const entradas = montarEntradasDoRelatorio(cadastro, recorte);
+  const { grupos } = regras.montarItensAgrupados({
+    ...opcoesDaTela(entradas),
+    exibicaoNomeCliente: caso.quando.exibicaoNomeCliente ?? 'razaoSocial',
+    somenteConcluidas: false,
+  });
+  return { saida: serializarGrupos(grupos) };
+}
+
 const ACOES = {
+  // COM-01: o relatório aberto em quando.hoje ('AAAA-MM-DD'): o período com que os campos de data
+  // começam, pela mesma função que comissao/page.js chama (regrasComissao.periodoPadrao).
+  abrirComissao(caso, _cadastro, regras) {
+    const { hoje } = caso.quando;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(hoje ?? '')) throw new Error('quando.hoje é obrigatório em abrirComissao (AAAA-MM-DD).');
+    return { periodo: regras.periodoPadrao(new Date(`${hoje}T12:00:00`)) };
+  },
+
+  // COM-02 a COM-21: o Relatório de Comissão gerado, como comissao/page.js o monta: os limites do
+  // período enviados ao servidor (toIsoStartOfDay/toIsoEndOfDay), os itens de montarItensAgrupados
+  // com o recorte da comissão (só o que chegou na etapa final), o filtro de colaborador, as seções e
+  // o Resumo de regrasComissao.js. O que o servidor devolve (quais tarefas e eventos, se a elaboração
+  // já tinha começado em cada evento, os tempos realizados, quais conclusões de atendimento) vem de
+  // entao.servidor (D8), conferido pelo backend; sem ele, o recorte implícito.
+  gerarComissao(caso, cadastro, regras) {
+    const {
+      periodo,
+      tipo = 'todos',
+      colaborador = null,
+      ordem = 'cliente',
+      direcao = 'asc',
+      totalizarPor = 'elaboracao',
+      exibicaoNomeCliente = 'razaoSocial',
+    } = caso.quando;
+    if (!periodo?.inicio || !periodo?.fim) throw new Error('quando.periodo { inicio, fim } é obrigatório em gerarComissao.');
+    if (!TIPOS_DO_RELATORIO.includes(tipo)) throw new Error(`quando.tipo "${tipo}" não é um dos tipos do relatório.`);
+
+    const pedido = { dataInicio: regras.toIsoStartOfDay(periodo.inicio), dataFim: regras.toIsoEndOfDay(periodo.fim) };
+    const recorte = expandirRecorte(cadastro.efetivo, caso.entao?.servidor ?? {});
+    const entradas = montarEntradasDoRelatorio(cadastro, recorte, { tiposDeAtendimento: ['C'] });
+
+    const base = regras.montarItensAgrupados({
+      ...entradas,
+      exibicaoNomeCliente,
+      somenteConcluidas: true,
+      inicioPeriodo: pedido.dataInicio,
+      tipoItem: tipo,
+    });
+    const colaboradorIdFiltro = idDoColaborador(cadastro, colaborador, 'quando.colaborador');
+    const gruposVisiveis = regras.filtrarPorColaborador(base.grupos, colaboradorIdFiltro);
+    const secoes = regras.montarSecoes({
+      gruposVisiveis,
+      creditoDoGrupo: base.creditoDoGrupo,
+      colaboradorNomePorId: base.colaboradorNomePorId,
+      sortConfig: { ordem, direction: direcao },
+    });
+    const resumo = regras.montarResumo({
+      grupos: base.grupos,
+      gruposVisiveis,
+      tipoItemBase: base.tipoItemBase,
+      creditoPorTeste: base.creditoPorTeste,
+      colaboradorIdFiltro,
+      totalizarPor,
+    });
+    const totais = regras.totaisDoResumo(resumo);
+
+    const itens = {};
+    for (const grupo of gruposVisiveis) {
+      const chave = chaveDoItem(cadastro, grupo);
+      itens[chave] = itemDoCaso(cadastro, grupo);
+    }
+    return {
+      pedido: { dataInicio: dataLocal(pedido.dataInicio), dataFim: dataLocal(pedido.dataFim) },
+      entram: gruposVisiveis.map((grupo) => chaveDoItem(cadastro, grupo)).sort(),
+      itens,
+      secoes: secoes.map((secao) => ({
+        colaborador: chaveDoColaborador(cadastro, secao.colaboradorId),
+        itens: secao.grupos.map((grupo) => chaveDoItem(cadastro, grupo)),
+      })),
+      resumo: {
+        linhas: resumo.map((linha) => ({
+          colaborador: chaveDoColaborador(cadastro, linha.colaboradorId),
+          total: linha.total,
+          minutos: linha.minutos,
+        })),
+        total: totais,
+      },
+    };
+  },
+
+  // M01-103: o Histórico de Tarefas, visão Agrupada, como projetos-historico/page.js chama o hook.
+  montarHistoricoTarefas(caso, cadastro, regras) {
+    return montarHistorico(caso, cadastro, regras, (e) => ({
+      registrosTarefa: e.registrosTarefa,
+      colaboradores: e.colaboradores,
+      clientes: e.clientes,
+      etapas: e.etapas,
+      tipoItem: 'tarefa',
+    }));
+  },
+
+  // M01-104: o Histórico de Atendimentos, visão Agrupada, como atendimentos-historico/page.js chama o hook.
+  montarHistoricoAtendimentos(caso, cadastro, regras) {
+    return montarHistorico(caso, cadastro, regras, (e) => ({
+      eventosAtendimento: e.eventosAtendimento,
+      atendimentos: e.atendimentos,
+      colaboradores: e.colaboradores,
+      clientes: e.clientes,
+      tipoItem: 'atendimento',
+    }));
+  },
+
   // ETP-03, ETP-15 (e ETP-16 com várias): o que o quadro faz ao soltar as tarefas arrastadas numa
   // coluna. QuadroKanban.handleDragEnd e este executor chamam a mesma função, separarPorPermissao
   // (regrasMover.js), com motivoParaNaoMover injetável. 'arrastaveis' é o cartão que a coluna deixa
@@ -301,6 +480,10 @@ export async function executarCaso(caso, { regras = REGRAS_DO_FRONTEND } = {}) {
 export async function verificarCaso(caso, camadas, opcoes) {
   const partes = partesDaCamada(caso, camadas, 'frontend');
   const resultado = await executarCaso(caso, opcoes);
-  const esperado = Object.fromEntries(partes.map((parte) => [parte, caso.entao[parte]]));
-  return diferencasDeSubconjunto(esperado, resultado);
+  const porIgualdade = PARTES_POR_IGUALDADE[caso.quando.acao] ?? [];
+  return partes.flatMap((parte) =>
+    porIgualdade.includes(parte)
+      ? diferencasDeIgualdade(caso.entao[parte], resultado[parte], `entao.${parte}`)
+      : diferencasDeSubconjunto(caso.entao[parte], resultado[parte], `entao.${parte}`),
+  );
 }

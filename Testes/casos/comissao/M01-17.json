@@ -1,0 +1,43 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O servidor devolve a conclusão de novembro (só os 'C' do período) com o status de hoje, 'A'; quem tira o atendimento é COM-04, na tela.",
+  "cenario": "M01-17",
+  "regras": [
+    "COM-04"
+  ],
+  "descricao": "o atendimento realizado em novembro e reaberto em dezembro não entra",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "status": "A",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "R",
+            "colaborador": "bia",
+            "dataHora": "2026-12-05T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": []
+  }
+}

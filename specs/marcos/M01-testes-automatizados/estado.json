@@ -1,8 +1,8 @@
 {
   "marco": "M01",
   "issue": 28,
-  "etapa": "AGUARDANDO_G2",
-  "branch": "docs/M01-cenario-105",
+  "etapa": "IMPLEMENTANDO",
+  "branch": "feat/M01e-comissao-periodo",
   "pr": {
     "id": null,
     "numero": null
@@ -38,7 +38,7 @@
   ],
   "portoes": {
     "G1": "\"pode seguir a recomendação, M01 testes automatizados\" (Daniel, 2026-12-23)",
-    "G2": "PR #44 mesclado (2026-12-23)",
+    "G2": "PR #44 mesclado (2026-12-23); M01-105 pelo PR #51 (2026-12-23)",
     "G3": [
       "M01a: PR #45 mesclado (2026-12-23)",
       "M01b: PR #46 mesclado (2026-12-23)",

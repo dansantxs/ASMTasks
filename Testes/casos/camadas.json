@@ -55,6 +55,23 @@
       "tarefas": "backend",
       "historicos": "backend",
       "servidor": "backend"
+    },
+    "abrirComissao": {
+      "periodo": "frontend"
+    },
+    "gerarComissao": {
+      "pedido": "frontend",
+      "entram": "frontend",
+      "itens": "frontend",
+      "secoes": "frontend",
+      "resumo": "frontend",
+      "servidor": "backend"
+    },
+    "montarHistoricoTarefas": {
+      "saida": "frontend"
+    },
+    "montarHistoricoAtendimentos": {
+      "saida": "frontend"
     }
   }
 }

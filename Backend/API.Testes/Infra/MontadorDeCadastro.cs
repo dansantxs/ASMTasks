@@ -13,6 +13,7 @@ namespace API.Testes.Infra
         public Dictionary<string, int> Clientes { get; } = [];
         public Dictionary<string, int> Projetos { get; } = [];
         public Dictionary<string, int> Tarefas { get; } = [];
+        public Dictionary<string, int> Atendimentos { get; } = [];
         /// <summary>Chave do projeto de cada tarefa (pela chave da tarefa).</summary>
         public Dictionary<string, string> ProjetoDaTarefa { get; } = [];
         public Dictionary<string, ColaboradorMontado> Colaboradores { get; } = [];
@@ -33,6 +34,8 @@ namespace API.Testes.Infra
         public string? ChaveDoSetor(int? id) => ChavePorId(Setores, id);
 
         public string? ChaveDaTarefa(int? id) => ChavePorId(Tarefas, id);
+
+        public string? ChaveDoAtendimento(int? id) => ChavePorId(Atendimentos, id);
 
         public int IdDaTarefa(string chave) =>
             Tarefas.TryGetValue(chave, out var id)
@@ -97,6 +100,7 @@ namespace API.Testes.Infra
                 cadastro[secao] = itens;
             }
             cadastro["tarefas"] = dado["tarefas"]?.DeepClone() ?? new JsonObject();
+            cadastro["atendimentos"] = dado["atendimentos"]?.DeepClone() ?? new JsonObject();
             return cadastro;
         }
 
@@ -199,26 +203,97 @@ namespace API.Testes.Infra
                 // Cronômetro aberto = DataHoraInicio preenchida (ETP-10, ETP-11). Só abre o cronômetro:
                 // o `I` do histórico não é gravado; o caso que precisa dele o escreve em `historico`.
                 var cronometroAberto = Logico(item, "cronometroAberto", false);
+                // Relatórios (COM-07, COM-09): quem lançou e quando (sem eles, o adm e a hora da montagem),
+                // a descrição e o tempo previsto ({ valor, unidade } com unidade D, H ou M).
+                var lancadoPor = Texto(item, "cadastradoPor", null);
+                var tempoExecucao = item["tempoExecucao"] as JsonObject;
+                var tempoTeste = item["tempoTeste"] as JsonObject;
                 montado.ProjetoDaTarefa[chave] = projeto;
                 montado.Tarefas[chave] = await InserirAsync(con,
                     @"INSERT INTO ProjetoTarefa (ProjetoId, Titulo, Descricao, PrioridadeId, ColaboradorResponsavelId,
-                                                 DataHoraAtribuicao, EtapaId, DataHoraInicio, SetorId, CadastradoPorColaboradorId, DataCadastro)
+                                                 DataHoraAtribuicao, EtapaId, DataHoraInicio, SetorId, CadastradoPorColaboradorId, DataCadastro,
+                                                 TempoExecucaoValor, TempoExecucaoUnidade, TempoTesteValor, TempoTesteUnidade)
                       OUTPUT INSERTED.Id
-                      VALUES (@ProjetoId, @Titulo, NULL, @PrioridadeId, @Responsavel, @Atribuicao, @EtapaId, @Inicio, @SetorId,
-                              @CadastradoPor, @DataCadastro)",
+                      VALUES (@ProjetoId, @Titulo, @Descricao, @PrioridadeId, @Responsavel, @Atribuicao, @EtapaId, @Inicio, @SetorId,
+                              @CadastradoPor, @DataCadastro, @ExecucaoValor, @ExecucaoUnidade, @TesteValor, @TesteUnidade)",
                     ("@ProjetoId", Id(montado.Projetos, projeto, "o projeto")),
-                    ("@Titulo", Texto(item, "titulo", chave)), ("@PrioridadeId", montado.PrioridadeId),
+                    ("@Titulo", Texto(item, "titulo", chave)), ("@Descricao", Texto(item, "descricao", null)),
+                    ("@PrioridadeId", montado.PrioridadeId),
                     ("@Responsavel", responsavel == null ? null : montado.Colaborador(responsavel).Id),
                     ("@Atribuicao", responsavel == null ? null : agora),
                     ("@EtapaId", etapa == null ? null : Id(montado.Etapas, etapa, "a etapa")),
                     ("@Inicio", cronometroAberto ? agora.AddHours(-1) : null),
                     ("@SetorId", setor == null ? null : Id(montado.Setores, setor, "o setor")),
-                    ("@CadastradoPor", cadastradoPor), ("@DataCadastro", agora));
+                    ("@CadastradoPor", lancadoPor == null ? cadastradoPor : montado.Colaborador(lancadoPor).Id),
+                    ("@DataCadastro", Data(item, "dataCadastro") ?? agora),
+                    ("@ExecucaoValor", tempoExecucao?["valor"]?.GetValue<int>()),
+                    ("@ExecucaoUnidade", tempoExecucao == null ? null : Texto(tempoExecucao, "unidade", null)),
+                    ("@TesteValor", tempoTeste?["valor"]?.GetValue<int>()),
+                    ("@TesteUnidade", tempoTeste == null ? null : Texto(tempoTeste, "unidade", null)));
 
                 await GravarHistoricoAsync(con, montado, efetivo, chave, item);
             }
 
+            foreach (var (chave, item) in Itens(efetivo, "atendimentos"))
+                await GravarAtendimentoAsync(con, montado, chave, item, cadastradoPor);
+
             return montado;
+        }
+
+        /// <summary>
+        /// Atendimento do caso (`dado.atendimentos.&lt;chave&gt;`, COM-04, COM-12, COM-21): o cadastro, os
+        /// colaboradores atribuídos (na ordem do caso) e o histórico de status ({ tipo, colaborador,
+        /// dataHora, observacao }, gravado como está). O frontend monta o mesmo em
+        /// Frontend/testes/casos/montadorDoRelatorio.js.
+        /// </summary>
+        private static async Task GravarAtendimentoAsync(SqlConnection con, CadastroMontado montado, string chave,
+            JsonObject item, int cadastradoPorPadrao)
+        {
+            var inicio = Data(item, "inicio")
+                         ?? throw new InvalidOperationException($"dado.atendimentos.{chave}.inicio é obrigatório (DataHoraInicio).");
+            var lancadoPor = Texto(item, "cadastradoPor", null);
+            var concluidoPor = Texto(item, "concluidoPor", null);
+            var id = await InserirAsync(con,
+                @"INSERT INTO Atendimento (Titulo, Descricao, ClienteId, CadastradoPorColaboradorId, DataHoraInicio, DataHoraFim,
+                                          Status, DataCadastro, ObservacaoConclusao, ConcluidoPorColaboradorId, DataHoraConclusao)
+                  OUTPUT INSERTED.Id
+                  VALUES (@Titulo, @Descricao, @ClienteId, @CadastradoPor, @Inicio, @Fim, @Status, @DataCadastro, @Observacao,
+                          @ConcluidoPor, @Conclusao)",
+                ("@Titulo", Texto(item, "titulo", chave)), ("@Descricao", Texto(item, "descricao", null)),
+                ("@ClienteId", Id(montado.Clientes, Texto(item, "cliente", "cliente")!, "o cliente")),
+                ("@CadastradoPor", lancadoPor == null ? cadastradoPorPadrao : montado.Colaborador(lancadoPor).Id),
+                ("@Inicio", inicio), ("@Fim", Data(item, "fim")),
+                ("@Status", Texto(item, "status", "A")),
+                ("@DataCadastro", Data(item, "dataCadastro") ?? inicio),
+                ("@Observacao", Texto(item, "observacaoConclusao", null)),
+                ("@ConcluidoPor", concluidoPor == null ? null : montado.Colaborador(concluidoPor).Id),
+                ("@Conclusao", Data(item, "dataHoraConclusao")));
+            montado.Atendimentos[chave] = id;
+
+            foreach (var colaborador in (item["colaboradores"] as JsonArray ?? []).Select(n => n!.GetValue<string>()))
+            {
+                await using var cmd = con.CreateCommand();
+                cmd.CommandText = "INSERT INTO AtendimentoColaborador (AtendimentoId, ColaboradorId) VALUES (@AtendimentoId, @ColaboradorId)";
+                cmd.Parameters.AddWithValue("@AtendimentoId", id);
+                cmd.Parameters.AddWithValue("@ColaboradorId", montado.Colaborador(colaborador).Id);
+                await cmd.ExecuteNonQueryAsync();
+            }
+
+            foreach (var evento in (item["historico"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var tipo = Texto(evento, "tipo", null)
+                           ?? throw new InvalidOperationException($"Evento do histórico de \"{chave}\" sem tipo.");
+                // AtendimentoHistoricoStatus.ColaboradorId é obrigatório no banco.
+                var colaborador = Texto(evento, "colaborador", null)
+                                  ?? throw new InvalidOperationException($"Evento {tipo} do histórico de \"{chave}\" sem colaborador (o banco exige).");
+                await InserirAsync(con,
+                    @"INSERT INTO AtendimentoHistoricoStatus (AtendimentoId, Tipo, ColaboradorId, DataHoraAcao, Observacao)
+                      OUTPUT INSERTED.Id VALUES (@AtendimentoId, @Tipo, @ColaboradorId, @DataHoraAcao, @Observacao)",
+                    ("@AtendimentoId", id), ("@Tipo", tipo), ("@ColaboradorId", montado.Colaborador(colaborador).Id),
+                    ("@DataHoraAcao", Data(evento, "dataHora")
+                                      ?? throw new InvalidOperationException($"Evento {tipo} do histórico de \"{chave}\" sem dataHora.")),
+                    ("@Observacao", Texto(evento, "observacao", null)));
+            }
         }
 
         /// <summary>
@@ -260,6 +335,10 @@ namespace API.Testes.Infra
 
         private static string? Texto(JsonObject item, string campo, string? padrao) =>
             item.TryGetPropertyValue(campo, out var valor) ? valor?.GetValue<string>() : padrao;
+
+        /// <summary>Data e hora local sem fuso do caso ('2026-11-05T10:00:00'); ausente ou null fica null.</summary>
+        private static DateTime? Data(JsonObject item, string campo) =>
+            Texto(item, campo, null) is { } texto ? DateTime.Parse(texto, CultureInfo.InvariantCulture, DateTimeStyles.None) : null;
 
         private static bool Logico(JsonObject item, string campo, bool padrao) =>
             item[campo]?.GetValue<bool>() ?? padrao;

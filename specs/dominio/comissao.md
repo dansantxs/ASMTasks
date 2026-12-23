@@ -134,13 +134,29 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 
 ## Perguntas em aberto
 
-Nenhuma.
+- **O período chega ao servidor deslocado pelo fuso (COM-02), achado no M01e.** A tela envia os
+  limites em UTC (`new Date('2026-11-01T00:00:00').toISOString()` = `2026-11-01T03:00:00.000Z`), o
+  ASP.NET liga a data com `Z` como UTC (`DateTimeStyles.AdjustToUniversal`, conferido com um
+  projeto mínimo) e o SQL compara com o `DataHoraAcao`, gravado em hora local (`DateTime.Now`). Com
+  a API no fuso do `docker-compose.yml` (`America/Sao_Paulo`), o recorte do servidor vai de 01/11
+  03:00:00 a 01/12 02:59:59: a tarefa cujo único evento do mês é às 00:00 do dia 1 não vem, e a
+  tarefa concluída de madrugada no dia 1 do mês seguinte vem no mês anterior. O mesmo vale para as conclusões de atendimento. A
+  regra diz início 00:00:00 e fim 23:59:59. Nenhuma regra nem código mudou; o caso M01-08
+  (`Testes/casos/comissao/M01-08.json`) segue a regra e falha no backend enquanto isso valer.
 
 ## Onde está no código
 
-- Tela, filtros e visões: `Frontend/src/app/relatorios/comissao/page.js`
-- Montagem dos itens e crédito (compartilhado com os relatórios de histórico):
-  `Frontend/src/app/relatorios/useItensAgrupados.js`
+- Tela, filtros e visões: `Frontend/src/app/relatorios/comissao/page.js`, que chama as funções de
+  `Frontend/src/app/relatorios/comissao/regrasComissao.js`: `periodoPadrao` (COM-01),
+  `toIsoStartOfDay` e `toIsoEndOfDay` (os limites de COM-02), `filtrarPorColaborador` (COM-17),
+  `montarSecoes` (COM-19), `montarResumo` e `totaisDoResumo` (COM-20, COM-21)
+- Montagem dos itens e crédito (compartilhado com os relatórios de histórico): a função pura
+  `montarItensAgrupados` em `Frontend/src/app/relatorios/useItensAgrupados.js`; o hook
+  `useItensAgrupados` é um `useMemo` dela
+- Casos de teste: `Testes/casos/comissao/` (um por cenário do M01; o recorte que o servidor devolve
+  vai em `entao.servidor` e é conferido pelo backend) e, para a não regressão dos Históricos que
+  usam a mesma montagem, `Testes/casos/historico/` (saída guardada antes da extração, em
+  `entao.saida`)
 - Busca dos eventos: `GET /projetos/tarefas/relatorio-historico?historicoCompleto=true` →
   `ProjetosDAO.ObterRelatorioHistoricoAsync`; atendimentos em `AtendimentosDAO`.
 - A mesma regra de crédito em SQL, para o ranking do Dashboard: `TarefaSql.CreditoElaboracao`.
