@@ -1,11 +1,18 @@
 {
   "$schema": "../caso.schema.json",
+  "$comentario": "t2: o cadastro tem também a etapa 'Desenvolvimento', reconhecida pelo nome como elaboração; Ana elabora numa e Caio na outra. Sem a COM-06 reduzir as duas a uma, é a COM-10 que escolhe a última.",
   "cenario": "M01-31",
   "regras": [
     "COM-10"
   ],
   "descricao": "a tarefa elaborada por Ana, devolvida e elaborada de novo por Caio é de Caio",
   "dado": {
+    "etapas": {
+      "desenvolvimentoEtapa": {
+        "nome": "Desenvolvimento",
+        "ordem": 2
+      }
+    },
     "tarefas": {
       "t1": {
         "etapa": "concluido",
@@ -62,6 +69,51 @@
             "dataHora": "2026-11-09T10:00:00"
           }
         ]
+      },
+      "t2": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "desenvolvimentoEtapa",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-07T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-07T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-10T10:00:00"
+          }
+        ]
       }
     }
   },
@@ -74,10 +126,14 @@
   },
   "entao": {
     "entram": [
-      "t1"
+      "t1",
+      "t2"
     ],
     "itens": {
       "t1": {
+        "desenvolvedor": "caio"
+      },
+      "t2": {
         "desenvolvedor": "caio"
       }
     },
@@ -85,7 +141,8 @@
       {
         "colaborador": "caio",
         "itens": [
-          "t1"
+          "t1",
+          "t2"
         ]
       }
     ]

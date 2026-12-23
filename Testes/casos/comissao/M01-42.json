@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "A etapa de teste é reconhecida pela flag 'Etapa de Teste', não pelo nome (Dependências do cadastro): o aprovador é o mesmo da tarefa sem a renomeação.",
+  "$comentario": "A etapa de teste é reconhecida pela flag 'Etapa de Teste', não pelo nome (Dependências do cadastro): o aprovador é o mesmo da tarefa sem a renomeação. Beto cronometra 1h na Homologação: o servidor também a reconhece pela flag ao somar o tempo de teste (COM-09).",
   "cenario": "M01-42",
   "regras": [
     "COM-14"
@@ -41,6 +41,16 @@
             "dataHora": "2026-11-04T10:00:00"
           },
           {
+            "tipo": "I",
+            "colaborador": "beto",
+            "dataHora": "2026-11-05T08:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "beto",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
             "tipo": "E",
             "colaborador": "beto",
             "etapa": "concluido",
@@ -59,6 +69,15 @@
     "tipo": "teste"
   },
   "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "minutosElaboracao": 60,
+          "minutosTeste": 60,
+          "elaboracaoIniciadaDesde": 4
+        }
+      }
+    },
     "entram": [
       "t1"
     ],
@@ -90,7 +109,12 @@
             "data": "2026-11-06T10:00:00",
             "observacao": null
           }
-        ]
+        ],
+        "realizado": {
+          "execucao": 60,
+          "teste": 60
+        },
+        "tempos": "Execução: 1h · Teste: 1h"
       }
     },
     "secoes": [

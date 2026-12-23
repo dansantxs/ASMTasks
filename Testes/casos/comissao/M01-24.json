@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Entra na Elaboração com Ana em 03/11 09:00 e é iniciada em 04/11 10:00; Ana a manda para a Aprovação com o cronômetro aberto (F, A, E). O servidor marca a elaboração iniciada a partir do I (índice 2) e soma 6h de execução (do I ao F).",
+  "$comentario": "Entra na Elaboração com Ana em 03/11 09:00 e é iniciada em 04/11 10:00; Ana a manda para a Aprovação com o cronômetro aberto (F, A, E). O servidor marca a elaboração iniciada a partir do I (índice 2) e soma 6h de execução (do I ao F). t2: reservada com Ana e iniciada por ela; o responsável é trocado para Caio dentro da Elaboração (P da troca, ETP-17): o Reservado continua de Ana e a Elaboração é de Caio.",
   "cenario": "M01-24",
   "regras": [
     "COM-08"
@@ -52,6 +52,56 @@
             "dataHora": "2026-11-05T10:00:00"
           }
         ]
+      },
+      "t2": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "P",
+            "observacao": "Troca de colaborador",
+            "dataHora": "2026-11-04T12:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-04T12:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-05T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-05T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T10:00:00"
+          }
+        ]
       }
     }
   },
@@ -68,11 +118,16 @@
         "t1": {
           "minutosElaboracao": 360,
           "elaboracaoIniciadaDesde": 2
+        },
+        "t2": {
+          "minutosElaboracao": 120,
+          "elaboracaoIniciadaDesde": 2
         }
       }
     },
     "entram": [
-      "t1"
+      "t1",
+      "t2"
     ],
     "itens": {
       "t1": {
@@ -106,6 +161,41 @@
             "etapa": "Concluído",
             "colaborador": "beto",
             "data": "2026-11-05T10:00:00",
+            "observacao": null
+          }
+        ]
+      },
+      "t2": {
+        "desenvolvedor": "caio",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-02T08:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Reservado",
+            "colaborador": "ana",
+            "data": "2026-11-03T09:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "caio",
+            "data": "2026-11-04T10:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "data": "2026-11-05T10:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "data": "2026-11-06T10:00:00",
             "observacao": null
           }
         ]

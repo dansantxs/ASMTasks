@@ -173,3 +173,13 @@ cronômetro; o cenário fala só do aprovador).
   mesmo caso.
 - Com mais de um colaborador atribuído, o frontend agora recebe os ids em ordem crescente, como o
   servidor devolve.
+
+## Atualização do orquestrador (23/12)
+
+- **M01-38:** saiu do marco por decisão do Daniel (P7, issue #58).
+- **Reforços do testador:**
+  - M01-31: duas etapas de elaboração. Pega o COM-10 quando a primeira passagem é usada no lugar da última.
+  - M01-24 e M01-25: troca de responsável e volta do teste depois do início (COM-08).
+  - M01-42: cronômetro na etapa de teste renomeada, que confere a soma de minutos de teste no servidor pelo nome.
+  - Os trechos "não é pego" sobre COM-10 e sobre o servidor ficaram superados.
+- **Lacuna que fica:** COM-14, primeira ou última passagem de teste. Não fecha porque `EtapasDAO` só permite uma etapa de teste.
