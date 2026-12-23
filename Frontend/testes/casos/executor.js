@@ -456,14 +456,15 @@ const ACOES = {
 
     const params = regras.parametrosDoKanban(depois);
     const projetosAtivos = regras.projetosAtivosDoKanban(Object.values(cadastro.projetos));
-    const opcoesColaborador = regras
-      .colaboradoresParaFiltro({
-        colaboradores: Object.values(cadastro.colaboradores),
-        tarefas: tarefasDoQuadro(caso, cadastro, params),
-        projetosAtivos,
-        clienteIds: depois.clienteIds,
-      })
-      .map((item) => chaveNoFiltroDeColaborador(cadastro, item.id));
+    const opcoesDeColaborador = (filtrosDoQuadro) =>
+      regras
+        .colaboradoresParaFiltro({
+          colaboradores: Object.values(cadastro.colaboradores),
+          tarefas: tarefasDoQuadro(caso, cadastro, regras.parametrosDoKanban(filtrosDoQuadro)),
+          projetosAtivos,
+          clienteIds: filtrosDoQuadro.clienteIds,
+        })
+        .map((item) => chaveNoFiltroDeColaborador(cadastro, item.id));
     const opcoesCliente = (exibicao) =>
       regras
         .clientesParaFiltro(Object.values(cadastro.clientes), projetosAtivos, exibicao)
@@ -472,7 +473,8 @@ const ACOES = {
     const resultado = {
       filtros: filtrosComChaves(cadastro, depois),
       pedido: pedidoComChaves(cadastro, params),
-      opcoesColaborador,
+      opcoesColaboradorAntes: opcoesDeColaborador(antes),
+      opcoesColaborador: opcoesDeColaborador(depois),
       opcoesCliente: opcoesCliente(exibicaoNomeCliente),
       limparVisivelAntes: regras.temFiltroAtivo(antes, contexto),
       limparVisivel: regras.temFiltroAtivo(depois, contexto),

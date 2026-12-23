@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Edu é um colaborador inativo (personagem só deste caso) com tarefa no cliente Alfa: com o cliente escolhido ele aparece no filtro; sem o cliente, o quadro filtrado por Ana não tem tarefa dele, e ele sai da lista. \"Sem responsável\" volta a aparecer sempre.",
+  "$comentario": "Edu (personagem só deste caso) e Ana estão inativos. Com o cliente Alfa o filtro lista só os responsáveis das tarefas dele, e \"Sem responsável\" porque há uma sem responsável no recorte. Sem o cliente, o quadro filtrado por Ana só tem tarefa dela: Ana, inativa com tarefa no quadro, continua na lista, e Edu sai. Quem faz é Caio, que não é administrador: o \"Limpar filtros\" continua visível só pelo filtro de colaborador.",
   "cenario": "M02-61",
   "regras": [
     "ETP-20"
@@ -16,6 +16,9 @@
       "duda": {
         "nome": "Duda",
         "setor": "comercial"
+      },
+      "ana": {
+        "ativo": false
       },
       "edu": {
         "nome": "Edu",
@@ -54,6 +57,11 @@
         "responsavel": "edu",
         "setor": "desenvolvimento"
       },
+      "tarefaSemResponsavel": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": null
+      },
       "tarefaDuda": {
         "projeto": "projetoBeta",
         "etapa": "analise",
@@ -64,7 +72,7 @@
   },
   "quando": {
     "acao": "filtrarQuadro",
-    "por": "adm",
+    "por": "caio",
     "filtros": {
       "colaboradores": [
         "ana"
@@ -78,6 +86,12 @@
     }
   },
   "entao": {
+    "opcoesColaboradorAntes": [
+      "semResponsavel",
+      "ana",
+      "edu"
+    ],
+    "limparVisivel": true,
     "filtros": {
       "colaboradores": [
         "ana"

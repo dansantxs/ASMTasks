@@ -66,6 +66,7 @@
     "filtrarQuadro": {
       "filtros": "frontend",
       "pedido": "frontend",
+      "opcoesColaboradorAntes": "frontend",
       "opcoesColaborador": "frontend",
       "opcoesCliente": "frontend",
       "limparVisivelAntes": "frontend",

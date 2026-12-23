@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Caio não é administrador: o padrão do filtro de colaborador é só ele. \"limparVisivelAntes\" é o botão com o cliente Alfa escolhido; \"limparVisivel\", depois de limpar.",
+  "$comentario": "Caio não é administrador: o padrão do filtro de colaborador é só ele. Antes de limpar ele tinha escolhido Ana, para o \"volta ao padrão\" ser visto. \"limparVisivelAntes\" é o botão com o cliente Alfa escolhido; \"limparVisivel\", depois de limpar.",
   "cenario": "M02-62",
   "regras": [
     "ETP-20"
@@ -50,6 +50,9 @@
     "acao": "filtrarQuadro",
     "por": "caio",
     "filtros": {
+      "colaboradores": [
+        "ana"
+      ],
       "clientes": [
         "alfa"
       ]

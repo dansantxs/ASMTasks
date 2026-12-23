@@ -148,3 +148,14 @@ M02a; os do M01 já o pegam no recorte implícito).
 - O `useUsuarioAtual` carrega o usuário por React Query; o `useState` dos filtros usa o valor da
   primeira renderização, como antes da extração. Sem mudança.
 - Trocar os filtros continua limpando a seleção do quadro (`chaveFiltros`), como hoje.
+
+## Atualização do orquestrador (23/12)
+
+- **"Não pegas":** as duas mutações agora são pegas. O testador reforçou os casos:
+  - M02-65: Gama, cliente só com projeto concluído, e Delta, cliente sem projeto.
+  - M02-61: Ana inativa, com tarefa no quadro.
+- **Outros reforços do testador:**
+  - "Sem responsável" dentro do recorte de cliente, com a parte nova `opcoesColaboradorAntes` (M02-61).
+  - `limparVisivel` em M02-61 e M02-65.
+  - Escolha de Ana antes de limpar (M02-62).
+- **Projeto inativo** (`projetos.ativo`) segue sem caso. O design o coloca no M02b.

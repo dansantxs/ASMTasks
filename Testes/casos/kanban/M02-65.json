@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Nome do cliente conforme a configuração \"Exibição do nome do cliente\" (utils/nomeCliente.js). O filtro de Cliente lista os clientes com projeto ativo, em ordem alfabética: Alfa e o cliente do cadastro padrão. A variação gera de novo a lista com a configuração em razão social.",
+  "$comentario": "Nome do cliente conforme a configuração \"Exibição do nome do cliente\" (utils/nomeCliente.js). O filtro de Cliente lista os clientes com projeto ativo, em ordem alfabética: Alfa e o cliente do cadastro padrão. Gama (só com projeto concluído) e Delta (sem projeto) não entram. Adm abre filtrado por si, então o \"Limpar filtros\" aparece mesmo sem cliente. A variação gera de novo a lista com a configuração em razão social.",
   "cenario": "M02-65",
   "regras": [
     "ETP-20"
@@ -11,12 +11,23 @@
       "alfa": {
         "nome": "Alfa Comércio Ltda",
         "nomeFantasia": "Alfa"
+      },
+      "gama": {
+        "nome": "Gama"
+      },
+      "delta": {
+        "nome": "Delta"
       }
     },
     "projetos": {
       "projetoAlfa": {
         "titulo": "Projeto Alfa",
         "cliente": "alfa"
+      },
+      "projetoGama": {
+        "titulo": "Projeto Gama",
+        "cliente": "gama",
+        "concluido": true
       }
     }
   },
@@ -31,6 +42,7 @@
     ]
   },
   "entao": {
+    "limparVisivel": true,
     "opcoesCliente": [
       {
         "cliente": "alfa",
