@@ -8,6 +8,22 @@
       "paraConfirmarAtendimento": "frontend",
       "servidor": "backend"
     },
+    "carregarKanban": {
+      "reservadas": "frontend",
+      "servidor": "backend"
+    },
+    "iniciar": {
+      "erro": "backend",
+      "tarefa": "backend",
+      "tarefas": "backend",
+      "historico": "backend"
+    },
+    "pausar": {
+      "erro": "backend",
+      "tarefa": "backend",
+      "tarefas": "backend",
+      "historico": "backend"
+    },
     "mover": {
       "erro": "backend",
       "tarefa": "backend",

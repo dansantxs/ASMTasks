@@ -1,0 +1,30 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-98",
+  "regras": [
+    "ETP-12"
+  ],
+  "descricao": "Caio não pausa a tarefa de Ana em andamento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "pausar",
+    "por": "caio",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": "Apenas o responsável ou um administrador pode pausar esta tarefa.",
+    "tarefa": {
+      "cronometroAberto": true
+    },
+    "historico": []
+  }
+}

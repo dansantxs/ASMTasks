@@ -19,8 +19,12 @@ namespace API.Testes.Infra
         public const string Mover = "mover";
         public const string TrocarResponsavel = "trocarResponsavel";
         public const string Arrastar = "arrastar";
+        public const string CarregarKanban = "carregarKanban";
+        public const string Iniciar = "iniciar";
+        public const string Pausar = "pausar";
 
-        public static readonly IReadOnlySet<string> Acoes = new HashSet<string> { Mover, TrocarResponsavel, Arrastar };
+        public static readonly IReadOnlySet<string> Acoes =
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar };
 
         /// <summary>Quem lê o estado antes e depois da ação (a leitura não depende de permissão): adm, se o caso o tem.</summary>
         private static string LeitorDe(CadastroMontado cadastro) =>
@@ -32,15 +36,20 @@ namespace API.Testes.Infra
         {
             return caso.Acao switch
             {
-                Mover or TrocarResponsavel => await AlterarTarefaAsync(caso, cadastro, clientePara, cancelamento),
-                Arrastar => new JsonObject { ["servidor"] = await RecorteDoKanbanAsync(cadastro, clientePara(LeitorDe(cadastro)), cancelamento) },
+                Mover or TrocarResponsavel or Iniciar or Pausar => await AlterarTarefaAsync(caso, cadastro, clientePara, cancelamento),
+                // ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
+                Arrastar or CarregarKanban => new JsonObject
+                {
+                    ["servidor"] = await RecorteDoKanbanAsync(cadastro,
+                        clientePara(Texto(caso.Quando, "por") ?? LeitorDe(cadastro)), cancelamento)
+                },
                 _ => throw new InvalidOperationException($"A ação \"{caso.Acao}\" não tem executor no backend.")
             };
         }
 
         /// <summary>
         /// Recorte implícito do servidor (ADR 0002, item 8) para as ações que partem do Kanban
-        /// (`arrastar`): as tarefas do `dado` de projetos não concluídos, com etapa, responsável e setor
+        /// (`arrastar`, `carregarKanban`): as tarefas do `dado` de projetos não concluídos, com etapa, responsável e setor
         /// do próprio `dado`. É o que o executor do frontend usa como entrada.
         /// </summary>
         public static JsonObject RecorteImplicito(Caso caso)
@@ -64,8 +73,9 @@ namespace API.Testes.Infra
             return new JsonObject { ["tarefas"] = tarefas };
         }
 
-        // ETP-03, ETP-04, ETP-05, ETP-13, ETP-15 (mover) e ETP-17 (trocarResponsavel): o pedido que a
-        // tela envia, e o estado da tarefa, o histórico dela e o do projeto depois do pedido.
+        // ETP-03, ETP-04, ETP-05, ETP-13, ETP-15 (mover), ETP-17 (trocarResponsavel), ETP-11 e ETP-14
+        // (iniciar) e ETP-12 (pausar): o pedido que a tela envia, e o estado da tarefa, o das outras
+        // tarefas do caso, o histórico da tarefa e o do projeto depois do pedido.
         private static async Task<JsonObject> AlterarTarefaAsync(Caso caso, CadastroMontado cadastro,
             Func<string, HttpClient> clientePara, CancellationToken cancelamento)
         {
@@ -76,10 +86,13 @@ namespace API.Testes.Infra
             var projetoId = cadastro.Projetos[cadastro.ProjetoDaTarefa[chaveTarefa]];
 
             // Sem `responsavel` no quando, vai o responsável atual (o que o diálogo sugere nas demais etapas, ETP-06).
-            var chaveResponsavel = quando.ContainsKey("responsavel")
-                ? Texto(quando, "responsavel")
-                : (caso.Dado["tarefas"]?[chaveTarefa] as JsonObject)?["responsavel"]?.GetValue<string>();
-            int? responsavelId = chaveResponsavel == null ? null : cadastro.Colaborador(chaveResponsavel).Id;
+            int? ResponsavelPedido()
+            {
+                var chaveResponsavel = quando.ContainsKey("responsavel")
+                    ? Texto(quando, "responsavel")
+                    : (caso.Dado["tarefas"]?[chaveTarefa] as JsonObject)?["responsavel"]?.GetValue<string>();
+                return chaveResponsavel == null ? null : cadastro.Colaborador(chaveResponsavel).Id;
+            }
 
             var leitor = clientePara(LeitorDe(cadastro));
             var historicoAntes = IdsDe(await LerListaAsync(leitor, $"/api/projetos/tarefas/{tarefaId}/historico", cancelamento));
@@ -93,12 +106,23 @@ namespace API.Testes.Infra
                 var para = Texto(quando, "para");
                 int? etapaId = para == null ? null : cadastro.IdDaEtapa(para);
                 resposta = await clientePara(por).PutAsJsonAsync($"/api/projetos/tarefas/{tarefaId}/etapa",
-                    new { etapaId, colaboradorResponsavelId = responsavelId }, cancelamento);
+                    new { etapaId, colaboradorResponsavelId = ResponsavelPedido() }, cancelamento);
+            }
+            else if (caso.Acao == TrocarResponsavel)
+            {
+                resposta = await clientePara(por).PutAsJsonAsync($"/api/projetos/tarefas/{tarefaId}/colaborador",
+                    new { colaboradorResponsavelId = ResponsavelPedido() }, cancelamento);
+            }
+            else if (caso.Acao == Iniciar)
+            {
+                // Como a tela (iniciarTarefa): POST sem corpo.
+                resposta = await clientePara(por).PostAsync($"/api/projetos/tarefas/{tarefaId}/iniciar", null, cancelamento);
             }
             else
             {
-                resposta = await clientePara(por).PutAsJsonAsync($"/api/projetos/tarefas/{tarefaId}/colaborador",
-                    new { colaboradorResponsavelId = responsavelId }, cancelamento);
+                // Como a tela (pausarTarefa): POST com { observacao }, null sem observação.
+                resposta = await clientePara(por).PostAsJsonAsync($"/api/projetos/tarefas/{tarefaId}/pausar",
+                    new { observacao = Texto(quando, "observacao") }, cancelamento);
             }
 
             var resultado = new JsonObject { ["erro"] = await ErroDaRespostaAsync(resposta, cancelamento) };
@@ -108,13 +132,17 @@ namespace API.Testes.Infra
                 .OfType<JsonObject>()
                 .FirstOrDefault(t => t["id"]?.GetValue<int>() == tarefaId)
                 ?? throw new InvalidOperationException($"GET api/projetos/{projetoId} não trouxe a tarefa {chaveTarefa}.");
-            resultado["tarefa"] = new JsonObject
+            resultado["tarefa"] = EstadoDaTarefa(tarefa, cadastro);
+
+            // Todas as tarefas do caso depois do pedido (ex.: ETP-14, a outra tarefa continua em andamento).
+            var tarefas = new JsonObject();
+            foreach (var idDoProjeto in cadastro.Projetos.Values)
             {
-                ["etapa"] = cadastro.ChaveDaEtapa(Inteiro(tarefa, "etapaId")),
-                ["responsavel"] = cadastro.ChaveDoColaborador(Inteiro(tarefa, "colaboradorResponsavelId")),
-                // ETP-10: "Em andamento" é exatamente o cronômetro aberto (DataHoraInicio preenchida, TarefaSql.StatusAtual).
-                ["cronometroAberto"] = tarefa["statusAtual"]?.GetValue<string>() == "Em andamento"
-            };
+                var doProjeto = idDoProjeto == projetoId ? projeto : await LerObjetoAsync(leitor, $"/api/projetos/{idDoProjeto}", cancelamento);
+                foreach (var t in (doProjeto["tarefas"] as JsonArray ?? []).OfType<JsonObject>())
+                    tarefas[cadastro.ChaveDaTarefa(Inteiro(t, "id"))!] = EstadoDaTarefa(t, cadastro);
+            }
+            resultado["tarefas"] = tarefas;
 
             // O histórico da tarefa volta do mais novo para o mais antigo; aqui vai na ordem em que foi gravado.
             var novos = (await LerListaAsync(leitor, $"/api/projetos/tarefas/{tarefaId}/historico", cancelamento))
@@ -144,7 +172,20 @@ namespace API.Testes.Infra
             return resultado;
         }
 
-        /// <summary>As tarefas que GET api/projetos/kanban devolve, com as chaves do caso.</summary>
+        /// <summary>Etapa, responsável e cronômetro de uma tarefa de GET api/projetos/{id}, com as chaves do caso.</summary>
+        private static JsonObject EstadoDaTarefa(JsonObject tarefa, CadastroMontado cadastro) => new()
+        {
+            ["etapa"] = cadastro.ChaveDaEtapa(Inteiro(tarefa, "etapaId")),
+            ["responsavel"] = cadastro.ChaveDoColaborador(Inteiro(tarefa, "colaboradorResponsavelId")),
+            // ETP-10: "Em andamento" é exatamente o cronômetro aberto (DataHoraInicio preenchida, TarefaSql.StatusAtual).
+            ["cronometroAberto"] = tarefa["statusAtual"]?.GetValue<string>() == "Em andamento"
+        };
+
+        /// <summary>
+        /// As tarefas que GET api/projetos/kanban devolve, com as chaves do caso, e o que o servidor calcula
+        /// para a tela (D8): `statusAtual` (ETP-10, TarefaSql.StatusAtual) e `elaboracaoJaIniciada`
+        /// (ETP-09, TarefaSql.ElaboracaoJaIniciada).
+        /// </summary>
         private static async Task<JsonObject> RecorteDoKanbanAsync(CadastroMontado cadastro, HttpClient cliente,
             CancellationToken cancelamento)
         {
@@ -155,7 +196,9 @@ namespace API.Testes.Infra
                 {
                     ["etapa"] = cadastro.ChaveDaEtapa(Inteiro(t, "etapaId")),
                     ["responsavel"] = cadastro.ChaveDoColaborador(Inteiro(t, "colaboradorResponsavelId")),
-                    ["setor"] = cadastro.ChaveDoSetor(Inteiro(t, "setorId"))
+                    ["setor"] = cadastro.ChaveDoSetor(Inteiro(t, "setorId")),
+                    ["statusAtual"] = t["statusAtual"]?.GetValue<string>(),
+                    ["elaboracaoJaIniciada"] = t["elaboracaoJaIniciada"]?.GetValue<bool>()
                 };
             }
             return new JsonObject { ["tarefas"] = tarefas };

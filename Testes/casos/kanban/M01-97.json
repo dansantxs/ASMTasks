@@ -1,0 +1,29 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-97",
+  "regras": [
+    "ETP-12"
+  ],
+  "descricao": "Ana não pausa a tarefa que não está em andamento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "pausar",
+    "por": "ana",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": "Esta tarefa não está em andamento.",
+    "tarefa": {
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

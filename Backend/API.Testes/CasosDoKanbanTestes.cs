@@ -5,8 +5,9 @@ namespace API.Testes
 {
     /// <summary>
     /// Casos de Testes/casos/kanban que o backend confere (ADR 0002, item 7): mover, trocar o
-    /// responsável (ETP-03, ETP-04, ETP-05, ETP-13, ETP-15, ETP-17) e o recorte do Kanban que o
-    /// frontend usa no arrastar (item 8). Um teste por caso, com o nome do caso (item 9). Precisam
+    /// responsável (ETP-03, ETP-04, ETP-05, ETP-13, ETP-15, ETP-17), iniciar e pausar (ETP-11,
+    /// ETP-12, ETP-14) e o recorte do Kanban que o frontend usa no arrastar e no carregarKanban,
+    /// com o status e o Reservado que o servidor calcula (ETP-09, ETP-10; item 8). Um teste por caso, com o nome do caso (item 9). Precisam
     /// do Docker (ou de ASMTASKS_TESTES_SQL).
     /// </summary>
     [Collection(ColecaoDoBanco.Nome)]

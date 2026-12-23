@@ -1,0 +1,56 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-90",
+  "regras": [
+    "ETP-10"
+  ],
+  "descricao": "Tarefa pausada na Análise e movida para a Elaboração sem novo início tem o status Ociosa",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T11:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T12:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "ana"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "statusAtual": "Ociosa"
+        }
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, CheckCircle2 } from 'lucide-react';
 import { cn } from '../../../../components/ui/form/utils';
-import { ROTULO_RESERVADO, ehEtapaElaboracao, ehReservado } from '../../../../utils/situacaoTarefa';
+import { faixasDaColuna } from '../../../../utils/situacaoTarefa';
 import CartaoTarefa from './CartaoTarefa';
 import { nomeClienteDaTarefa } from '../../../../utils/nomeCliente';
 import { podeMoverTarefa } from '../utils/regrasMover';
@@ -13,15 +13,12 @@ import { podeMoverTarefa } from '../utils/regrasMover';
 function ColunaKanban({ etapaId, titulo, tarefas, ehAdmin, colaboradorLogadoId, isAtendimento, isEtapaFinal, onVisualizarTarefa, exibicaoNomeCliente = 'razaoSocial', selecionadas, onAlternarSelecao }) {
   const podeReordenar = ehAdmin && !isAtendimento && !isEtapaFinal;
 
-  // Na etapa de elaboração, o que alguém vai fazer (Reservado) fica separado do que já começou.
-  // A ordem de cada faixa é a mesma da coluna, que já chega ordenada.
-  const faixas = useMemo(() => {
-    if (isAtendimento || !ehEtapaElaboracao(titulo)) return null;
-    return [
-      { chave: 'reservado', titulo: ROTULO_RESERVADO, tarefas: tarefas.filter((t) => ehReservado(titulo, t.elaboracaoJaIniciada)) },
-      { chave: 'em-elaboracao', titulo: 'Em elaboração', tarefas: tarefas.filter((t) => !ehReservado(titulo, t.elaboracaoJaIniciada)) },
-    ];
-  }, [isAtendimento, titulo, tarefas]);
+  // ETP-09: na etapa de elaboração, o que alguém vai fazer (Reservado) fica separado do que já
+  // começou. A ordem de cada faixa é a mesma da coluna, que já chega ordenada.
+  const faixas = useMemo(
+    () => faixasDaColuna({ titulo, tarefas, isAtendimento }),
+    [isAtendimento, titulo, tarefas]
+  );
 
   const renderizarCartao = (tarefa) => (
     <CartaoTarefa

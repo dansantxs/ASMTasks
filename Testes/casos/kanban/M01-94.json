@@ -1,0 +1,31 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-94",
+  "regras": [
+    "ETP-11"
+  ],
+  "descricao": "Caio não inicia a tarefa de Ana",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "iniciar",
+    "por": "caio",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": "Apenas o responsável ou um administrador pode iniciar esta tarefa.",
+    "tarefa": {
+      "etapa": "analise",
+      "responsavel": "ana",
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

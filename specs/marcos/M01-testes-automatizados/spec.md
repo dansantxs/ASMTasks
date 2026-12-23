@@ -178,21 +178,21 @@ regras próprias desses relatórios não são verificadas aqui.
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-85 | Tarefa na Elaboração que nunca foi iniciada | O Kanban é carregado | A tarefa aparece como Reservada (ETP-09) | — |
-| M01-86 | Tarefa iniciada na Elaboração, enviada à Aprovação e devolvida à Elaboração | O Kanban é carregado | A tarefa não aparece como Reservada (ETP-09) | — |
-| M01-87 | A etapa "Elaboração" renomeada para "Programação"; tarefa nela, nunca iniciada | O Kanban é carregado | A tarefa não aparece como Reservada, sem erro ("Dependências do cadastro") | — |
-| M01-88 | Tarefa com cronômetro aberto | O Kanban é carregado | Status "Em andamento" (ETP-10) | — |
-| M01-89 | Tarefa pausada depois da última mudança de etapa | O Kanban é carregado | Status "Pausada" (ETP-10) | — |
-| M01-90 | Tarefa pausada na Análise e depois movida para a Elaboração, sem novo início | O Kanban é carregado | Status "Ociosa" (ETP-10) | — |
-| M01-91 | Tarefa no Atendimento | Adm tenta iniciá-la | O início é recusado com "Não é possível iniciar uma tarefa que está em Atendimento." (ETP-11) | — |
-| M01-92 | Tarefa na Análise sem responsável | Adm tenta iniciá-la | O início é recusado com "Não é possível iniciar uma tarefa sem responsável." (ETP-11) | — |
-| M01-93 | Tarefa de Ana já em andamento | Ana tenta iniciá-la de novo | O início é recusado com "Esta tarefa já foi iniciada." (ETP-11) | — |
-| M01-94 | Tarefa na Análise com Ana | Caio, que não é administrador, tenta iniciá-la | O início é recusado com "Apenas o responsável ou um administrador pode iniciar esta tarefa." e nada é gravado (ETP-11) | — |
-| M01-95 | Tarefa na Análise com Ana, sem outra tarefa de Ana em andamento | Adm a inicia | O cronômetro abre e o histórico ganha um `I` com a etapa Análise (ETP-11) | — |
-| M01-96 | Ana com a tarefa X em andamento | Ana tenta iniciar a tarefa Y, também dela | O início é recusado com "O responsável já possui outra tarefa em andamento. Pause-a antes de iniciar esta." e X continua em andamento (ETP-14) | — |
-| M01-97 | Tarefa de Ana que não está em andamento | Ana tenta pausá-la | A pausa é recusada com "Esta tarefa não está em andamento." (ETP-12) | — |
-| M01-98 | Tarefa de Ana em andamento | Caio, que não é administrador, tenta pausá-la | A pausa é recusada com "Apenas o responsável ou um administrador pode pausar esta tarefa.", e a tarefa continua em andamento (ETP-12) | — |
-| M01-99 | Tarefa de Ana em andamento | Ana a pausa | O cronômetro fecha e o histórico ganha um `P` (ETP-12) | — |
+| M01-85 | Tarefa na Elaboração que nunca foi iniciada | O Kanban é carregado | A tarefa aparece como Reservada (ETP-09) | `backend + frontend · Testes/casos/kanban/M01-85.json` |
+| M01-86 | Tarefa iniciada na Elaboração, enviada à Aprovação e devolvida à Elaboração | O Kanban é carregado | A tarefa não aparece como Reservada (ETP-09) | `backend + frontend · Testes/casos/kanban/M01-86.json` |
+| M01-87 | A etapa "Elaboração" renomeada para "Programação"; tarefa nela, nunca iniciada | O Kanban é carregado | A tarefa não aparece como Reservada, sem erro ("Dependências do cadastro") | `backend + frontend · Testes/casos/kanban/M01-87.json` |
+| M01-88 | Tarefa com cronômetro aberto | O Kanban é carregado | Status "Em andamento" (ETP-10) | `backend · Testes/casos/kanban/M01-88.json` |
+| M01-89 | Tarefa pausada depois da última mudança de etapa | O Kanban é carregado | Status "Pausada" (ETP-10) | `backend · Testes/casos/kanban/M01-89.json` |
+| M01-90 | Tarefa pausada na Análise e depois movida para a Elaboração, sem novo início | O Kanban é carregado | Status "Ociosa" (ETP-10) | `backend · Testes/casos/kanban/M01-90.json` |
+| M01-91 | Tarefa no Atendimento | Adm tenta iniciá-la | O início é recusado com "Não é possível iniciar uma tarefa que está em Atendimento." (ETP-11) | `backend · Testes/casos/kanban/M01-91.json` |
+| M01-92 | Tarefa na Análise sem responsável | Adm tenta iniciá-la | O início é recusado com "Não é possível iniciar uma tarefa sem responsável." (ETP-11) | `backend · Testes/casos/kanban/M01-92.json` |
+| M01-93 | Tarefa de Ana já em andamento | Ana tenta iniciá-la de novo | O início é recusado com "Esta tarefa já foi iniciada." (ETP-11) | `backend · Testes/casos/kanban/M01-93.json` |
+| M01-94 | Tarefa na Análise com Ana | Caio, que não é administrador, tenta iniciá-la | O início é recusado com "Apenas o responsável ou um administrador pode iniciar esta tarefa." e nada é gravado (ETP-11) | `backend · Testes/casos/kanban/M01-94.json` |
+| M01-95 | Tarefa na Análise com Ana, sem outra tarefa de Ana em andamento | Adm a inicia | O cronômetro abre e o histórico ganha um `I` com a etapa Análise (ETP-11) | `backend · Testes/casos/kanban/M01-95.json` |
+| M01-96 | Ana com a tarefa X em andamento | Ana tenta iniciar a tarefa Y, também dela | O início é recusado com "O responsável já possui outra tarefa em andamento. Pause-a antes de iniciar esta." e X continua em andamento (ETP-14) | `backend · Testes/casos/kanban/M01-96.json` |
+| M01-97 | Tarefa de Ana que não está em andamento | Ana tenta pausá-la | A pausa é recusada com "Esta tarefa não está em andamento." (ETP-12) | `backend · Testes/casos/kanban/M01-97.json` |
+| M01-98 | Tarefa de Ana em andamento | Caio, que não é administrador, tenta pausá-la | A pausa é recusada com "Apenas o responsável ou um administrador pode pausar esta tarefa.", e a tarefa continua em andamento (ETP-12) | `backend · Testes/casos/kanban/M01-98.json` |
+| M01-99 | Tarefa de Ana em andamento | Ana a pausa | O cronômetro fecha e o histórico ganha um `P` (ETP-12) | `backend · Testes/casos/kanban/M01-99.json` |
 
 **Conclusão do projeto (M01b)**
 
