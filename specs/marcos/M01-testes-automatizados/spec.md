@@ -78,32 +78,32 @@ regras próprias desses relatórios não são verificadas aqui.
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-22 | Tarefa que passou duas vezes pela Elaboração (Ana, depois Caio) | O item é montado | Aparece uma linha de Elaboração só, a da passagem de Caio (COM-06) | — |
-| M01-23 | Tarefa cadastrada por Beto em 01/11 08:00 | O item é montado | A primeira linha é "Atendimento", com Beto e 01/11 08:00 (COM-07) | — |
-| M01-24 | Tarefa que entrou na Elaboração com Ana em 03/11 09:00 e foi iniciada em 04/11 10:00 | O item é montado | Há uma linha "Reservado" de 03/11 09:00 a 04/11 10:00, e a linha de Elaboração conta a partir de 04/11 10:00 (COM-08) | — |
-| M01-25 | A mesma tarefa de M01-24, pausada em 04/11 12:00 e reiniciada em 05/11 08:00 | O item é montado | Continua havendo uma linha "Reservado" só, a do primeiro início (COM-08) | — |
-| M01-26 | Tarefa com tempo previsto de execução de 2 horas e de teste de 30 minutos no cadastro | O item é montado | O previsto de execução é 2h e o de teste 30min, vindos do cadastro (COM-09) | — |
-| M01-27 | Tarefa sem tempo previsto no cadastro | O item é montado | O previsto é zero e não aparece no item (COM-09) | — |
-| M01-28 | Tarefa com 2h de cronômetro em outubro e 1h em novembro, concluída em novembro | O relatório de novembro é gerado | O tempo realizado de execução é 3h (COM-09) | — |
-| M01-29 | Tarefa com 3h de cronômetro, das quais 1h com a tarefa na Aprovação | O relatório é gerado | O realizado de execução é 3h e o de teste é 1h (COM-09) | — |
-| M01-30 | Atendimento concluído em novembro | O item é montado | O item não tem tempo previsto nem realizado (COM-09) | — |
+| M01-22 | Tarefa que passou duas vezes pela Elaboração (Ana, depois Caio) | O item é montado | Aparece uma linha de Elaboração só, a da passagem de Caio (COM-06) | `backend + frontend · Testes/casos/comissao/M01-22.json` |
+| M01-23 | Tarefa cadastrada por Beto em 01/11 08:00 | O item é montado | A primeira linha é "Atendimento", com Beto e 01/11 08:00 (COM-07) | `backend + frontend · Testes/casos/comissao/M01-23.json` |
+| M01-24 | Tarefa que entrou na Elaboração com Ana em 03/11 09:00 e foi iniciada em 04/11 10:00 | O item é montado | Há uma linha "Reservado" de 03/11 09:00 a 04/11 10:00, e a linha de Elaboração conta a partir de 04/11 10:00 (COM-08) | `backend + frontend · Testes/casos/comissao/M01-24.json` |
+| M01-25 | A mesma tarefa de M01-24, pausada em 04/11 12:00 e reiniciada em 05/11 08:00 | O item é montado | Continua havendo uma linha "Reservado" só, a do primeiro início (COM-08) | `backend + frontend · Testes/casos/comissao/M01-25.json` |
+| M01-26 | Tarefa com tempo previsto de execução de 2 horas e de teste de 30 minutos no cadastro | O item é montado | O previsto de execução é 2h e o de teste 30min, vindos do cadastro (COM-09) | `backend + frontend · Testes/casos/comissao/M01-26.json` |
+| M01-27 | Tarefa sem tempo previsto no cadastro | O item é montado | O previsto é zero e não aparece no item (COM-09) | `backend + frontend · Testes/casos/comissao/M01-27.json` |
+| M01-28 | Tarefa com 2h de cronômetro em outubro e 1h em novembro, concluída em novembro | O relatório de novembro é gerado | O tempo realizado de execução é 3h (COM-09) | `backend + frontend · Testes/casos/comissao/M01-28.json` |
+| M01-29 | Tarefa com 3h de cronômetro, das quais 1h com a tarefa na Aprovação | O relatório é gerado | O realizado de execução é 3h e o de teste é 1h (COM-09) | `backend + frontend · Testes/casos/comissao/M01-29.json` |
+| M01-30 | Atendimento concluído em novembro | O item é montado | O item não tem tempo previsto nem realizado (COM-09) | `backend + frontend · Testes/casos/comissao/M01-30.json` |
 
 **Crédito (M01f)**
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M01-31 | Tarefa elaborada por Ana, devolvida da Aprovação e elaborada de novo por Caio | O crédito é calculado | O desenvolvedor é Caio (COM-10) | — |
-| M01-32 | Tarefa elaborada por Ana e, depois, com uma passagem pela Elaboração sem responsável | O crédito é calculado | O desenvolvedor é Ana: a passagem sem responsável não conta (COM-10) | — |
-| M01-33 | Tarefa que foi de Análise (Caio) direto para Concluído (Beto) | O crédito é calculado | O desenvolvedor é Caio, e o item ganha uma linha de Elaboração com "Sem passagem pela elaboração — creditado pela etapa Análise", antes da linha de Concluído (COM-11) | — |
-| M01-34 | Tarefa que foi de Atendimento direto para Concluído, com Beto como responsável na final | O crédito é calculado | O desenvolvedor é Beto (COM-11, item 2) | — |
-| M01-35 | A etapa "Elaboração" renomeada para "Programação"; tarefa elaborada por Ana nessa etapa, testada por Beto e concluída | O relatório é gerado | O crédito cai na regra COM-11 e vai para Beto (a passagem mais recente que não é a final é a Aprovação), o item ganha a observação "Sem passagem pela elaboração — creditado pela etapa Aprovação", a linha "Reservado" some, e nenhum erro aparece ("Dependências do cadastro") | — |
-| M01-36 | Atendimento concluído por Bia | O crédito é calculado | O desenvolvedor é Bia (COM-12) | — |
-| M01-37 | Atendimento sem registro de quem concluiu, com o evento de conclusão disparado por Beto | O crédito é calculado | O desenvolvedor é Beto (COM-12) | — |
+| M01-31 | Tarefa elaborada por Ana, devolvida da Aprovação e elaborada de novo por Caio | O crédito é calculado | O desenvolvedor é Caio (COM-10) | `backend + frontend · Testes/casos/comissao/M01-31.json` |
+| M01-32 | Tarefa elaborada por Ana e, depois, com uma passagem pela Elaboração sem responsável | O crédito é calculado | O desenvolvedor é Ana: a passagem sem responsável não conta (COM-10) | `backend + frontend · Testes/casos/comissao/M01-32.json` |
+| M01-33 | Tarefa que foi de Análise (Caio) direto para Concluído (Beto) | O crédito é calculado | O desenvolvedor é Caio, e o item ganha uma linha de Elaboração com "Sem passagem pela elaboração — creditado pela etapa Análise", antes da linha de Concluído (COM-11) | `backend + frontend · Testes/casos/comissao/M01-33.json` |
+| M01-34 | Tarefa que foi de Atendimento direto para Concluído, com Beto como responsável na final | O crédito é calculado | O desenvolvedor é Beto (COM-11, item 2) | `backend + frontend · Testes/casos/comissao/M01-34.json` |
+| M01-35 | A etapa "Elaboração" renomeada para "Programação"; tarefa elaborada por Ana nessa etapa, testada por Beto e concluída | O relatório é gerado | O crédito cai na regra COM-11 e vai para Beto (a passagem mais recente que não é a final é a Aprovação), o item ganha a observação "Sem passagem pela elaboração — creditado pela etapa Aprovação", a linha "Reservado" some, e nenhum erro aparece ("Dependências do cadastro") | `backend + frontend · Testes/casos/comissao/M01-35.json` |
+| M01-36 | Atendimento concluído por Bia | O crédito é calculado | O desenvolvedor é Bia (COM-12) | `backend + frontend · Testes/casos/comissao/M01-36.json` |
+| M01-37 | Atendimento sem registro de quem concluiu, com o evento de conclusão disparado por Beto | O crédito é calculado | O desenvolvedor é Beto (COM-12) | `backend + frontend · Testes/casos/comissao/M01-37.json` |
 | M01-38 | Atendimento sem registro de quem concluiu nem de quem disparou a conclusão, atribuído a Caio e depois a Ana | O crédito é calculado | O desenvolvedor é Caio, o primeiro atribuído (COM-12) | — |
-| M01-39 | Tarefa lançada e testada por Beto e elaborada por Ana | O Resumo por elaboração é gerado | A tarefa conta só para Ana; Beto não ganha item por ter lançado ou testado (COM-13) | — |
-| M01-40 | Tarefa testada por Beto, devolvida e testada de novo por Bia | O aprovador é calculado | O aprovador é Bia (COM-14) | — |
-| M01-41 | Tarefas e atendimentos concluídos em novembro | O relatório é gerado com o tipo "Aprovação" | Só tarefas aparecem, agrupadas pelo aprovador (COM-15) | — |
-| M01-42 | A etapa "Aprovação" renomeada para "Homologação", mantendo a flag "Etapa de Teste" | O relatório é gerado com o tipo "Aprovação" | O aprovador continua o mesmo de antes da renomeação ("Dependências do cadastro") | — |
+| M01-39 | Tarefa lançada e testada por Beto e elaborada por Ana | O Resumo por elaboração é gerado | A tarefa conta só para Ana; Beto não ganha item por ter lançado ou testado (COM-13) | `backend + frontend · Testes/casos/comissao/M01-39.json` |
+| M01-40 | Tarefa testada por Beto, devolvida e testada de novo por Bia | O aprovador é calculado | O aprovador é Bia (COM-14) | `backend + frontend · Testes/casos/comissao/M01-40.json` |
+| M01-41 | Tarefas e atendimentos concluídos em novembro | O relatório é gerado com o tipo "Aprovação" | Só tarefas aparecem, agrupadas pelo aprovador (COM-15) | `backend + frontend · Testes/casos/comissao/M01-41.json` |
+| M01-42 | A etapa "Aprovação" renomeada para "Homologação", mantendo a flag "Etapa de Teste" | O relatório é gerado com o tipo "Aprovação" | O aprovador continua o mesmo de antes da renomeação ("Dependências do cadastro") | `backend + frontend · Testes/casos/comissao/M01-42.json` |
 
 **Filtros e visões (M01g)**
 

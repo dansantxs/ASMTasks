@@ -1,0 +1,76 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Sai do Atendimento (sem responsável) direto para o Concluído com Beto: a única passagem com responsável é a da final (COM-11, item 2).",
+  "cenario": "M01-34",
+  "regras": [
+    "COM-11"
+  ],
+  "descricao": "a tarefa que foi do Atendimento direto para o Concluído é creditada a Beto, o responsável na final",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "concluido",
+            "dataHora": "2026-11-03T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "t1"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "beto",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-02T08:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "beto",
+            "data": "2026-11-03T10:00:00",
+            "observacao": "Sem passagem pela elaboração — creditado pela etapa Concluído"
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "data": "2026-11-03T10:00:00",
+            "observacao": null
+          }
+        ]
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "beto",
+        "itens": [
+          "t1"
+        ]
+      }
+    ]
+  }
+}

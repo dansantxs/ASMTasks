@@ -1,0 +1,55 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-30",
+  "regras": [
+    "COM-09"
+  ],
+  "descricao": "o atendimento concluído não tem tempo previsto nem realizado",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "status": "R",
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-11-10T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-10T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "a1"
+    ],
+    "itens": {
+      "a1": {
+        "tipo": "atendimento",
+        "previsto": {
+          "execucao": 0,
+          "teste": 0
+        },
+        "realizado": {
+          "execucao": 0,
+          "teste": 0
+        },
+        "tempos": null
+      }
+    }
+  }
+}

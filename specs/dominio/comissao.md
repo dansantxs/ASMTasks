@@ -134,13 +134,22 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 
 ## Perguntas em aberto
 
-Nenhuma.
+- **COM-12, item 3 (primeiro colaborador atribuído), achado no M01f.** O último passo de COM-12 não
+  é alcançável hoje, e a ordem que ele usa não é a de atribuição:
+  - `AtendimentoHistoricoStatus.ColaboradorId` é NOT NULL, e `historico-acoes` faz INNER JOIN com
+    `Colaborador`: todo evento de conclusão traz quem o disparou. Na tela (`montarItensAgrupados`),
+    quem concluiu cai no colaborador do evento, e o "primeiro atribuído" só seria usado com um
+    evento sem colaborador, que o servidor não devolve.
+  - `AtendimentoColaborador` não guarda a ordem de atribuição: `ObterColaboradoresIdsAsync` devolve
+    os atribuídos por `ColaboradorId`. O "primeiro atribuído" é o de menor id.
+  - Cenário afetado: M01-38 (sem caso; decisão pedida ao Daniel). Nada foi mudado na regra nem no código.
 
 ## Onde está no código
 
 - Tela, filtros e visões: `Frontend/src/app/relatorios/comissao/page.js`, que chama as funções de
   `Frontend/src/app/relatorios/comissao/regrasComissao.js`: `periodoPadrao` (COM-01),
-  `toIsoStartOfDay` e `toIsoEndOfDay` (os limites de COM-02), `filtrarPorColaborador` (COM-17),
+  `toIsoStartOfDay` e `toIsoEndOfDay` (os limites de COM-02), `temposDoItem` (a linha de tempos
+  do item, COM-09), `filtrarPorColaborador` (COM-17),
   `montarSecoes` (COM-19), `montarResumo` e `totaisDoResumo` (COM-20, COM-21)
 - Montagem dos itens e crédito (compartilhado com os relatórios de histórico): a função pura
   `montarItensAgrupados` em `Frontend/src/app/relatorios/useItensAgrupados.js`; o hook

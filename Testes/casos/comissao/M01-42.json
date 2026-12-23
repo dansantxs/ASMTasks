@@ -1,0 +1,105 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "A etapa de teste é reconhecida pela flag 'Etapa de Teste', não pelo nome (Dependências do cadastro): o aprovador é o mesmo da tarefa sem a renomeação.",
+  "cenario": "M01-42",
+  "regras": [
+    "COM-14"
+  ],
+  "descricao": "com a Aprovação renomeada para Homologação e a flag de teste o aprovador continua Beto",
+  "dado": {
+    "etapas": {
+      "aprovacao": {
+        "nome": "Homologação"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    },
+    "tipo": "teste"
+  },
+  "entao": {
+    "entram": [
+      "t1"
+    ],
+    "itens": {
+      "t1": {
+        "aprovador": "beto",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-02T08:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "ana",
+            "data": "2026-11-02T09:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Homologação",
+            "colaborador": "beto",
+            "data": "2026-11-04T10:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "data": "2026-11-06T10:00:00",
+            "observacao": null
+          }
+        ]
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "beto",
+        "itens": [
+          "t1"
+        ]
+      }
+    ]
+  }
+}

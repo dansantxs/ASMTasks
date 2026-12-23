@@ -180,7 +180,11 @@ export function montarEntradasDoRelatorio(cadastro, recorte, { tiposDeAtendiment
       concluidoPorColaboradorId: concluidoPor?.id ?? null,
       dataHoraConclusao: atendimento.dataHoraConclusao ?? null,
       dataCadastro: atendimento.dataCadastro ?? atendimento.inicio,
-      colaboradoresIds: (atendimento.colaboradores ?? []).map((c) => colaboradorOuNulo(cadastro, c, `dado.atendimentos.${chave}.colaboradores`).id),
+      // Como GET api/atendimentos devolve (AtendimentosDAO.ObterColaboradoresIdsAsync, ORDER BY
+      // ColaboradorId): a tabela AtendimentoColaborador não guarda a ordem em que foram atribuídos.
+      colaboradoresIds: (atendimento.colaboradores ?? [])
+        .map((c) => colaboradorOuNulo(cadastro, c, `dado.atendimentos.${chave}.colaboradores`).id)
+        .sort((a, b) => a - b),
     });
 
     const conclusoes = recorte.atendimentos[chave]?.conclusoes;
