@@ -1,0 +1,55 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-70",
+  "regras": [
+    "ETP-06"
+  ],
+  "descricao": "Tarefa que nunca passou pela Aprovação vai para ela sem responsável sugerido",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "aprovacao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": null
+    },
+    "seletor": {
+      "responsavel": null,
+      "manterSugeridoDeCadaTarefa": false,
+      "rotulo": "Sem responsável"
+    }
+  }
+}

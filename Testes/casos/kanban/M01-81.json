@@ -1,0 +1,88 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "As duas liberadas têm sugestões diferentes (Caio e ninguém), e o diálogo confirma com 'Manter o sugerido de cada tarefa'.",
+  "cenario": "M01-81",
+  "regras": [
+    "ETP-16"
+  ],
+  "descricao": "Caio arrasta três tarefas marcadas e a de Ana aparece riscada e não é enviada",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "moverVarias",
+    "por": "caio",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "para": "elaboracao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "caio",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        },
+        "t2": {
+          "etapa": "analise",
+          "responsavel": null,
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        },
+        "t3": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "dialogo": {
+      "tarefas": [
+        "t1",
+        "t2"
+      ],
+      "bloqueadas": [
+        {
+          "tarefa": "t3",
+          "motivo": "está com Ana"
+        }
+      ]
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "caio"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": null
+      }
+    ],
+    "movidas": [
+      "t1",
+      "t2"
+    ]
+  }
+}

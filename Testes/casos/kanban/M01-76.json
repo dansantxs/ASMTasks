@@ -1,0 +1,55 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-76",
+  "regras": [
+    "ETP-06"
+  ],
+  "descricao": "Tarefa da Elaboração com Ana vai para o Concluído com Ana sugerida",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "concluido"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "responsavel": "ana",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": "ana"
+    },
+    "seletor": {
+      "responsavel": "ana",
+      "manterSugeridoDeCadaTarefa": false
+    }
+  }
+}

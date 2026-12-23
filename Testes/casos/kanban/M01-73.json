@@ -1,0 +1,71 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-73",
+  "regras": [
+    "ETP-06"
+  ],
+  "descricao": "Tarefa do Desenvolvimento elaborada por Ana volta da Aprovação para a Elaboração com Ana sugerida",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T12:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "elaboracao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "aprovacao",
+          "responsavel": "beto",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": "ana"
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": "ana"
+    },
+    "seletor": {
+      "responsavel": "ana",
+      "manterSugeridoDeCadaTarefa": false,
+      "mostrarTodosSetores": false
+    },
+    "opcoes": [
+      "ana",
+      "caio"
+    ]
+  }
+}

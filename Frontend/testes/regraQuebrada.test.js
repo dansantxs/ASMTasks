@@ -15,12 +15,18 @@ describe('regra quebrada de propósito', () => {
     .filter((caso) => caso.regras.includes('ETP-03') && caso.quando.acao === 'arrastar')
     .filter((caso) => partesDaCamada(caso, camadas, 'frontend').length > 0);
 
-  it('M01-03 · com ETP-03 deixando qualquer pessoa mover, um caso falha com a regra e o cenário no nome', () => {
+  // verificarCaso é assíncrona (moverVarias); casos que falham = os com alguma diferença.
+  const queFalham = async (opcoes) => {
+    const diferencas = await Promise.all(casosEtp03.map((caso) => verificarCaso(caso, camadas, opcoes)));
+    return casosEtp03.filter((_, i) => diferencas[i].length > 0);
+  };
+
+  it('M01-03 · com ETP-03 deixando qualquer pessoa mover, um caso falha com a regra e o cenário no nome', async () => {
     expect(casosEtp03.length).toBeGreaterThan(0);
     // Com a regra de verdade, os casos passam.
-    expect(casosEtp03.filter((caso) => verificarCaso(caso, camadas).length > 0)).toEqual([]);
+    expect(await queFalham()).toEqual([]);
 
-    const falham = casosEtp03.filter((caso) => verificarCaso(caso, camadas, { regras: QUALQUER_UM_MOVE }).length > 0);
+    const falham = await queFalham({ regras: QUALQUER_UM_MOVE });
     expect(falham.length).toBeGreaterThan(0);
     for (const caso of falham) {
       const nome = nomeDoTeste(caso);

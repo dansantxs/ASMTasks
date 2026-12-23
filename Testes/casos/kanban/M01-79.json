@@ -1,0 +1,58 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Beto e Bia continuam no Suporte, mas inativos: o cadastro os devolve, e o quadro só passa os ativos ao diálogo.",
+  "cenario": "M01-79",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "Sem ninguém ativo no Suporte, o diálogo de mover para a Aprovação avisa",
+  "dado": {
+    "colaboradores": {
+      "beto": {
+        "ativo": false
+      },
+      "bia": {
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "aprovacao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "opcoes": [],
+    "aviso": "Nenhum colaborador ativo no setor Suporte."
+  }
+}

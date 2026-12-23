@@ -13,8 +13,8 @@ for (const area of areas) {
   describe(`Testes/casos/${area}`, () => {
     for (const { caso, area: daArea } of doFrontend) {
       if (daArea !== area) continue;
-      it(nomeDoTeste(caso), () => {
-        expect(verificarCaso(caso, camadas)).toEqual([]);
+      it(nomeDoTeste(caso), async () => {
+        expect(await verificarCaso(caso, camadas)).toEqual([]);
       });
     }
   });
