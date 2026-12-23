@@ -78,7 +78,7 @@ const ACOES = {
   // ETP-09: o Kanban carregado. Cada coluna recebe as tarefas da etapa dela (QuadroKanban agrupa pelo
   // etapaId, Atendimento = null) e o ColunaKanban separa as faixas com faixasDaColuna
   // (situacaoTarefa.js), a mesma função que este executor chama. 'reservadas' são as tarefas da
-  // faixa "Reservado", na ordem das colunas e das tarefas. O `elaboracaoJaIniciada` vem de
+  // faixa "Reservado", na ordem das chaves do cadastro e das tarefas. O `elaboracaoJaIniciada` vem de
   // entao.servidor (D8), conferido pelo backend contra GET api/projetos/kanban.
   carregarKanban(caso, cadastro, regras) {
     const tarefas = tarefasDoServidor(caso, cadastro, ['elaboracaoJaIniciada']);
