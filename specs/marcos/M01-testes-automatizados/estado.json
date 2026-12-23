@@ -1,0 +1,27 @@
+{
+  "marco": "M01",
+  "issue": 28,
+  "etapa": "ESPECIFICANDO",
+  "branch": "docs/M01-spec",
+  "pr": {
+    "id": null,
+    "numero": null
+  },
+  "feitos": [],
+  "contadores": {
+    "devolucoesNaEtapa": 0,
+    "rodadasNoPr": 0
+  },
+  "verificacao": [
+    "node <raiz do plugin>/scripts/conferir-specs.mjs"
+  ],
+  "portoes": {
+    "G1": "\"pode seguir a recomendação, M01 testes automatizados\" (Daniel, 2026-12-23)",
+    "G2": null
+  },
+  "ressalvas": [],
+  "bloqueios": [
+    "NEEDS_CLARIFICATION do analista: P1 (escopo inclui a lógica do frontend?), P2 (ETP-15/04/07 só no frontend), P3 (pausa da troca de responsável). Ver spec §4."
+  ],
+  "atualizadoEm": "2026-12-23"
+}
