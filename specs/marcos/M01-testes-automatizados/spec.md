@@ -99,7 +99,7 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-35 | A etapa "Elaboração" renomeada para "Programação"; tarefa elaborada por Ana nessa etapa, testada por Beto e concluída | O relatório é gerado | O crédito cai na regra COM-11 e vai para Beto (a passagem mais recente que não é a final é a Aprovação), o item ganha a observação "Sem passagem pela elaboração — creditado pela etapa Aprovação", a linha "Reservado" some, e nenhum erro aparece ("Dependências do cadastro") | `backend + frontend · Testes/casos/comissao/M01-35.json` |
 | M01-36 | Atendimento concluído por Bia | O crédito é calculado | O desenvolvedor é Bia (COM-12) | `backend + frontend · Testes/casos/comissao/M01-36.json` |
 | M01-37 | Atendimento sem registro de quem concluiu, com o evento de conclusão disparado por Beto | O crédito é calculado | O desenvolvedor é Beto (COM-12) | `backend + frontend · Testes/casos/comissao/M01-37.json` |
-| M01-38 | Atendimento sem registro de quem concluiu nem de quem disparou a conclusão, atribuído a Caio e depois a Ana | O crédito é calculado | O desenvolvedor é Caio, o primeiro atribuído (COM-12) | — |
+| M01-38 | Atendimento sem registro de quem concluiu nem de quem disparou a conclusão, atribuído a Caio e depois a Ana | O crédito é calculado | O desenvolvedor é Caio, o primeiro atribuído (COM-12) | Fora do M01 (P7, issue #58) |
 | M01-39 | Tarefa lançada e testada por Beto e elaborada por Ana | O Resumo por elaboração é gerado | A tarefa conta só para Ana; Beto não ganha item por ter lançado ou testado (COM-13) | `backend + frontend · Testes/casos/comissao/M01-39.json` |
 | M01-40 | Tarefa testada por Beto, devolvida e testada de novo por Bia | O aprovador é calculado | O aprovador é Bia (COM-14) | `backend + frontend · Testes/casos/comissao/M01-40.json` |
 | M01-41 | Tarefas e atendimentos concluídos em novembro | O relatório é gerado com o tipo "Aprovação" | Só tarefas aparecem, agrupadas pelo aprovador (COM-15) | `backend + frontend · Testes/casos/comissao/M01-41.json` |
@@ -248,3 +248,6 @@ Respondidas por Daniel em 2026-12-23 ("Seguir as recomendações").
   Daniel decidiu que o comportamento de hoje é o certo e o texto do cenário foi ajustado (23/12).
 - **P6. Período em UTC (COM-02).** O M01-08 achou que o período chegava ao servidor 3 horas
   adiantado. Daniel decidiu corrigir antes de mesclar o M01e: issue #52, PR #53 (23/12).
+- **P7. M01-38 fora do marco.** O passo "primeiro colaborador atribuído" da COM-12 não é alcançável
+  (toda conclusão grava quem a disparou) e a ordem de atribuição não é guardada. Daniel decidiu
+  tirar o cenário do M01 e tratar o assunto na issue #58 (23/12).

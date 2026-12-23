@@ -142,7 +142,8 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
     evento sem colaborador, que o servidor não devolve.
   - `AtendimentoColaborador` não guarda a ordem de atribuição: `ObterColaboradoresIdsAsync` devolve
     os atribuídos por `ColaboradorId`. O "primeiro atribuído" é o de menor id.
-  - Cenário afetado: M01-38 (sem caso; decisão pedida ao Daniel). Nada foi mudado na regra nem no código.
+  - Cenário afetado: M01-38, tirado do M01 por decisão do Daniel (23/12). Tratado na issue #58.
+    Nada foi mudado na regra nem no código.
 
 ## Onde está no código
 
