@@ -1,18 +1,13 @@
 {
   "marco": "M02",
   "issue": 63,
-  "etapa": "TESTANDO",
+  "etapa": "AGUARDANDO_MERGE",
   "branch": "feat/M02a-filtros-sem-projeto",
   "pr": {
     "id": null,
     "numero": null
   },
-  "feitos": [
-    {
-      "pr": "spec e design",
-      "numero": 64
-    }
-  ],
+  "feitos": [],
   "contadores": {
     "devolucoesNaEtapa": 0,
     "rodadasNoPr": 0
@@ -25,7 +20,9 @@
     "G2": "PR #64 mesclado (2026-12-23)",
     "G3": []
   },
-  "ressalvas": [],
+  "ressalvas": [
+    "M02-59 e M02-64 conferidos só por leitura do código (desvio da D4 (a)); conferir na tela antes da spec virar Concluída"
+  ],
   "bloqueios": [],
   "atualizadoEm": "2026-12-23"
 }

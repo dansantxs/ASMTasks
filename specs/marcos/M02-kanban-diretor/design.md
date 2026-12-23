@@ -353,3 +353,9 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
 - 23/12 — devolução do `/fabrica:plano` (Daniel: "Todos"): Q1 virou a P7 da spec, com o M02-66
   (M02d); M02-67 novo (Limpar do administrador, M02a); M02-12 com os três status; revisão do M02d
   por grupo de cenários; como os cenários manuais são conferidos.
+- 23/12 — M02a (PR #66): `filtrosKanban.js` e o Kanban sem o filtro de Projeto; ações `abrirKanban`
+  e `filtrarQuadro` (`painelResumoAberto` fica para o M02c). Além das partes previstas: `quadro`
+  (a lista inteira, para ver tarefa a mais), `limparVisivelAntes` e `opcoesColaboradorAntes`;
+  `entao.pedido` é obrigatório, e o backend lê o quadro com ele; `quando.variacoes` só troca
+  `exibicaoNomeCliente`; o montador do frontend passou a montar `clientes` e `projetos`. Desvio da
+  D4 (a): M02-59 e M02-64 conferidos só por leitura de código; falta conferir na tela.

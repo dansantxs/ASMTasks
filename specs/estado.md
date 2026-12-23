@@ -4,14 +4,14 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M02: spec e design, para o G2.
+- M02a: filtros do Kanban sem o de Projeto (PR #66, ETP-20).
 
 ## Marco atual
 
 **M02 — Kanban do diretor** (#63, com #17, #18 e #38): resumo por colaborador e etapa, troca de
-responsável em lote e o Kanban sem o filtro de Projeto. Spec e design em
-`specs/marcos/M02-kanban-diretor/`, aguardando o G2. Divisão: M02a (filtros), M02b e M02c
-(resumo), M02d (troca em lote).
+responsável em lote e o Kanban sem o filtro de Projeto. Spec e design aprovados (PR #64),
+em `specs/marcos/M02-kanban-diretor/`. M02a (filtros) em revisão; depois M02b e M02c (resumo) e
+M02d (troca em lote).
 
 Concluído: **M01 — Testes automatizados** (#28), PRs #45 a #61.
 

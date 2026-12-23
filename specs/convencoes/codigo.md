@@ -52,7 +52,7 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
   por igualdade, com os padrões de `caso.schema.json`, porque uma tarefa a mais muda o relatório; e
   a `saida` dos Históricos (M01-103, M01-104) é comparada por igualdade completa com a saída guardada
   antes da extração (`Frontend/testes/referencias/`), que não se regera.
-- **Variações do mesmo relatório:** quando o cenário pede o mesmo relatório com outra opção da
+- **Variações do mesmo resultado:** quando o cenário pede o mesmo relatório com outra opção da
   tela (ordem, nome do cliente, tipo do Resumo), o caso usa `quando.variacoes` e confere cada
   resultado na parte `variacoes`, num arquivo só. Trocar o período numa variação é recusado, porque
   ele muda o que o servidor devolve; aí é outro caso. O filtro de Cliente do Kanban (`filtrarQuadro`)

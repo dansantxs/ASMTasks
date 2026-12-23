@@ -87,7 +87,7 @@ ordenação, não mudou).
 1. Entrar com um usuário qualquer e abrir o Kanban.
 2. Conferir a barra de filtros: "Filtros", "Colaborador: …", "Cliente: …", "Ordenar por:"
    (Prioridade / Lançamento e a seta). Não há "Projeto: …".
-3. Escolher um cliente e conferir que aparece "Limpar filtros"; clicar nele e conferir que some.
+3. Entrando como quem não é administrador, escolher um cliente e conferir que aparece "Limpar filtros"; clicar nele e conferir que some. (Para o administrador o botão já aparece ao abrir.)
 4. Escrever na coluna Teste: tela, passos e data.
 
 **M02-64** (texto do tour). Tela: Projetos › Kanban.
