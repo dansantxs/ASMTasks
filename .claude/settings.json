@@ -1,4 +1,16 @@
 {
+  "extraKnownMarketplaces": {
+    "fabrica-agentica": {
+      "source": {
+        "source": "github",
+        "repo": "dansantxs/fabrica-agentica",
+        "ref": "v1.2.0"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "fabrica@fabrica-agentica": true
+  },
   "permissions": {
     "deny": [
       "Bash(gh pr merge:*)",
