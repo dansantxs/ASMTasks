@@ -1,0 +1,54 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-30",
+  "regras": [
+    "ETP-04",
+    "ETP-05"
+  ],
+  "descricao": "com o cronômetro aberto, a volta ao Atendimento mandando Ana grava F, A sem colaborador e E com Ana",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "adm",
+    "tarefa": "t1",
+    "para": null,
+    "responsavel": "ana"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": null,
+      "responsavel": null,
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "F",
+        "realizadoPor": "adm"
+      },
+      {
+        "tipo": "A",
+        "colaborador": null,
+        "etapa": null,
+        "realizadoPor": "adm"
+      },
+      {
+        "tipo": "E",
+        "colaborador": "ana",
+        "etapa": null,
+        "realizadoPor": "adm"
+      }
+    ],
+    "historicoNoMesmoInstante": true
+  }
+}

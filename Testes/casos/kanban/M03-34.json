@@ -1,0 +1,47 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-34",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "Ana leva a tarefa ao teste sem responsável",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "aprovacao",
+    "responsavel": null
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": "aprovacao",
+      "responsavel": null,
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": null,
+        "etapa": "aprovacao",
+        "realizadoPor": "ana"
+      },
+      {
+        "tipo": "E",
+        "colaborador": "ana",
+        "etapa": "aprovacao",
+        "realizadoPor": "ana"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-41",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "sem nenhuma etapa de teste no cadastro, a tarefa vai para a Aprovação com Caio",
+  "dado": {
+    "etapas": {
+      "aprovacao": {
+        "teste": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "aprovacao",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": "aprovacao",
+      "responsavel": "caio",
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": "caio",
+        "etapa": "aprovacao",
+        "realizadoPor": "ana"
+      },
+      {
+        "tipo": "E",
+        "colaborador": "ana",
+        "etapa": "aprovacao",
+        "realizadoPor": "ana"
+      }
+    ]
+  }
+}

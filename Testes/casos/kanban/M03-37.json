@@ -1,0 +1,39 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-37",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "com o setor Suporte renomeado, ninguém é aceito como responsável no teste",
+  "dado": {
+    "setores": {
+      "suporte": {
+        "nome": "Atendimento ao Cliente"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "aprovacao",
+    "responsavel": "beto"
+  },
+  "entao": {
+    "erro": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.",
+    "codigo": 400,
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": "ana",
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

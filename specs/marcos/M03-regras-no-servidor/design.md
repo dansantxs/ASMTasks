@@ -316,3 +316,8 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
 - 24/12 — devolução do `/fabrica:plano`: COM-01 virou escolha explícita, com a recomendação de levá-la ao
   servidor (antes ficava na tela sem aviso); as exceções à #43 e o destino de cada regra da issue foram
   para o começo da seção 1; o ADR 0003, item 3, diz o que pode ficar na tela.
+- 24/12 — G2: PR #75 mesclado, com as recomendações de P1 a P9 e D1 a D9.
+- 24/12 — **M03a:** `Regras/RegrasDeMover.cs` confere ETP-15, ETP-03, ETP-04 e ETP-07 e monta os eventos de
+  ETP-05; `MoverEtapa` lê com trava, confere e grava numa transação. Decisões da implementação: o pedido de
+  Atendimento para Atendimento não cai em ETP-15; fora do teste, responsável que não existe continua dando o
+  erro inesperado de hoje. Detalhes em `notas/desenvolvedor-M03a.md`.

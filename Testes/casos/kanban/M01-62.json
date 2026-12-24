@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "O pedido é o que o quadro envia ao confirmar a volta para o Atendimento (etapa e responsável nulos): o servidor não força ETP-04 (issue #41). A confirmação na tela está fora do escopo do M01.",
+  "$comentario": "O pedido é o que o quadro envia ao confirmar a volta para o Atendimento (etapa e responsável nulos): o pedido que traz um responsável está em M03-29. A confirmação na tela está fora do escopo do M01.",
   "cenario": "M01-62",
   "regras": [
     "ETP-04"

@@ -1,0 +1,34 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-27",
+  "regras": [
+    "ETP-15"
+  ],
+  "descricao": "Caio não devolve a própria tarefa ao Atendimento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "caio",
+    "tarefa": "t1",
+    "para": null,
+    "responsavel": null
+  },
+  "entao": {
+    "erro": "Apenas um administrador pode devolver uma tarefa para o Atendimento.",
+    "codigo": 403,
+    "tarefa": {
+      "etapa": "analise",
+      "responsavel": "caio",
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

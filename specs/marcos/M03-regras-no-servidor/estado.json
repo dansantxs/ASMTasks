@@ -1,17 +1,28 @@
 {
   "marco": "M03",
   "issue": 43,
-  "etapa": "AGUARDANDO_G2",
-  "branch": "docs/M03-spec",
-  "pr": { "id": null, "numero": null },
+  "etapa": "AGUARDANDO_MERGE",
+  "branch": "feat/M03a-mover-no-servidor",
+  "pr": {
+    "id": "M03a",
+    "numero": null
+  },
   "feitos": [],
-  "contadores": { "devolucoesNaEtapa": 0, "rodadasNoPr": 0 },
-  "verificacao": ["node <raiz do plugin>/scripts/conferir-specs.mjs"],
+  "contadores": {
+    "devolucoesNaEtapa": 0,
+    "rodadasNoPr": 0
+  },
+  "verificacao": [
+    "node <raiz do plugin>/scripts/conferir-specs.mjs"
+  ],
   "portoes": {
     "G1": "\"/fabrica:marco M03 43\" (Daniel, 2026-12-24)",
-    "G2": null
+    "G2": "PR #75 mesclado (2026-12-24)"
   },
-  "ressalvas": [],
+  "ressalvas": [
+    "M03a: a trava com dois pedidos ao mesmo tempo (D6) e o 404 pela API não têm teste automatizado",
+    "M03a: até o M03f, etapas-e-fluxo.md (\"Perguntas em aberto\" e \"Dependências do cadastro\") ainda diz que o servidor só confere ETP-03 ao mover"
+  ],
   "bloqueios": [],
   "bloqueadoEm": null,
   "atualizadoEm": "2026-12-24"

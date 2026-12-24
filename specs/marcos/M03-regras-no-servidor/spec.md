@@ -4,7 +4,7 @@ O **quê** o marco entrega. O **como** fica em [design.md](design.md). Processo:
 
 | | |
 |---|---|
-| **Status** | Aprovada |
+| **Status** | Em implementação |
 | **Data** | 24/12/2026 |
 | **Requisitos** | COM-01 a COM-17, COM-19 a COM-21 ([comissao.md](../../dominio/comissao.md)); ETP-03 a ETP-05, ETP-07, ETP-15 a ETP-17, ETP-19, ETP-20 ([etapas-e-fluxo.md](../../dominio/etapas-e-fluxo.md)); COM-22 é nova, e COM-02, COM-10, COM-11, ETP-04, ETP-07, ETP-15 e ETP-17 ganham texto (proposta na seção 4) |
 | **ADRs** | 0001, 0002 |
@@ -81,12 +81,12 @@ coluna "Hoje" da seção 5 mostra cada diferença. Nesta tabela, "o crédito" é
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M03-26 | Tarefa no Atendimento, sem responsável | Caio pede para movê-la para a Análise com ele como responsável | Recusado por falta de permissão (403), com "Apenas um administrador pode tirar uma tarefa do Atendimento." (ETP-15, #41) | — |
-| M03-27 | Tarefa na Análise com Caio | Caio pede para devolvê-la ao Atendimento | Recusado por falta de permissão (403), com "Apenas um administrador pode devolver uma tarefa para o Atendimento." (ETP-15, #41) | — |
-| M03-28 | Tarefa na Análise sem responsável | Caio pede para devolvê-la ao Atendimento | Recusado como em M03-27: a liberação de ETP-03 para tarefa sem responsável não vale para o Atendimento (ETP-15) | — |
-| M03-29 | Tarefa na Elaboração com Ana, cronômetro fechado | Adm pede para devolvê-la ao Atendimento mandando Ana como responsável | A tarefa vai para o Atendimento sem responsável (ETP-04, #41) | — |
-| M03-30 | Tarefa na Elaboração com Ana, cronômetro aberto | Adm faz o pedido de M03-29 | O histórico ganha, nesta ordem, um `F`, um `A` sem colaborador e um `E` com Ana, e o cronômetro fica fechado: o mesmo de quando o pedido já vem sem responsável (ETP-04, ETP-05) | — |
-| M03-31 | Tarefa no Atendimento, sem responsável | Adm pede para "movê-la" para o próprio Atendimento com Ana como responsável | A tarefa continua no Atendimento sem responsável e nada é gravado no histórico (ETP-04) | — |
+| M03-26 | Tarefa no Atendimento, sem responsável | Caio pede para movê-la para a Análise com ele como responsável | Recusado por falta de permissão (403), com "Apenas um administrador pode tirar uma tarefa do Atendimento." (ETP-15, #41) | backend · Testes/casos/kanban/M03-26.json |
+| M03-27 | Tarefa na Análise com Caio | Caio pede para devolvê-la ao Atendimento | Recusado por falta de permissão (403), com "Apenas um administrador pode devolver uma tarefa para o Atendimento." (ETP-15, #41) | backend · Testes/casos/kanban/M03-27.json |
+| M03-28 | Tarefa na Análise sem responsável | Caio pede para devolvê-la ao Atendimento | Recusado como em M03-27: a liberação de ETP-03 para tarefa sem responsável não vale para o Atendimento (ETP-15) | backend · Testes/casos/kanban/M03-28.json |
+| M03-29 | Tarefa na Elaboração com Ana, cronômetro fechado | Adm pede para devolvê-la ao Atendimento mandando Ana como responsável | A tarefa vai para o Atendimento sem responsável (ETP-04, #41) | backend · Testes/casos/kanban/M03-29.json |
+| M03-30 | Tarefa na Elaboração com Ana, cronômetro aberto | Adm faz o pedido de M03-29 | O histórico ganha, nesta ordem, um `F`, um `A` sem colaborador e um `E` com Ana, e o cronômetro fica fechado: o mesmo de quando o pedido já vem sem responsável (ETP-04, ETP-05) | backend · Testes/casos/kanban/M03-30.json |
+| M03-31 | Tarefa no Atendimento, sem responsável | Adm pede para "movê-la" para o próprio Atendimento com Ana como responsável | A tarefa continua no Atendimento sem responsável e nada é gravado no histórico (ETP-04) | backend · Testes/casos/kanban/M03-31.json |
 
 ### Mover: o servidor confere o teste só com o Suporte (ETP-07)
 
@@ -95,20 +95,20 @@ setor Suporte." (decisão P8).
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M03-32 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana pede para movê-la para a Aprovação com Caio | Recusado com a mensagem de ETP-07; a tarefa continua na Elaboração com Ana e com o cronômetro aberto (ETP-07, #41) | — |
-| M03-33 | A mesma tarefa | Adm pede para movê-la para a Aprovação com Caio | Recusado do mesmo jeito: a regra vale também para o administrador (ETP-07) | — |
-| M03-34 | Tarefa na Elaboração com Ana | Ana pede para movê-la para a Aprovação sem responsável | A tarefa vai para a Aprovação sem responsável, como o seletor permite hoje (ETP-07) | — |
-| M03-35 | Beto inativo no cadastro | Ana pede para mover a tarefa dela para a Aprovação com Beto | Recusado com a mensagem de ETP-07: o seletor também só oferece os ativos (ETP-07, decisão P6) | — |
-| M03-36 | Um responsável que não existe no cadastro | Ana pede para mover a tarefa dela para a Aprovação com ele | Recusado com a mensagem de ETP-07, e não com erro inesperado | — |
-| M03-37 | O setor "Suporte" renomeado para "Atendimento ao Cliente" | Ana pede para mover a tarefa dela para a Aprovação com Beto | Recusado com a mensagem de ETP-07: ninguém é reconhecido como Suporte ("Dependências do cadastro") | — |
-| M03-38 | O mesmo setor renomeado | Ana pede para mover a tarefa dela para a Aprovação sem responsável | A tarefa vai: a renomeação não trava o fluxo, só a escolha do responsável ("Dependências do cadastro") | — |
-| M03-39 | O setor chamado "SUPORTE TÉCNICO" | Ana pede para mover a tarefa dela para a Aprovação com Beto | A tarefa vai para a Aprovação com Beto: basta o nome conter "suporte", com maiúsculas ou não (ETP-07) | — |
-| M03-40 | A etapa "Aprovação" renomeada para "Homologação", com a flag "Etapa de Teste" | Ana pede para mover a tarefa dela para lá com Caio | Recusado com a mensagem de ETP-07: a etapa de teste é reconhecida pela flag (ETP-02, ETP-07) | — |
-| M03-41 | Nenhuma etapa com a flag "Etapa de Teste" | Ana pede para mover a tarefa dela para a Aprovação com Caio | A tarefa vai para a Aprovação com Caio: sem etapa de teste, a regra não se aplica (ETP-07) | — |
-| M03-42 | Tarefa já na Aprovação com Caio (dado gravado antes deste marco) | Caio pede para movê-la para Concluído continuando como responsável | A tarefa vai: a regra é para quem fica responsável no teste, e não prende o que já estava lá (ETP-07) | — |
-| M03-43 | Tarefa na Aprovação com Beto | Beto pede, pelo mover, para trocar o responsável para Caio sem mudar de etapa | Recusado com a mensagem de ETP-07 (ETP-07) | — |
-| M03-44 | Tarefa na Análise com Ana | Caio pede para movê-la para a Aprovação com Caio | Recusado por falta de permissão (403) com a mensagem de M01-56: a permissão é conferida antes do responsável escolhido (ETP-03) | — |
-| M03-45 | Tarefa na Análise com Ana (setor Desenvolvimento) | Ana pede para movê-la para a Elaboração com Beto (setor Suporte) | A tarefa vai: fora do teste, o setor da tarefa só organiza o seletor e não é restrição (ETP-08) | — |
+| M03-32 | Tarefa na Elaboração com Ana, cronômetro aberto | Ana pede para movê-la para a Aprovação com Caio | Recusado com a mensagem de ETP-07; a tarefa continua na Elaboração com Ana e com o cronômetro aberto (ETP-07, #41) | backend · Testes/casos/kanban/M03-32.json |
+| M03-33 | A mesma tarefa | Adm pede para movê-la para a Aprovação com Caio | Recusado do mesmo jeito: a regra vale também para o administrador (ETP-07) | backend · Testes/casos/kanban/M03-33.json |
+| M03-34 | Tarefa na Elaboração com Ana | Ana pede para movê-la para a Aprovação sem responsável | A tarefa vai para a Aprovação sem responsável, como o seletor permite hoje (ETP-07) | backend · Testes/casos/kanban/M03-34.json |
+| M03-35 | Beto inativo no cadastro | Ana pede para mover a tarefa dela para a Aprovação com Beto | Recusado com a mensagem de ETP-07: o seletor também só oferece os ativos (ETP-07, decisão P6) | backend · Testes/casos/kanban/M03-35.json |
+| M03-36 | Um responsável que não existe no cadastro | Ana pede para mover a tarefa dela para a Aprovação com ele | Recusado com a mensagem de ETP-07, e não com erro inesperado | backend · Testes/casos/kanban/M03-36.json |
+| M03-37 | O setor "Suporte" renomeado para "Atendimento ao Cliente" | Ana pede para mover a tarefa dela para a Aprovação com Beto | Recusado com a mensagem de ETP-07: ninguém é reconhecido como Suporte ("Dependências do cadastro") | backend · Testes/casos/kanban/M03-37.json |
+| M03-38 | O mesmo setor renomeado | Ana pede para mover a tarefa dela para a Aprovação sem responsável | A tarefa vai: a renomeação não trava o fluxo, só a escolha do responsável ("Dependências do cadastro") | backend · Testes/casos/kanban/M03-38.json |
+| M03-39 | O setor chamado "SUPORTE TÉCNICO" | Ana pede para mover a tarefa dela para a Aprovação com Beto | A tarefa vai para a Aprovação com Beto: basta o nome conter "suporte", com maiúsculas ou não (ETP-07) | backend · Testes/casos/kanban/M03-39.json |
+| M03-40 | A etapa "Aprovação" renomeada para "Homologação", com a flag "Etapa de Teste" | Ana pede para mover a tarefa dela para lá com Caio | Recusado com a mensagem de ETP-07: a etapa de teste é reconhecida pela flag (ETP-02, ETP-07) | backend · Testes/casos/kanban/M03-40.json |
+| M03-41 | Nenhuma etapa com a flag "Etapa de Teste" | Ana pede para mover a tarefa dela para a Aprovação com Caio | A tarefa vai para a Aprovação com Caio: sem etapa de teste, a regra não se aplica (ETP-07) | backend · Testes/casos/kanban/M03-41.json |
+| M03-42 | Tarefa já na Aprovação com Caio (dado gravado antes deste marco) | Caio pede para movê-la para Concluído continuando como responsável | A tarefa vai: a regra é para quem fica responsável no teste, e não prende o que já estava lá (ETP-07) | backend · Testes/casos/kanban/M03-42.json; Backend/API.Testes/RegrasDeMoverTestes.cs › MesmaEtapaEMesmoResponsavelNoTesteNaoSaoConferidos |
+| M03-43 | Tarefa na Aprovação com Beto | Beto pede, pelo mover, para trocar o responsável para Caio sem mudar de etapa | Recusado com a mensagem de ETP-07 (ETP-07) | backend · Testes/casos/kanban/M03-43.json |
+| M03-44 | Tarefa na Análise com Ana | Caio pede para movê-la para a Aprovação com Caio | Recusado por falta de permissão (403) com a mensagem de M01-56: a permissão é conferida antes do responsável escolhido (ETP-03) | backend · Testes/casos/kanban/M03-44.json |
+| M03-45 | Tarefa na Análise com Ana (setor Desenvolvimento) | Ana pede para movê-la para a Elaboração com Beto (setor Suporte) | A tarefa vai: fora do teste, o setor da tarefa só organiza o seletor e não é restrição (ETP-08) | backend · Testes/casos/kanban/M03-45.json |
 
 ### Trocar o responsável sem mover (ETP-17)
 
