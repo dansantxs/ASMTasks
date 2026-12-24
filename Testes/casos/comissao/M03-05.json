@@ -1,0 +1,1239 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Um mês com tarefas e atendimentos: t1 com Reservado, tempos e teste (585 min = 2h30 + 6h + 1h15 do teste, que o cronômetro também conta; 75 min de teste), t2 sem elaboração, t3 elaborada em outubro e sem teste, a1 com horário de fim e a2 sem. entao.relatorios é a resposta de GET api/relatorios/comissao com as chaves no lugar dos ids: o backend a confere, e o frontend a recebe. entao.exportacoes são as linhas do PDF e do Excel geradas uma vez com o cálculo antigo da tela, antes da troca (notas/desenvolvedor-M03d.md), e comparadas por igualdade completa: não regere.",
+  "cenario": "M03-05",
+  "regras": [
+    "COM-19",
+    "COM-20"
+  ],
+  "descricao": "as exportações da Detalhada e do Resumo saem iguais às do cálculo antigo",
+  "dado": {
+    "clientes": {
+      "alamo": { "nome": "Álamo Móveis Ltda" },
+      "beta": { "nome": "Beta Serviços" }
+    },
+    "projetos": {
+      "pAlamo": { "titulo": "Financeiro", "cliente": "alamo" },
+      "pBeta": { "titulo": "Estoque", "cliente": "beta" }
+    },
+    "tarefas": {
+      "t1": {
+        "titulo": "Tela de boletos",
+        "descricao": "Emitir a segunda via",
+        "projeto": "pAlamo",
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "cadastradoPor": "caio",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "tempoExecucao": { "valor": 3, "unidade": "H" },
+        "tempoTeste": { "valor": 30, "unidade": "M" },
+        "historico": [
+          { "tipo": "A", "colaborador": "ana", "dataHora": "2026-11-03T09:00:00" },
+          { "tipo": "E", "etapa": "elaboracao", "dataHora": "2026-11-03T09:00:00" },
+          { "tipo": "I", "colaborador": "ana", "dataHora": "2026-11-04T10:00:00" },
+          { "tipo": "P", "colaborador": "ana", "observacao": "Almoço", "dataHora": "2026-11-04T12:30:00" },
+          { "tipo": "I", "colaborador": "ana", "dataHora": "2026-11-05T08:00:00" },
+          { "tipo": "F", "colaborador": "ana", "dataHora": "2026-11-05T14:00:00" },
+          { "tipo": "A", "colaborador": "beto", "dataHora": "2026-11-05T14:00:00" },
+          { "tipo": "E", "colaborador": "ana", "etapa": "aprovacao", "dataHora": "2026-11-05T14:00:00" },
+          { "tipo": "I", "colaborador": "beto", "dataHora": "2026-11-06T09:00:00" },
+          { "tipo": "F", "colaborador": "beto", "dataHora": "2026-11-06T10:15:00" },
+          { "tipo": "E", "colaborador": "beto", "etapa": "concluido", "dataHora": "2026-11-06T10:15:00" }
+        ]
+      },
+      "t2": {
+        "titulo": "Ajuste de saldo",
+        "projeto": "pBeta",
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-09T17:20:00",
+        "historico": [
+          { "tipo": "A", "colaborador": "caio", "dataHora": "2026-11-10T08:00:00" },
+          { "tipo": "E", "etapa": "analise", "dataHora": "2026-11-10T08:00:00" },
+          { "tipo": "A", "colaborador": "beto", "dataHora": "2026-11-11T16:45:00" },
+          { "tipo": "E", "colaborador": "caio", "etapa": "concluido", "observacao": "Resolvido por configuração", "dataHora": "2026-11-11T16:45:00" }
+        ]
+      },
+      "t3": {
+        "titulo": "Relatório de giro",
+        "projeto": "pBeta",
+        "etapa": "concluido",
+        "responsavel": "bia",
+        "dataCadastro": "2026-10-26T10:00:00",
+        "tempoExecucao": { "valor": 1, "unidade": "D" },
+        "historico": [
+          { "tipo": "A", "colaborador": "ana", "dataHora": "2026-10-27T09:00:00" },
+          { "tipo": "E", "etapa": "elaboracao", "dataHora": "2026-10-27T09:00:00" },
+          { "tipo": "I", "colaborador": "ana", "dataHora": "2026-10-28T09:00:00" },
+          { "tipo": "F", "colaborador": "ana", "dataHora": "2026-10-28T09:45:00" },
+          { "tipo": "A", "colaborador": "bia", "dataHora": "2026-11-20T11:00:00" },
+          { "tipo": "E", "colaborador": "ana", "etapa": "concluido", "dataHora": "2026-11-20T11:00:00" }
+        ]
+      }
+    },
+    "atendimentos": {
+      "a1": {
+        "titulo": "Treinamento",
+        "descricao": "Uso da tela de boletos",
+        "cliente": "alamo",
+        "cadastradoPor": "caio",
+        "dataCadastro": "2026-11-10T09:00:00",
+        "inicio": "2026-11-12T14:00:00",
+        "fim": "2026-11-12T15:30:00",
+        "status": "R",
+        "colaboradores": ["bia"],
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-11-12T15:40:00",
+        "observacaoConclusao": "Cliente treinado",
+        "historico": [{"tipo": "C", "colaborador": "bia", "dataHora": "2026-11-12T15:40:00"}]
+      },
+      "a2": {
+        "titulo": "Dúvida por telefone",
+        "cliente": "beta",
+        "dataCadastro": "2026-11-13T10:00:00",
+        "inicio": "2026-11-13T10:00:00",
+        "status": "R",
+        "colaboradores": ["ana"],
+        "concluidoPor": "ana",
+        "dataHoraConclusao": "2026-11-13T10:25:00",
+        "historico": [{"tipo": "C", "colaborador": "ana", "dataHora": "2026-11-13T10:25:00"}]
+      }
+    }
+  },
+  "quando": {
+    "acao": "exportarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    },
+    "variacoes": [
+      { "tipo": "teste" },
+      { "ordem": "data", "direcao": "desc", "totalizarPor": "teste", "colunas": ["clienteNome", "tarefaTitulo", "etapaNome", "dataHoraAcao"] },
+      { "tipo": "atendimento", "colaborador": "bia", "colunas": ["tarefaTitulo", "etapaNome"] }
+    ]
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": { "minutosElaboracao": 585, "minutosTeste": 75, "elaboracaoIniciadaDesde": 2 },
+        "t2": {},
+        "t3": { "minutosElaboracao": 45, "elaboracaoIniciadaDesde": 2 }
+      }
+    },
+    "relatorios": [
+      {
+        "secoes": [
+          {
+            "colaboradorId": "ana",
+            "colaboradorNome": "Ana",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "tarefa",
+                "id": "t1",
+                "clienteNome": "Álamo Móveis Ltda",
+                "projetoTitulo": "Financeiro",
+                "titulo": "Tela de boletos",
+                "descricao": "Emitir a segunda via",
+                "desenvolvedorId": "ana",
+                "desenvolvedorNome": "Ana",
+                "aprovadorId": "beto",
+                "aprovadorNome": "Beto",
+                "dataConclusao": "2026-11-06T10:15:00",
+                "execucaoPrevistaMin": 180,
+                "testePrevistoMin": 30,
+                "execucaoRealizadaMin": 585,
+                "testeRealizadoMin": 75,
+                "duracaoAgendadaMin": 0,
+                "tempos": "Execução: 9h 45min (prev. 3h) · Teste: 1h 15min (prev. 30min)",
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-02T08:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Reservado",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-03T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "elaboracao",
+                    "etapaNome": "Elaboração",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-04T10:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "aprovacao",
+                    "etapaNome": "Aprovação",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-05T14:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "concluido",
+                    "etapaNome": "Concluído",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-06T10:15:00",
+                    "observacao": null
+                  }
+                ]
+              },
+              {
+                "numero": 2,
+                "tipo": "atendimento",
+                "id": "a2",
+                "clienteNome": "Beta Serviços",
+                "projetoTitulo": "—",
+                "titulo": "Dúvida por telefone",
+                "descricao": null,
+                "desenvolvedorId": "ana",
+                "desenvolvedorNome": "Ana",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-13T10:25:00",
+                "execucaoPrevistaMin": 0,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 0,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 0,
+                "tempos": null,
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "adm",
+                    "colaboradorNome": "Adm",
+                    "dataHora": "2026-11-13T10:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento Concluído",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-13T10:25:00",
+                    "observacao": null
+                  }
+                ]
+              },
+              {
+                "numero": 3,
+                "tipo": "tarefa",
+                "id": "t3",
+                "clienteNome": "Beta Serviços",
+                "projetoTitulo": "Estoque",
+                "titulo": "Relatório de giro",
+                "descricao": null,
+                "desenvolvedorId": "ana",
+                "desenvolvedorNome": "Ana",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-20T11:00:00",
+                "execucaoPrevistaMin": 1440,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 45,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 0,
+                "tempos": "Execução: 45min (prev. 1d)",
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "adm",
+                    "colaboradorNome": "Adm",
+                    "dataHora": "2026-10-26T10:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Reservado",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-10-27T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "elaboracao",
+                    "etapaNome": "Elaboração",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-10-28T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "concluido",
+                    "etapaNome": "Concluído",
+                    "colaboradorId": "bia",
+                    "colaboradorNome": "Bia",
+                    "dataHora": "2026-11-20T11:00:00",
+                    "observacao": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "colaboradorId": "bia",
+            "colaboradorNome": "Bia",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "atendimento",
+                "id": "a1",
+                "clienteNome": "Álamo Móveis Ltda",
+                "projetoTitulo": "—",
+                "titulo": "Treinamento",
+                "descricao": "Uso da tela de boletos",
+                "desenvolvedorId": "bia",
+                "desenvolvedorNome": "Bia",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-12T15:40:00",
+                "execucaoPrevistaMin": 0,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 0,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 90,
+                "tempos": null,
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-10T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento Concluído",
+                    "colaboradorId": "bia",
+                    "colaboradorNome": "Bia",
+                    "dataHora": "2026-11-12T15:40:00",
+                    "observacao": "Cliente treinado"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "colaboradorId": "caio",
+            "colaboradorNome": "Caio",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "tarefa",
+                "id": "t2",
+                "clienteNome": "Beta Serviços",
+                "projetoTitulo": "Estoque",
+                "titulo": "Ajuste de saldo",
+                "descricao": null,
+                "desenvolvedorId": "caio",
+                "desenvolvedorNome": "Caio",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-11T16:45:00",
+                "execucaoPrevistaMin": 0,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 0,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 0,
+                "tempos": null,
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "adm",
+                    "colaboradorNome": "Adm",
+                    "dataHora": "2026-11-09T17:20:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "analise",
+                    "etapaNome": "Análise",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-10T08:00:00",
+                    "observacao": "Resolvido por configuração"
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Elaboração",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-10T08:00:00",
+                    "observacao": "Sem passagem pela elaboração — creditado pela etapa Análise"
+                  },
+                  {
+                    "etapaId": "concluido",
+                    "etapaNome": "Concluído",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-11T16:45:00",
+                    "observacao": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "resumo": {
+          "linhas": [
+            { "colaboradorId": "ana", "colaboradorNome": "Ana", "total": 3, "minutos": 630 },
+            { "colaboradorId": "bia", "colaboradorNome": "Bia", "total": 1, "minutos": 90 },
+            { "colaboradorId": "caio", "colaboradorNome": "Caio", "total": 1, "minutos": 0 }
+          ],
+          "total": { "total": 5, "minutos": 720 }
+        }
+      },
+      {
+        "secoes": [
+          {
+            "colaboradorId": "beto",
+            "colaboradorNome": "Beto",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "tarefa",
+                "id": "t1",
+                "clienteNome": "Álamo Móveis Ltda",
+                "projetoTitulo": "Financeiro",
+                "titulo": "Tela de boletos",
+                "descricao": "Emitir a segunda via",
+                "desenvolvedorId": "ana",
+                "desenvolvedorNome": "Ana",
+                "aprovadorId": "beto",
+                "aprovadorNome": "Beto",
+                "dataConclusao": "2026-11-06T10:15:00",
+                "execucaoPrevistaMin": 180,
+                "testePrevistoMin": 30,
+                "execucaoRealizadaMin": 585,
+                "testeRealizadoMin": 75,
+                "duracaoAgendadaMin": 0,
+                "tempos": "Execução: 9h 45min (prev. 3h) · Teste: 1h 15min (prev. 30min)",
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-02T08:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Reservado",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-03T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "elaboracao",
+                    "etapaNome": "Elaboração",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-04T10:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "aprovacao",
+                    "etapaNome": "Aprovação",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-05T14:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "concluido",
+                    "etapaNome": "Concluído",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-06T10:15:00",
+                    "observacao": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "resumo": { "linhas": [{"colaboradorId": "beto", "colaboradorNome": "Beto", "total": 1, "minutos": 75}], "total": {"total": 1, "minutos": 75} }
+      },
+      {
+        "secoes": [
+          {
+            "colaboradorId": "ana",
+            "colaboradorNome": "Ana",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "tarefa",
+                "id": "t3",
+                "clienteNome": "Beta Serviços",
+                "projetoTitulo": "Estoque",
+                "titulo": "Relatório de giro",
+                "descricao": null,
+                "desenvolvedorId": "ana",
+                "desenvolvedorNome": "Ana",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-20T11:00:00",
+                "execucaoPrevistaMin": 1440,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 45,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 0,
+                "tempos": "Execução: 45min (prev. 1d)",
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "adm",
+                    "colaboradorNome": "Adm",
+                    "dataHora": "2026-10-26T10:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Reservado",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-10-27T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "elaboracao",
+                    "etapaNome": "Elaboração",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-10-28T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "concluido",
+                    "etapaNome": "Concluído",
+                    "colaboradorId": "bia",
+                    "colaboradorNome": "Bia",
+                    "dataHora": "2026-11-20T11:00:00",
+                    "observacao": null
+                  }
+                ]
+              },
+              {
+                "numero": 2,
+                "tipo": "atendimento",
+                "id": "a2",
+                "clienteNome": "Beta Serviços",
+                "projetoTitulo": "—",
+                "titulo": "Dúvida por telefone",
+                "descricao": null,
+                "desenvolvedorId": "ana",
+                "desenvolvedorNome": "Ana",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-13T10:25:00",
+                "execucaoPrevistaMin": 0,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 0,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 0,
+                "tempos": null,
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "adm",
+                    "colaboradorNome": "Adm",
+                    "dataHora": "2026-11-13T10:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento Concluído",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-13T10:25:00",
+                    "observacao": null
+                  }
+                ]
+              },
+              {
+                "numero": 3,
+                "tipo": "tarefa",
+                "id": "t1",
+                "clienteNome": "Álamo Móveis Ltda",
+                "projetoTitulo": "Financeiro",
+                "titulo": "Tela de boletos",
+                "descricao": "Emitir a segunda via",
+                "desenvolvedorId": "ana",
+                "desenvolvedorNome": "Ana",
+                "aprovadorId": "beto",
+                "aprovadorNome": "Beto",
+                "dataConclusao": "2026-11-06T10:15:00",
+                "execucaoPrevistaMin": 180,
+                "testePrevistoMin": 30,
+                "execucaoRealizadaMin": 585,
+                "testeRealizadoMin": 75,
+                "duracaoAgendadaMin": 0,
+                "tempos": "Execução: 9h 45min (prev. 3h) · Teste: 1h 15min (prev. 30min)",
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-02T08:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Reservado",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-03T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "elaboracao",
+                    "etapaNome": "Elaboração",
+                    "colaboradorId": "ana",
+                    "colaboradorNome": "Ana",
+                    "dataHora": "2026-11-04T10:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "aprovacao",
+                    "etapaNome": "Aprovação",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-05T14:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "concluido",
+                    "etapaNome": "Concluído",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-06T10:15:00",
+                    "observacao": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "colaboradorId": "bia",
+            "colaboradorNome": "Bia",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "atendimento",
+                "id": "a1",
+                "clienteNome": "Álamo Móveis Ltda",
+                "projetoTitulo": "—",
+                "titulo": "Treinamento",
+                "descricao": "Uso da tela de boletos",
+                "desenvolvedorId": "bia",
+                "desenvolvedorNome": "Bia",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-12T15:40:00",
+                "execucaoPrevistaMin": 0,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 0,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 90,
+                "tempos": null,
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-10T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento Concluído",
+                    "colaboradorId": "bia",
+                    "colaboradorNome": "Bia",
+                    "dataHora": "2026-11-12T15:40:00",
+                    "observacao": "Cliente treinado"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "colaboradorId": "caio",
+            "colaboradorNome": "Caio",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "tarefa",
+                "id": "t2",
+                "clienteNome": "Beta Serviços",
+                "projetoTitulo": "Estoque",
+                "titulo": "Ajuste de saldo",
+                "descricao": null,
+                "desenvolvedorId": "caio",
+                "desenvolvedorNome": "Caio",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-11T16:45:00",
+                "execucaoPrevistaMin": 0,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 0,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 0,
+                "tempos": null,
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "adm",
+                    "colaboradorNome": "Adm",
+                    "dataHora": "2026-11-09T17:20:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": "analise",
+                    "etapaNome": "Análise",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-10T08:00:00",
+                    "observacao": "Resolvido por configuração"
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Elaboração",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-10T08:00:00",
+                    "observacao": "Sem passagem pela elaboração — creditado pela etapa Análise"
+                  },
+                  {
+                    "etapaId": "concluido",
+                    "etapaNome": "Concluído",
+                    "colaboradorId": "beto",
+                    "colaboradorNome": "Beto",
+                    "dataHora": "2026-11-11T16:45:00",
+                    "observacao": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "resumo": { "linhas": [{"colaboradorId": "beto", "colaboradorNome": "Beto", "total": 1, "minutos": 75}], "total": {"total": 1, "minutos": 75} }
+      },
+      {
+        "secoes": [
+          {
+            "colaboradorId": "bia",
+            "colaboradorNome": "Bia",
+            "itens": [
+              {
+                "numero": 1,
+                "tipo": "atendimento",
+                "id": "a1",
+                "clienteNome": "Álamo Móveis Ltda",
+                "projetoTitulo": "—",
+                "titulo": "Treinamento",
+                "descricao": "Uso da tela de boletos",
+                "desenvolvedorId": "bia",
+                "desenvolvedorNome": "Bia",
+                "aprovadorId": null,
+                "aprovadorNome": null,
+                "dataConclusao": "2026-11-12T15:40:00",
+                "execucaoPrevistaMin": 0,
+                "testePrevistoMin": 0,
+                "execucaoRealizadaMin": 0,
+                "testeRealizadoMin": 0,
+                "duracaoAgendadaMin": 90,
+                "tempos": null,
+                "linhas": [
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento",
+                    "colaboradorId": "caio",
+                    "colaboradorNome": "Caio",
+                    "dataHora": "2026-11-10T09:00:00",
+                    "observacao": null
+                  },
+                  {
+                    "etapaId": null,
+                    "etapaNome": "Atendimento Concluído",
+                    "colaboradorId": "bia",
+                    "colaboradorNome": "Bia",
+                    "dataHora": "2026-11-12T15:40:00",
+                    "observacao": "Cliente treinado"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "resumo": { "linhas": [{"colaboradorId": "bia", "colaboradorNome": "Bia", "total": 1, "minutos": 90}], "total": {"total": 1, "minutos": 90} }
+      }
+    ],
+    "exportacoes": [
+      {
+        "detalhada": {
+          "pdf": {
+            "head": [["Etapa", "Colaborador", "Data/Hora", "Observação"]],
+            "body": [
+              [{"content": "Ana — 3 item(ns)", "colSpan": 4, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [
+                {
+                  "content": "1 - Álamo Móveis Ltda — Financeiro — Tela de boletos — Emitir a segunda via",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "bold", "fillColor": [230, 240, 250] }
+                }
+              ],
+              [
+                {
+                  "content": "Execução: 9h 45min (prev. 3h) · Teste: 1h 15min (prev. 30min)",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "italic", "fillColor": [243, 248, 253] }
+                }
+              ],
+              ["Atendimento", "Caio", "02/11/2026, 08:00", " "],
+              ["Reservado", "Ana", "03/11/2026, 09:00", " "],
+              ["Elaboração", "Ana", "04/11/2026, 10:00", " "],
+              ["Aprovação", "Beto", "05/11/2026, 14:00", " "],
+              ["Concluído", "Beto", "06/11/2026, 10:15", " "],
+              [
+                {
+                  "content": "2 - Beta Serviços — — — Dúvida por telefone",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "bold", "fillColor": [230, 240, 250] }
+                }
+              ],
+              ["Atendimento", "Adm", "13/11/2026, 10:00", " "],
+              ["Atendimento Concluído", "Ana", "13/11/2026, 10:25", " "],
+              [
+                {
+                  "content": "3 - Beta Serviços — Estoque — Relatório de giro",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "bold", "fillColor": [230, 240, 250] }
+                }
+              ],
+              [{"content": "Execução: 45min (prev. 1d)", "colSpan": 4, "styles": {"fontStyle": "italic", "fillColor": [243, 248, 253]}}],
+              ["Atendimento", "Adm", "26/10/2026, 10:00", " "],
+              ["Reservado", "Ana", "27/10/2026, 09:00", " "],
+              ["Elaboração", "Ana", "28/10/2026, 09:00", " "],
+              ["Concluído", "Bia", "20/11/2026, 11:00", " "],
+              [{"content": "Bia — 1 item(ns)", "colSpan": 4, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [
+                {
+                  "content": "1 - Álamo Móveis Ltda — — — Treinamento — Uso da tela de boletos",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "bold", "fillColor": [230, 240, 250] }
+                }
+              ],
+              ["Atendimento", "Caio", "10/11/2026, 09:00", " "],
+              ["Atendimento Concluído", "Bia", "12/11/2026, 15:40", "Cliente treinado"],
+              [{"content": "Caio — 1 item(ns)", "colSpan": 4, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [
+                {
+                  "content": "1 - Beta Serviços — Estoque — Ajuste de saldo",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "bold", "fillColor": [230, 240, 250] }
+                }
+              ],
+              ["Atendimento", "Adm", "09/11/2026, 17:20", " "],
+              ["Análise", "Caio", "10/11/2026, 08:00", "Resolvido por configuração"],
+              ["Elaboração", "Caio", "10/11/2026, 08:00", "Sem passagem pela elaboração — creditado pela etapa Análise"],
+              ["Concluído", "Beto", "11/11/2026, 16:45", " "]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 5 item(ns) (tarefas e atendimentos)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Etapa", "Colaborador", "Data/Hora", "Observação"],
+              ["Ana — 3 item(ns)"],
+              ["1 - Álamo Móveis Ltda — Financeiro — Tela de boletos — Emitir a segunda via"],
+              ["Execução: 9h 45min (prev. 3h) · Teste: 1h 15min (prev. 30min)"],
+              ["Atendimento", "Caio", "02/11/2026, 08:00", " "],
+              ["Reservado", "Ana", "03/11/2026, 09:00", " "],
+              ["Elaboração", "Ana", "04/11/2026, 10:00", " "],
+              ["Aprovação", "Beto", "05/11/2026, 14:00", " "],
+              ["Concluído", "Beto", "06/11/2026, 10:15", " "],
+              ["2 - Beta Serviços — — — Dúvida por telefone"],
+              ["Atendimento", "Adm", "13/11/2026, 10:00", " "],
+              ["Atendimento Concluído", "Ana", "13/11/2026, 10:25", " "],
+              ["3 - Beta Serviços — Estoque — Relatório de giro"],
+              ["Execução: 45min (prev. 1d)"],
+              ["Atendimento", "Adm", "26/10/2026, 10:00", " "],
+              ["Reservado", "Ana", "27/10/2026, 09:00", " "],
+              ["Elaboração", "Ana", "28/10/2026, 09:00", " "],
+              ["Concluído", "Bia", "20/11/2026, 11:00", " "],
+              ["Bia — 1 item(ns)"],
+              ["1 - Álamo Móveis Ltda — — — Treinamento — Uso da tela de boletos"],
+              ["Atendimento", "Caio", "10/11/2026, 09:00", " "],
+              ["Atendimento Concluído", "Bia", "12/11/2026, 15:40", "Cliente treinado"],
+              ["Caio — 1 item(ns)"],
+              ["1 - Beta Serviços — Estoque — Ajuste de saldo"],
+              ["Atendimento", "Adm", "09/11/2026, 17:20", " "],
+              ["Análise", "Caio", "10/11/2026, 08:00", "Resolvido por configuração"],
+              ["Elaboração", "Caio", "10/11/2026, 08:00", "Sem passagem pela elaboração — creditado pela etapa Análise"],
+              ["Concluído", "Beto", "11/11/2026, 16:45", " "],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": [
+              { "s": {"r": 0, "c": 0}, "e": {"r": 0, "c": 3} },
+              { "s": {"r": 1, "c": 0}, "e": {"r": 1, "c": 3} },
+              { "s": {"r": 2, "c": 0}, "e": {"r": 2, "c": 3} },
+              { "s": {"r": 3, "c": 0}, "e": {"r": 3, "c": 3} },
+              { "s": {"r": 6, "c": 0}, "e": {"r": 6, "c": 3} },
+              { "s": {"r": 7, "c": 0}, "e": {"r": 7, "c": 3} },
+              { "s": {"r": 8, "c": 0}, "e": {"r": 8, "c": 3} },
+              { "s": {"r": 14, "c": 0}, "e": {"r": 14, "c": 3} },
+              { "s": {"r": 17, "c": 0}, "e": {"r": 17, "c": 3} },
+              { "s": {"r": 18, "c": 0}, "e": {"r": 18, "c": 3} },
+              { "s": {"r": 23, "c": 0}, "e": {"r": 23, "c": 3} },
+              { "s": {"r": 24, "c": 0}, "e": {"r": 24, "c": 3} },
+              { "s": {"r": 27, "c": 0}, "e": {"r": 27, "c": 3} },
+              { "s": {"r": 28, "c": 0}, "e": {"r": 28, "c": 3} }
+            ]
+          }
+        },
+        "resumo": {
+          "pdf": {
+            "head": [["Colaborador", "Total (elaboração + atendimentos)", "Horas"]],
+            "body": [
+              ["Ana", "3", "10h 30min"],
+              ["Bia", "1", "1h 30min"],
+              ["Caio", "1", "0h"],
+              [
+                { "content": "Total", "styles": {"fontStyle": "bold"} },
+                { "content": "5", "styles": {"fontStyle": "bold"} },
+                { "content": "12h", "styles": {"fontStyle": "bold"} }
+              ]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 3 colaborador(es)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Colaborador", "Total (elaboração + atendimentos)", "Horas"],
+              ["Ana", 3, "10h 30min"],
+              ["Bia", 1, "1h 30min"],
+              ["Caio", 1, "0h"],
+              ["Total", 5, "12h"],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": [
+              { "s": {"r": 0, "c": 0}, "e": {"r": 0, "c": 2} },
+              { "s": {"r": 1, "c": 0}, "e": {"r": 1, "c": 2} },
+              { "s": {"r": 2, "c": 0}, "e": {"r": 2, "c": 2} },
+              { "s": {"r": 3, "c": 0}, "e": {"r": 3, "c": 2} }
+            ]
+          }
+        }
+      },
+      {
+        "detalhada": {
+          "pdf": {
+            "head": [["Etapa", "Colaborador", "Data/Hora", "Observação"]],
+            "body": [
+              [{"content": "Beto — 1 item(ns)", "colSpan": 4, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [
+                {
+                  "content": "1 - Álamo Móveis Ltda — Financeiro — Tela de boletos — Emitir a segunda via",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "bold", "fillColor": [230, 240, 250] }
+                }
+              ],
+              [
+                {
+                  "content": "Execução: 9h 45min (prev. 3h) · Teste: 1h 15min (prev. 30min)",
+                  "colSpan": 4,
+                  "styles": { "fontStyle": "italic", "fillColor": [243, 248, 253] }
+                }
+              ],
+              ["Atendimento", "Caio", "02/11/2026, 08:00", " "],
+              ["Reservado", "Ana", "03/11/2026, 09:00", " "],
+              ["Elaboração", "Ana", "04/11/2026, 10:00", " "],
+              ["Aprovação", "Beto", "05/11/2026, 14:00", " "],
+              ["Concluído", "Beto", "06/11/2026, 10:15", " "]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 1 item(ns) (tarefas e atendimentos)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Etapa", "Colaborador", "Data/Hora", "Observação"],
+              ["Beto — 1 item(ns)"],
+              ["1 - Álamo Móveis Ltda — Financeiro — Tela de boletos — Emitir a segunda via"],
+              ["Execução: 9h 45min (prev. 3h) · Teste: 1h 15min (prev. 30min)"],
+              ["Atendimento", "Caio", "02/11/2026, 08:00", " "],
+              ["Reservado", "Ana", "03/11/2026, 09:00", " "],
+              ["Elaboração", "Ana", "04/11/2026, 10:00", " "],
+              ["Aprovação", "Beto", "05/11/2026, 14:00", " "],
+              ["Concluído", "Beto", "06/11/2026, 10:15", " "],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": [
+              { "s": {"r": 0, "c": 0}, "e": {"r": 0, "c": 3} },
+              { "s": {"r": 1, "c": 0}, "e": {"r": 1, "c": 3} },
+              { "s": {"r": 2, "c": 0}, "e": {"r": 2, "c": 3} },
+              { "s": {"r": 3, "c": 0}, "e": {"r": 3, "c": 3} },
+              { "s": {"r": 6, "c": 0}, "e": {"r": 6, "c": 3} },
+              { "s": {"r": 7, "c": 0}, "e": {"r": 7, "c": 3} },
+              { "s": {"r": 8, "c": 0}, "e": {"r": 8, "c": 3} }
+            ]
+          }
+        },
+        "resumo": {
+          "pdf": {
+            "head": [["Colaborador", "Total (aprovação)", "Horas"]],
+            "body": [
+              ["Beto", "1", "1h 15min"],
+              [
+                { "content": "Total", "styles": {"fontStyle": "bold"} },
+                { "content": "1", "styles": {"fontStyle": "bold"} },
+                { "content": "1h 15min", "styles": {"fontStyle": "bold"} }
+              ]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 1 colaborador(es)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Colaborador", "Total (aprovação)", "Horas"],
+              ["Beto", 1, "1h 15min"],
+              ["Total", 1, "1h 15min"],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": [
+              { "s": {"r": 0, "c": 0}, "e": {"r": 0, "c": 2} },
+              { "s": {"r": 1, "c": 0}, "e": {"r": 1, "c": 2} },
+              { "s": {"r": 2, "c": 0}, "e": {"r": 2, "c": 2} },
+              { "s": {"r": 3, "c": 0}, "e": {"r": 3, "c": 2} }
+            ]
+          }
+        }
+      },
+      {
+        "detalhada": {
+          "pdf": {
+            "head": [["Etapa", "Data/Hora"]],
+            "body": [
+              [{"content": "Ana — 3 item(ns)", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [{"content": "1 - Beta Serviços — Relatório de giro", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [230, 240, 250]}}],
+              ["Atendimento", "26/10/2026, 10:00"],
+              ["Reservado", "27/10/2026, 09:00"],
+              ["Elaboração", "28/10/2026, 09:00"],
+              ["Concluído", "20/11/2026, 11:00"],
+              [{"content": "2 - Beta Serviços — Dúvida por telefone", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [230, 240, 250]}}],
+              ["Atendimento", "13/11/2026, 10:00"],
+              ["Atendimento Concluído", "13/11/2026, 10:25"],
+              [{"content": "3 - Álamo Móveis Ltda — Tela de boletos", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [230, 240, 250]}}],
+              ["Atendimento", "02/11/2026, 08:00"],
+              ["Reservado", "03/11/2026, 09:00"],
+              ["Elaboração", "04/11/2026, 10:00"],
+              ["Aprovação", "05/11/2026, 14:00"],
+              ["Concluído", "06/11/2026, 10:15"],
+              [{"content": "Bia — 1 item(ns)", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [{"content": "1 - Álamo Móveis Ltda — Treinamento", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [230, 240, 250]}}],
+              ["Atendimento", "10/11/2026, 09:00"],
+              ["Atendimento Concluído", "12/11/2026, 15:40"],
+              [{"content": "Caio — 1 item(ns)", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [{"content": "1 - Beta Serviços — Ajuste de saldo", "colSpan": 2, "styles": {"fontStyle": "bold", "fillColor": [230, 240, 250]}}],
+              ["Atendimento", "09/11/2026, 17:20"],
+              ["Análise", "10/11/2026, 08:00"],
+              ["Elaboração", "10/11/2026, 08:00"],
+              ["Concluído", "11/11/2026, 16:45"]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 5 item(ns) (tarefas e atendimentos)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Etapa", "Data/Hora"],
+              ["Ana — 3 item(ns)"],
+              ["1 - Beta Serviços — Relatório de giro"],
+              ["Atendimento", "26/10/2026, 10:00"],
+              ["Reservado", "27/10/2026, 09:00"],
+              ["Elaboração", "28/10/2026, 09:00"],
+              ["Concluído", "20/11/2026, 11:00"],
+              ["2 - Beta Serviços — Dúvida por telefone"],
+              ["Atendimento", "13/11/2026, 10:00"],
+              ["Atendimento Concluído", "13/11/2026, 10:25"],
+              ["3 - Álamo Móveis Ltda — Tela de boletos"],
+              ["Atendimento", "02/11/2026, 08:00"],
+              ["Reservado", "03/11/2026, 09:00"],
+              ["Elaboração", "04/11/2026, 10:00"],
+              ["Aprovação", "05/11/2026, 14:00"],
+              ["Concluído", "06/11/2026, 10:15"],
+              ["Bia — 1 item(ns)"],
+              ["1 - Álamo Móveis Ltda — Treinamento"],
+              ["Atendimento", "10/11/2026, 09:00"],
+              ["Atendimento Concluído", "12/11/2026, 15:40"],
+              ["Caio — 1 item(ns)"],
+              ["1 - Beta Serviços — Ajuste de saldo"],
+              ["Atendimento", "09/11/2026, 17:20"],
+              ["Análise", "10/11/2026, 08:00"],
+              ["Elaboração", "10/11/2026, 08:00"],
+              ["Concluído", "11/11/2026, 16:45"],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": [
+              { "s": {"r": 0, "c": 0}, "e": {"r": 0, "c": 1} },
+              { "s": {"r": 1, "c": 0}, "e": {"r": 1, "c": 1} },
+              { "s": {"r": 2, "c": 0}, "e": {"r": 2, "c": 1} },
+              { "s": {"r": 3, "c": 0}, "e": {"r": 3, "c": 1} },
+              { "s": {"r": 6, "c": 0}, "e": {"r": 6, "c": 1} },
+              { "s": {"r": 7, "c": 0}, "e": {"r": 7, "c": 1} },
+              { "s": {"r": 12, "c": 0}, "e": {"r": 12, "c": 1} },
+              { "s": {"r": 15, "c": 0}, "e": {"r": 15, "c": 1} },
+              { "s": {"r": 21, "c": 0}, "e": {"r": 21, "c": 1} },
+              { "s": {"r": 22, "c": 0}, "e": {"r": 22, "c": 1} },
+              { "s": {"r": 25, "c": 0}, "e": {"r": 25, "c": 1} },
+              { "s": {"r": 26, "c": 0}, "e": {"r": 26, "c": 1} }
+            ]
+          }
+        },
+        "resumo": {
+          "pdf": {
+            "head": [["Colaborador", "Total (aprovação)", "Horas"]],
+            "body": [
+              ["Beto", "1", "1h 15min"],
+              [
+                { "content": "Total", "styles": {"fontStyle": "bold"} },
+                { "content": "1", "styles": {"fontStyle": "bold"} },
+                { "content": "1h 15min", "styles": {"fontStyle": "bold"} }
+              ]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 1 colaborador(es)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Colaborador", "Total (aprovação)", "Horas"],
+              ["Beto", 1, "1h 15min"],
+              ["Total", 1, "1h 15min"],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": [
+              { "s": {"r": 0, "c": 0}, "e": {"r": 0, "c": 2} },
+              { "s": {"r": 1, "c": 0}, "e": {"r": 1, "c": 2} },
+              { "s": {"r": 2, "c": 0}, "e": {"r": 2, "c": 2} },
+              { "s": {"r": 3, "c": 0}, "e": {"r": 3, "c": 2} }
+            ]
+          }
+        }
+      },
+      {
+        "detalhada": {
+          "pdf": {
+            "head": [["Etapa"]],
+            "body": [
+              [{"content": "Bia — 1 item(ns)", "colSpan": 1, "styles": {"fontStyle": "bold", "fillColor": [210, 224, 240]}}],
+              [{"content": "1 - Treinamento", "colSpan": 1, "styles": {"fontStyle": "bold", "fillColor": [230, 240, 250]}}],
+              ["Atendimento"],
+              ["Atendimento Concluído"]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 1 item(ns) (tarefas e atendimentos)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Etapa"],
+              ["Bia — 1 item(ns)"],
+              ["1 - Treinamento"],
+              ["Atendimento"],
+              ["Atendimento Concluído"],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": []
+          }
+        },
+        "resumo": {
+          "pdf": {
+            "head": [["Colaborador", "Total (atendimentos concluídos)", "Horas"]],
+            "body": [
+              ["Bia", "1", "1h 30min"],
+              [
+                { "content": "Total", "styles": {"fontStyle": "bold"} },
+                { "content": "1", "styles": {"fontStyle": "bold"} },
+                { "content": "1h 30min", "styles": {"fontStyle": "bold"} }
+              ]
+            ]
+          },
+          "excel": {
+            "linhas": [
+              ["Relatório de Comissão"],
+              ["Data de emissão: EMISSAO"],
+              ["Total: 1 colaborador(es)"],
+              ["Filtros: FILTROS"],
+              [],
+              ["Colaborador", "Total (atendimentos concluídos)", "Horas"],
+              ["Bia", 1, "1h 30min"],
+              ["Total", 1, "1h 30min"],
+              [],
+              ["Rodapé 1"],
+              ["Rodapé 2"]
+            ],
+            "mesclas": [
+              { "s": {"r": 0, "c": 0}, "e": {"r": 0, "c": 2} },
+              { "s": {"r": 1, "c": 0}, "e": {"r": 1, "c": 2} },
+              { "s": {"r": 2, "c": 0}, "e": {"r": 2, "c": 2} },
+              { "s": {"r": 3, "c": 0}, "e": {"r": 3, "c": 2} }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

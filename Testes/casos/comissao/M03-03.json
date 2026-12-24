@@ -1,0 +1,19 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-03",
+  "regras": [
+    "COM-01"
+  ],
+  "descricao": "em janeiro o relatório abre em dezembro do ano anterior",
+  "dado": {},
+  "quando": {
+    "acao": "abrirComissao",
+    "hoje": "2027-01-10"
+  },
+  "entao": {
+    "periodo": {
+      "inicio": "2026-12-01",
+      "fim": "2026-12-31"
+    }
+  }
+}

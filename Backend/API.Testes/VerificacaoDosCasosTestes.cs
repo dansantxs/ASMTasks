@@ -35,12 +35,12 @@ namespace API.Testes
             Assert.Empty(semExecutor);
         }
 
-        [Fact(DisplayName = "M03-01 · os dois lados conferem o relatório da Comissão enquanto a tela não usa o endpoint")]
-        public void ComissaoTemAsDuasCamadas()
+        [Fact(DisplayName = "M03-01 · o relatório da Comissão é conferido só no backend, e o pedido da tela só no frontend")]
+        public void CamadasDaComissao()
         {
             var daAcao = Casos.Camadas()["acoes"]![ExecutorDoBackend.GerarComissao]!;
             foreach (var parte in ExecutorDaComissao.Partes)
-                Assert.Equal([Casos.Backend, Casos.Frontend], Casos.CamadasDaParte(daAcao[parte]));
+                Assert.Equal([Casos.Backend], Casos.CamadasDaParte(daAcao[parte]));
             Assert.Equal([Casos.Frontend], Casos.CamadasDaParte(daAcao["pedido"]));
             Assert.Empty(Casos.CamadasDaParte(daAcao["parteQueNaoExiste"]));
         }

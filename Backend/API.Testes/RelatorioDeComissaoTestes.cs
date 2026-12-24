@@ -25,19 +25,77 @@ namespace API.Testes
 
         [Theory]
         [MemberData(nameof(CasosDaComissao))]
-        public async Task CasoDaComissao(string arquivo)
+        public Task CasoDaComissao(string arquivo) => ConferirAsync(arquivo, ExecutorDaComissao.Partes);
+
+        public static IEnumerable<TheoryDataRow<string>> CasosDasOutrasAcoes() =>
+            Casos.Carregar().Where(c => c.Acao is ExecutorDoBackend.ExportarComissao or ExecutorDoBackend.CompararCredito)
+                .Select(c => new TheoryDataRow<string>(c.Arquivo) { TestDisplayName = $"{c.Nome} (função pura)" });
+
+        /// <summary>M03-05, M03-09, M03-11 e M03-12. O ranking e a consulta do período só a API confere.</summary>
+        [Theory]
+        [MemberData(nameof(CasosDasOutrasAcoes))]
+        public Task CasoDeOutraAcao(string arquivo) => ConferirAsync(arquivo, [.. ExecutorDaComissao.Partes, "relatorios"]);
+
+        private static async Task ConferirAsync(string arquivo, string[] partes)
         {
             var caso = Casos.Ler(arquivo);
             var obtido = await ExecutorDaComissao.NaFuncaoPuraAsync(caso);
 
             var esperado = new JsonObject();
-            foreach (var parte in ExecutorDaComissao.Partes.Where(caso.Entao.ContainsKey))
+            foreach (var parte in partes.Where(caso.Entao.ContainsKey))
                 esperado[parte] = caso.Entao[parte]?.DeepClone();
 
             var diferencas = Conferencia.Diferencas(esperado, obtido)
                 .Concat(ExecutorDaComissao.CamposDesconhecidos(esperado, obtido)).ToList();
             Assert.True(diferencas.Count == 0,
                 $"{caso.Nome}\n{string.Join("\n", diferencas)}\nobtido: {obtido.ToJsonString()}");
+        }
+
+        [Theory]
+        [MemberData(nameof(CasosDoPeriodoPadrao))]
+        public void PeriodoPadraoDoCaso(string arquivo)
+        {
+            var caso = Casos.Ler(arquivo);
+            var (inicio, fim) = PeriodoPadrao.DaComissao(RelogioDeTeste.Dia(caso.Quando["hoje"]!.GetValue<string>()));
+            Assert.Equal((caso.Entao["periodo"]!["inicio"]!.GetValue<string>(), caso.Entao["periodo"]!["fim"]!.GetValue<string>()),
+                ($"{inicio:yyyy-MM-dd}", $"{fim:yyyy-MM-dd}"));
+        }
+
+        public static IEnumerable<TheoryDataRow<string>> CasosDoPeriodoPadrao() =>
+            Casos.Carregar().Where(c => c.Acao == ExecutorDoBackend.AbrirComissao)
+                .Select(c => new TheoryDataRow<string>(c.Arquivo) { TestDisplayName = $"{c.Nome} (função pura)" });
+
+        // quando.variacoes é recurso do executor: uma troca que não fosse gerada passaria sem ser notada.
+
+        [Fact(DisplayName = "M01-49 · cada caso com variações espera um resultado para cada uma")]
+        public void VariacoesTemResultado()
+        {
+            var comVariacoes = CasosDoRelatorio().Where(c => c.Quando.ContainsKey("variacoes")).ToList();
+            Assert.NotEmpty(comVariacoes);
+            Assert.All(comVariacoes, c =>
+            {
+                var esperadas = c.Entao["variacoes"]!.AsArray();
+                Assert.Equal(c.Quando["variacoes"]!.AsArray().Count, esperadas.Count);
+                Assert.All(esperadas, e => Assert.NotEmpty(e!.AsObject()));
+            });
+        }
+
+        [Fact(DisplayName = "M01-49 · a variação não pode trocar o período")]
+        public async Task VariacaoNaoTrocaOPeriodo()
+        {
+            var caso = Casos.Ler("comissao/M01-49.json");
+            caso.Quando["variacoes"] = JsonNode.Parse("""[ { "periodo": { "inicio": "2026-10-01", "fim": "2026-10-31" } } ]""");
+            var erro = await Assert.ThrowsAsync<InvalidOperationException>(() => ExecutorDaComissao.NaFuncaoPuraAsync(caso));
+            Assert.Contains("periodo", erro.Message);
+        }
+
+        [Fact(DisplayName = "M01-49 · a variação é gerada com a opção trocada, e o resultado da geração original não serve para ela")]
+        public async Task VariacaoEGerada()
+        {
+            var caso = Casos.Ler("comissao/M01-49.json");
+            var obtido = await ExecutorDaComissao.NaFuncaoPuraAsync(caso);
+            Assert.Empty(Conferencia.Diferencas(caso.Entao["variacoes"], obtido["variacoes"]));
+            Assert.NotEmpty(Conferencia.Diferencas(caso.Entao["secoes"], obtido["variacoes"]![0]!["secoes"]));
         }
 
         [Fact(DisplayName = "M03-01 · os 47 casos que o cenário cita estão entre os conferidos")]
@@ -150,7 +208,7 @@ namespace API.Testes
                 .Single(p => p.Name.Equals(parametro, StringComparison.OrdinalIgnoreCase))
                 .SetValue(pedido, valor);
 
-            var resposta = await new RelatoriosController(null!, NullLogger<RelatoriosController>.Instance).ObterComissao(pedido);
+            var resposta = await new RelatoriosController(null!, new RelogioDoSistema(), NullLogger<RelatoriosController>.Instance).ObterComissao(pedido);
 
             var recusa = Assert.IsType<BadRequestObjectResult>(resposta);
             var erro = Assert.IsType<string>(recusa.Value!.GetType().GetProperty("erro")!.GetValue(recusa.Value));
@@ -163,6 +221,15 @@ namespace API.Testes
             var padrao = new OpcoesDaComissao(null, null, TipoDoRelatorio.Todos, null, null, false, false, false);
             Assert.Equal(padrao, OpcoesDaComissao.Ler(new RelatorioComissaoRequest()));
             Assert.Equal(padrao, OpcoesDaComissao.Ler(new RelatorioComissaoRequest { DataInicio = "", Tipo = "", ColaboradorId = " ", Ordem = "" }));
+        }
+
+        [Fact(DisplayName = "COM-02 · M03-11 · a consulta vai até antes do segundo seguinte ao fim do período, e sem fim não há limite")]
+        public void LimiteDaConsulta()
+        {
+            DateTime? AntesDe(string? fim) => OpcoesDaComissao.Ler(new RelatorioComissaoRequest { DataFim = fim }).AntesDe;
+            Assert.Equal(new DateTime(2026, 12, 1), AntesDe("2026-11-30T23:59:59"));
+            Assert.Null(AntesDe(null));
+            Assert.Null(AntesDe("9999-12-31T23:59:59"));
         }
 
         [Fact(DisplayName = "COM-02, COM-16, COM-19, COM-20 · M03-01 · cada parâmetro vai para a opção dele")]

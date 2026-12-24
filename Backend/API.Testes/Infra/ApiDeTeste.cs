@@ -1,3 +1,4 @@
+using API.Regras;
 using API.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -15,6 +16,9 @@ namespace API.Testes.Infra
     /// </summary>
     public sealed class ApiDeTeste : WebApplicationFactory<Program>
     {
+        /// <summary>O dia de hoje para a API; o teste o fixa com quando.hoje.</summary>
+        public RelogioDeTeste Relogio { get; } = new();
+
         private static readonly Type[] _servicosEmSegundoPlano =
         [
             typeof(AtendimentoNotificacaoBackgroundService),
@@ -42,6 +46,7 @@ namespace API.Testes.Infra
                     .ToList();
                 foreach (var descritor in remover)
                     servicos.Remove(descritor);
+                servicos.AddSingleton<IRelogio>(Relogio);
             });
         }
     }

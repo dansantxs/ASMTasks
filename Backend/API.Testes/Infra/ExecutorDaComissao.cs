@@ -10,17 +10,20 @@ using API.Regras;
 namespace API.Testes.Infra
 {
     /// <summary>
-    /// `gerarComissao` no backend (M03-01): o relatório pedido a GET api/relatorios/comissao, ou gerado direto em
-    /// RelatorioDeComissao (sem banco), com as chaves do caso no lugar dos ids. As partes são as do frontend
-    /// (relatorioDaComissao, em Frontend/testes/casos/executor.js).
+    /// As ações da Comissão no backend: o relatório pedido a GET api/relatorios/comissao, ou gerado direto em
+    /// RelatorioDeComissao (sem banco), com as chaves do caso no lugar dos ids. Em `exportarComissao` a parte é
+    /// `relatorios`, a resposta inteira de cada geração, que o frontend recebe para exportar (M03-05).
     /// </summary>
     public static class ExecutorDaComissao
     {
         /// <summary>As partes do `entao` que saem do relatório.</summary>
         public static readonly string[] Partes = ["entram", "itens", "secoes", "resumo", "variacoes"];
 
-        /// <summary>As opções da tela que quando.variacoes pode trocar; o período não, como no frontend.</summary>
-        private static readonly string[] _opcoesDaVariacao = ["tipo", "colaborador", "ordem", "direcao", "totalizarPor", "exibicaoNomeCliente"];
+        /// <summary>
+        /// As opções da tela que quando.variacoes pode trocar; o período não, porque o recorte do caso é um só.
+        /// `colunas` só muda a exportação, no frontend.
+        /// </summary>
+        private static readonly string[] _opcoesDaVariacao = ["colunas", "tipo", "colaborador", "ordem", "direcao", "totalizarPor", "exibicaoNomeCliente"];
 
         /// <summary>
         /// Campos que o `entao` escreve e o executor não devolve. A conferência por subconjunto trata a chave
@@ -69,6 +72,13 @@ namespace API.Testes.Infra
         private static async Task<JsonObject> GerarAsync(Caso caso, CadastroMontado cadastro, Func<JsonObject, Task<JsonObject>> gerar)
         {
             var geracoes = Geracoes(caso);
+            if (caso.Acao == ExecutorDoBackend.ExportarComissao)
+            {
+                var relatorios = new JsonArray();
+                foreach (var quando in geracoes)
+                    relatorios.Add(IdsPorChaves(await gerar(quando), cadastro));
+                return new JsonObject { ["relatorios"] = relatorios };
+            }
             var resultado = ComChaves(await gerar(geracoes[0]), cadastro);
             if (geracoes.Count == 1) return resultado;
             var variacoes = new JsonArray();
@@ -102,7 +112,7 @@ namespace API.Testes.Infra
         private static RelatorioComissaoRequest Pedido(JsonObject quando, CadastroMontado cadastro)
         {
             var periodo = quando["periodo"] as JsonObject
-                          ?? throw new InvalidOperationException("quando.periodo { inicio, fim } é obrigatório em gerarComissao.");
+                          ?? throw new InvalidOperationException("quando.periodo { inicio, fim } é obrigatório nas ações da Comissão.");
             return new RelatorioComissaoRequest
             {
                 DataInicio = $"{Texto(periodo, "inicio")}T00:00:00",
@@ -131,6 +141,31 @@ namespace API.Testes.Infra
             var resposta = await administrador.PutAsJsonAsync(rota, configuracao, cancelamento);
             Assert.True(resposta.IsSuccessStatusCode,
                 $"PUT {rota} respondeu {(int)resposta.StatusCode}: {await resposta.Content.ReadAsStringAsync(cancelamento)}");
+        }
+
+        /// <summary>A resposta do endpoint tal qual, só com as chaves do caso no lugar dos ids.</summary>
+        private static JsonObject IdsPorChaves(JsonObject resposta, CadastroMontado cadastro)
+        {
+            foreach (var secao in Lista(resposta["secoes"]))
+            {
+                Trocar(secao, "colaboradorId", cadastro.ChaveDoColaborador);
+                foreach (var item in Lista(secao["itens"]))
+                {
+                    Trocar(item, "id", Texto(item, "tipo") == "tarefa" ? cadastro.ChaveDaTarefa : cadastro.ChaveDoAtendimento);
+                    Trocar(item, "desenvolvedorId", cadastro.ChaveDoColaborador);
+                    Trocar(item, "aprovadorId", cadastro.ChaveDoColaborador);
+                    foreach (var linha in Lista(item["linhas"]))
+                    {
+                        Trocar(linha, "etapaId", cadastro.ChaveDaEtapa);
+                        Trocar(linha, "colaboradorId", cadastro.ChaveDoColaborador);
+                    }
+                }
+            }
+            foreach (var linha in Lista(resposta["resumo"]!["linhas"]))
+                Trocar(linha, "colaboradorId", cadastro.ChaveDoColaborador);
+            return resposta;
+
+            static void Trocar(JsonObject de, string campo, Func<int?, string?> chave) => de[campo] = chave(Inteiro(de, campo));
         }
 
         /// <summary>A resposta do endpoint no formato das partes do caso (caso.schema.json, `entao.$comment`).</summary>

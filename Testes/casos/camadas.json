@@ -118,16 +118,28 @@
       "servidor": "backend"
     },
     "abrirComissao": {
-      "periodo": "frontend"
+      "periodo": "backend"
     },
     "gerarComissao": {
       "pedido": "frontend",
-      "entram": ["backend", "frontend"],
-      "itens": ["backend", "frontend"],
-      "secoes": ["backend", "frontend"],
-      "resumo": ["backend", "frontend"],
-      "variacoes": ["backend", "frontend"],
+      "entram": "backend",
+      "itens": "backend",
+      "secoes": "backend",
+      "resumo": "backend",
+      "variacoes": "backend",
       "servidor": "backend"
+    },
+    "exportarComissao": {
+      "servidor": "backend",
+      "relatorios": "backend",
+      "exportacoes": "frontend"
+    },
+    "compararCredito": {
+      "entram": "backend",
+      "itens": "backend",
+      "secoes": "backend",
+      "resumo": "backend",
+      "ranking": "backend"
     },
     "montarHistoricoTarefas": {
       "saida": "frontend"

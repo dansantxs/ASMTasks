@@ -25,7 +25,10 @@ namespace API.Testes.Infra
         public const string Pausar = "pausar";
         public const string AbrirDialogoMover = "abrirDialogoMover";
         public const string MoverVarias = "moverVarias";
+        public const string AbrirComissao = "abrirComissao";
         public const string GerarComissao = "gerarComissao";
+        public const string ExportarComissao = "exportarComissao";
+        public const string CompararCredito = "compararCredito";
         public const string AbrirKanban = "abrirKanban";
         public const string FiltrarQuadro = "filtrarQuadro";
         public const string AbrirResumo = "abrirResumo";
@@ -33,7 +36,7 @@ namespace API.Testes.Infra
         public const string TrocarVarias = "trocarVarias";
 
         public static readonly IReadOnlySet<string> Acoes =
-            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao, AbrirKanban, FiltrarQuadro, AbrirResumo, AbrirDialogoTrocarVarias, TrocarVarias };
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, AbrirComissao, GerarComissao, ExportarComissao, CompararCredito, AbrirKanban, FiltrarQuadro, AbrirResumo, AbrirDialogoTrocarVarias, TrocarVarias };
 
         /// <summary>ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0 na API).</summary>
         public const string SemResponsavel = "semResponsavel";
@@ -59,7 +62,9 @@ namespace API.Testes.Infra
                 MoverVarias => await MoverVariasAsync(caso, cadastro, clientePara, cancelamento),
                 // ETP-19: várias tarefas com o responsável trocado, uma troca de cada vez (ETP-17).
                 TrocarVarias => await TrocarVariasAsync(caso, cadastro, clientePara, cancelamento),
-                GerarComissao => await GerarComissaoAsync(caso, cadastro, clientePara, cancelamento),
+                AbrirComissao => new JsonObject { ["periodo"] = await LerObjetoAsync(clientePara(LeitorDe(cadastro)), "/api/relatorios/comissao/periodo-padrao", cancelamento) },
+                GerarComissao or ExportarComissao => await GerarComissaoAsync(caso, cadastro, clientePara, cancelamento),
+                CompararCredito => await CompararCreditoAsync(caso, cadastro, clientePara, cancelamento),
                 // ETP-06, ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
                 // Com quando.filtros, o carregarKanban lê o quadro com entao.pedido (M02-23).
                 CarregarKanban when caso.Quando.ContainsKey("filtros") => await QuadroFiltradoAsync(caso, cadastro, clientePara, cancelamento),
@@ -240,8 +245,8 @@ namespace API.Testes.Infra
                 .ToList();
 
         /// <summary>
-        /// COM-02 a COM-21: o relatório pronto (GET api/relatorios/comissao, M03-01) e o recorte dos endpoints que a
-        /// tela ainda usa (`servidor`). O relatório vem primeiro: ele tem de concluir sozinho os agendamentos vencidos.
+        /// COM-02 a COM-21: o relatório pronto (GET api/relatorios/comissao, M03-01) e o recorte dele (`servidor`). O
+        /// relatório vem primeiro: ele tem de concluir sozinho os agendamentos vencidos.
         /// </summary>
         private static async Task<JsonObject> GerarComissaoAsync(Caso caso, CadastroMontado cadastro,
             Func<string, HttpClient> clientePara, CancellationToken cancelamento)
@@ -253,13 +258,37 @@ namespace API.Testes.Infra
         }
 
         /// <summary>
-        /// COM-02, COM-04, COM-09 (D8): o que o servidor devolve ao Relatório de Comissão, nos pedidos que
-        /// comissao/page.js faz, e com as chaves do caso. Primeiro GET api/atendimentos (a lista completa,
-        /// que também conclui os agendamentos vencidos sem histórico), depois GET
-        /// api/projetos/tarefas/relatorio-historico com o período e historicoCompleto=true e GET
-        /// api/atendimentos/historico-acoes com o período e tipo=C. O período vai como a tela o envia: o
-        /// início do primeiro dia e o fim do último em hora local, sem fuso, desde a #52 (toIsoStartOfDay e toIsoEndOfDay de
-        /// regrasComissao.js, conferidas no frontend pela parte `pedido`), ou o `pedido` declarado.
+        /// COM-22: o mesmo mês nos dois lugares que dão o crédito: a Comissão e o ranking de tarefas do Início (parte
+        /// `ranking`), lido com o período "Mês anterior" do dia de quando.hoje.
+        /// </summary>
+        private static async Task<JsonObject> CompararCreditoAsync(Caso caso, CadastroMontado cadastro,
+            Func<string, HttpClient> clientePara, CancellationToken cancelamento)
+        {
+            var leitor = clientePara("adm");
+            var resultado = await ExecutorDaComissao.PelaApiAsync(caso, cadastro, clientePara, leitor, cancelamento);
+
+            var inicio = await LerObjetoAsync(leitor, "/api/dashboard?periodo=mesAnterior", cancelamento);
+            var periodo = caso.Quando["periodo"]!.AsObject();
+            var fim = DateTime.Parse(Texto(periodo, "fim")!, CultureInfo.InvariantCulture).AddDays(1);
+            Assert.Equal(($"{Texto(periodo, "inicio")}T00:00:00", $"{fim:yyyy-MM-dd}T00:00:00"),
+                (inicio["periodo"]!["inicio"]!.GetValue<string>(), inicio["periodo"]!["fim"]!.GetValue<string>()));
+
+            resultado["ranking"] = new JsonArray(inicio["colaboradores"]!["tarefasConcluidasPeriodo"]!.AsArray().Select(l => (JsonNode)new JsonObject
+            {
+                ["colaborador"] = cadastro.Colaboradores.Single(c => c.Value.Nome == l!["nome"]!.GetValue<string>()).Key,
+                ["total"] = l!["total"]!.GetValue<int>()
+            }).ToArray());
+            return resultado;
+        }
+
+        /// <summary>
+        /// COM-02, COM-04, COM-09 (D8): os eventos que entram na conta do Relatório de Comissão, com as chaves do
+        /// caso, lidos pelos endpoints dos Históricos, que usam as mesmas consultas: GET
+        /// api/projetos/tarefas/relatorio-historico com historicoCompleto=true e GET api/atendimentos/historico-acoes
+        /// com tipo=C. O período é o da tela (toIsoStartOfDay e toIsoEndOfDay de regrasComissao.js, conferidas no
+        /// frontend pela parte `pedido`), ou o `pedido` declarado, com o último segundo inteiro (M03-11). Nas
+        /// tarefas o fim vai em .997, o maior valor da coluna datetime antes do segundo seguinte, porque os Históricos
+        /// cortam no valor que recebem. Nos atendimentos a coluna é datetime2(0), sem fração: o fim da tela já basta.
         /// Por tarefa: `eventos` (quantos vêm, se são os primeiros do histórico do `dado`, na ordem; senão a
         /// lista dos que vieram), `minutosElaboracao` e `minutosTeste` (null vale zero, como na tela) e
         /// `elaboracaoIniciadaDesde` (o primeiro evento com ElaboracaoJaIniciadaNoEvento; senão a lista
@@ -270,11 +299,10 @@ namespace API.Testes.Infra
             CancellationToken cancelamento)
         {
             var (dataInicio, dataFim) = PeriodoDoPedido(caso);
-            var periodo = $"dataInicio={Uri.EscapeDataString(dataInicio)}&dataFim={Uri.EscapeDataString(dataFim)}";
+            var ate = $"dataInicio={Uri.EscapeDataString(dataInicio)}&dataFim={Uri.EscapeDataString(dataFim)}";
 
-            await LerListaOuVaziaAsync(leitor, "/api/atendimentos", cancelamento);
-            var relatorio = await LerObjetoAsync(leitor, $"/api/projetos/tarefas/relatorio-historico?historicoCompleto=true&{periodo}", cancelamento);
-            var conclusoes = await LerListaOuVaziaAsync(leitor, $"/api/atendimentos/historico-acoes?{periodo}&tipo=C", cancelamento);
+            var relatorio = await LerObjetoAsync(leitor, $"/api/projetos/tarefas/relatorio-historico?historicoCompleto=true&{ate}.997", cancelamento);
+            var conclusoes = await LerListaOuVaziaAsync(leitor, $"/api/atendimentos/historico-acoes?{ate}&tipo=C", cancelamento);
 
             var efetivo = MontadorDeCadastro.JuntarCadastro(caso.Dado);
             var tarefas = new JsonObject();

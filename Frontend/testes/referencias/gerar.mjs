@@ -47,7 +47,6 @@ const CASOS = [
       somenteConcluidas: false,
       tipoItem: 'tarefa',
     }),
-    tiposDeAtendimento: null,
   },
   {
     arquivo: 'Testes/casos/historico/M01-104.json',
@@ -61,7 +60,6 @@ const CASOS = [
       somenteConcluidas: false,
       tipoItem: 'atendimento',
     }),
-    tiposDeAtendimento: null,
   },
 ];
 
@@ -95,7 +93,7 @@ try {
   for (const item of lidos) {
     const cadastro = montarCadastro(item.caso.dado);
     const recorte = expandirRecorte(cadastro.efetivo, item.caso.quando.servidor ?? {});
-    const entradas = montarEntradasDoRelatorio(cadastro, recorte, { tiposDeAtendimento: item.tiposDeAtendimento });
+    const entradas = montarEntradasDoRelatorio(cadastro, recorte);
     const opcoes = item.opcoes(entradas, item.caso.quando);
 
     let resultado = null;

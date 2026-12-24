@@ -1,0 +1,121 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Bia ficou como responsável no Atendimento (dado gravado antes do M03: hoje ETP-04 tira o responsável). O ranking é o do Início, com o período Mês anterior.",
+  "cenario": "M03-09",
+  "regras": [
+    "COM-11"
+  ],
+  "descricao": "a volta ao Atendimento com responsável não dá crédito e continua no item",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "cadastradoPor": "adm",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "bia",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "bia",
+            "etapa": "concluido",
+            "dataHora": "2026-11-10T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "compararCredito",
+    "hoje": "2026-12-15",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "t1"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "caio",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm"
+          },
+          {
+            "etapa": "Análise",
+            "colaborador": "caio",
+            "data": "2026-11-03T09:00:00"
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "caio",
+            "data": "2026-11-03T09:00:00",
+            "observacao": "Sem passagem pela elaboração — creditado pela etapa Análise"
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto"
+          },
+          {
+            "etapa": "—",
+            "colaborador": "bia",
+            "data": "2026-11-04T09:00:00"
+          }
+        ]
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "caio",
+        "itens": [
+          "t1"
+        ]
+      }
+    ],
+    "resumo": {
+      "linhas": [
+        {
+          "colaborador": "caio",
+          "total": 1
+        }
+      ],
+      "total": {
+        "total": 1
+      }
+    },
+    "ranking": [
+      {
+        "colaborador": "caio",
+        "total": 1
+      }
+    ]
+  }
+}
