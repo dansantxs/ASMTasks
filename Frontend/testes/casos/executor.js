@@ -504,6 +504,20 @@ function armazenamentoDoPainel(caso, regras) {
   return armazenamento;
 }
 
+/**
+ * ETP-18: quando.variacoes do abrirKanban: cada uma é { painelGuardado }, o texto que o navegador tem
+ * guardado, tal qual (sem passar por gravarPainelResumo), para conferir o valor inválido.
+ */
+function painelComValorGuardado(caso, regras) {
+  return caso.quando.variacoes.map((variacao) => {
+    const { painelGuardado, ...resto } = variacao;
+    if (typeof painelGuardado !== 'string' || Object.keys(resto).length) {
+      throw new Error('No abrirKanban, cada item de quando.variacoes é { painelGuardado: "<texto>" }.');
+    }
+    return { painelResumoAberto: regras.painelResumoInicial({ getItem: () => painelGuardado }) };
+  });
+}
+
 /** ETP-01: a chave de cada coluna do quadro na parte 'cartoes': a da etapa, ou 'atendimento'. */
 const ATENDIMENTO = 'atendimento';
 
@@ -521,6 +535,7 @@ const ACOES = {
       limparVisivel: regras.temFiltroAtivo(filtros, { ehAdmin: pessoa.ehAdministrador, colaboradorLogadoId: pessoa.id }),
       pedido: pedidoComChaves(cadastro, regras.parametrosDoKanban(filtros)),
       painelResumoAberto: regras.painelResumoInicial(armazenamentoDoPainel(caso, regras)),
+      ...(caso.quando.variacoes ? { variacoes: painelComValorGuardado(caso, regras) } : {}),
     };
   },
 

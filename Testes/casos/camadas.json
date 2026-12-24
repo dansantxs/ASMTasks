@@ -64,6 +64,7 @@
       "limparVisivel": "frontend",
       "pedido": "frontend",
       "painelResumoAberto": "frontend",
+      "variacoes": "frontend",
       "servidor": "backend",
       "quadro": "backend"
     },

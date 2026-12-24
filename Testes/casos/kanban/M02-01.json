@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Só a parte do navegador do M02-01: o botão \"Resumo\" na barra é conferido na tela (coluna Teste).",
+  "$comentario": "Só a parte do navegador do M02-01: o botão \"Resumo\" na barra é conferido na tela (coluna Teste). As variações trocam o que o navegador tem guardado por um valor inválido (texto que não é JSON, ou um JSON que não é true): o painel também começa fechado, sem erro.",
   "cenario": "M02-01",
   "regras": [
     "ETP-18"
@@ -9,10 +9,26 @@
   "dado": {},
   "quando": {
     "acao": "abrirKanban",
-    "por": "caio"
+    "por": "caio",
+    "variacoes": [
+      {
+        "painelGuardado": "{valor corrompido"
+      },
+      {
+        "painelGuardado": "\"false\""
+      }
+    ]
   },
   "entao": {
     "painelResumoAberto": false,
+    "variacoes": [
+      {
+        "painelResumoAberto": false
+      },
+      {
+        "painelResumoAberto": false
+      }
+    ],
     "pedido": {
       "parametros": [
         "colaboradorIds"
