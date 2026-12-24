@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useCallback, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../components/ui/layout/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../components/ui/layout/table';
 import { Label } from '../../../components/ui/form/label';
@@ -9,52 +9,32 @@ import { Button } from '../../../components/ui/base/button';
 import { Input } from '../../../components/ui/form/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../components/ui/form/select';
 import { Combobox } from '../../../components/ui/form/combobox';
-import { DollarSign, FileSpreadsheet, FileText, Filter, ListChecks } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '../../../components/ui/feedback/alert/alert';
+import { AlertCircle, DollarSign, FileSpreadsheet, FileText, Filter, ListChecks } from 'lucide-react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import XLSX from '@/utils/exceljs-compat';
 import { configuracoesPadrao, useConfiguracoesSistema } from '../../../services/configuracoes/api';
 import { obterRodapeRelatorio, obterLogotipo } from '../../../services/configuracoes/reportBranding';
 import TourGuia from '../../../components/TourGuia';
-import { getHistoricoTarefas } from '../projetos-historico/api/historicoTarefas';
-import { getColaboradoresKanban, getClientesKanban, getEtapasKanban } from '../../projetos/kanban/api/kanban';
-import { getHistoricoAtendimentos } from '../atendimentos-historico/api/historicoAtendimentos';
-import { getAtendimentos } from '../../atendimentos/api/atendimentos';
+import { getColaboradoresKanban, getClientesKanban } from '../../projetos/kanban/api/kanban';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
-import { useItensAgrupados, formatarHoras } from '../useItensAgrupados';
+import { getPeriodoPadrao, getRelatorioComissao } from './api/comissao';
+import { compararTexto, periodoParaBuscar, toIsoEndOfDay, toIsoStartOfDay } from './regrasComissao';
 import {
-  compararTexto,
-  filtrarPorColaborador,
-  montarResumo,
-  montarSecoes,
-  periodoPadrao as calcularPeriodoPadrao,
+  TITULO_DO_RELATORIO,
+  cabecalhoDoItem,
+  colunasDaTabela,
+  contagem,
+  formatarHoras,
+  planilhaDoExcel,
+  rotuloTotalResumo,
+  tabelaDoPdf,
   temposDoItem,
-  toIsoEndOfDay,
-  toIsoStartOfDay,
-  totaisDoResumo,
-} from './regrasComissao';
-
-// Colunas que formam o cabeçalho de cada grupo (cliente / projeto / tarefa / descrição)
-const colunasGrupo = [
-  { id: 'clienteNome', label: 'Cliente' },
-  { id: 'projetoTitulo', label: 'Projeto' },
-  { id: 'tarefaTitulo', label: 'Tarefa/Atendimento' },
-  { id: 'descricao', label: 'Descrição' },
-  // Não é uma coluna da tabela: é a linha de tempos abaixo do cabeçalho do item. Fica aqui para
-  // poder ser desligada junto com as outras, na tela e nas exportações.
-  { id: 'tempos', label: 'Tempos (execução/teste)' },
-];
-
-// Colunas exibidas em cada linha de passagem de etapa, dentro do grupo
-const colunasLinha = [
-  { id: 'etapaNome', label: 'Etapa' },
-  { id: 'colaboradorNome', label: 'Colaborador' },
-  { id: 'dataHoraAcao', label: 'Data/Hora' },
-  { id: 'observacao', label: 'Observação' },
-];
-
-const todasColunas = [...colunasGrupo, ...colunasLinha];
-const reportTitle = 'Relatório de Comissão';
+  textoDaCelula,
+  tituloDaSecao,
+  todasColunas,
+} from './apresentacaoComissao';
 
 // Ordenação dos itens (tarefas/atendimentos) DENTRO de cada colaborador. A ordem entre
 // colaboradores é sempre alfabética; aqui só se escolhe a chave principal (a outra vira desempate).
@@ -64,11 +44,16 @@ const ordensSecundarias = [
 ];
 
 export default function RelatorioComissaoPage() {
-  // COM-01: abre no último mês completo (regrasComissao.periodoPadrao).
-  const hoje = new Date();
-  const periodoPadrao = calcularPeriodoPadrao(hoje);
-  const [dataInicioFilter, setDataInicioFilter] = useState(() => periodoPadrao.inicio);
-  const [dataFimFilter, setDataFimFilter] = useState(() => periodoPadrao.fim);
+  // COM-01: abre no último mês completo, que vem do servidor. Até a pessoa mexer nas datas, vale ele.
+  const {
+    data: periodoPadrao,
+    isPending: carregandoPeriodo,
+    error: erroDoPeriodo,
+  } = useQuery({ queryKey: ['relatorio-comissao-periodo-padrao'], queryFn: getPeriodoPadrao });
+  const [periodoEscolhido, setPeriodoEscolhido] = useState(null); // { inicio, fim } | null
+  const { inicio: dataInicioFilter, fim: dataFimFilter } = periodoEscolhido ?? periodoPadrao ?? { inicio: '', fim: '' };
+  const escolherData = (campo, valor) =>
+    setPeriodoEscolhido({ inicio: dataInicioFilter, fim: dataFimFilter, [campo]: valor });
   const [colaboradorFilter, setColaboradorFilter] = useState('todos');
   const [clienteFilter, setClienteFilter] = useState('todos');
   const [tipoItemFilter, setTipoItemFilter] = useState('todos'); // todos | tarefa | atendimento | teste
@@ -80,58 +65,41 @@ export default function RelatorioComissaoPage() {
   const [totalizarPor, setTotalizarPor] = useState('elaboracao'); // elaboracao | teste — só no Resumo
   const { data: systemSettings = configuracoesPadrao } = useConfiguracoesSistema();
 
-  // Não filtra por tipo nem por colaborador no servidor: para saber quem ficou com uma etapa
-  // é preciso ver TODAS as reatribuições da tarefa (mudanças de etapa e de colaborador), mesmo
-  // as de outros colaboradores — filtrar por colaborador aqui perderia justamente os eventos
-  // necessários pra reconstruir a atribuição correta (ver useItensAgrupados).
-  // O período escolhe as tarefas, mas cada uma vem com o histórico inteiro até o fim dele
-  // (COM-02): a tarefa elaborada num mês e concluída no outro precisa da elaboração e do teste
-  // do mês anterior para o crédito sair certo.
-  const queryParams = useMemo(
-    () => ({
-      clienteId: clienteFilter,
-      dataInicio: toIsoStartOfDay(dataInicioFilter),
-      dataFim: toIsoEndOfDay(dataFimFilter),
-      historicoCompleto: true,
-    }),
-    [clienteFilter, dataInicioFilter, dataFimFilter]
-  );
-  // Espera o filtro parar de mudar por um instante antes de buscar — evita disparar uma busca a
-  // cada tecla digitada (nas datas, isso também dava tempo pro ano ficar completo antes de valer).
-  const queryParamsDebounced = useDebouncedValue(queryParams, 400);
+  // Espera a data parar de mudar por um instante antes de buscar: evita disparar uma busca a cada
+  // tecla digitada, e dá tempo de o ano ficar completo.
+  const periodoEscolhidoAtrasado = useDebouncedValue(periodoEscolhido, 400);
+  const periodoDaBusca = periodoParaBuscar(periodoEscolhidoAtrasado, periodoPadrao);
 
-  const { data: historicoApi = { registros: [], totalTarefas: 0 }, isLoading: isLoadingTarefas } = useQuery({
-    queryKey: ['relatorio-comissao', queryParamsDebounced],
-    queryFn: () => getHistoricoTarefas(queryParamsDebounced),
+  const tipoAprovacao = tipoItemFilter === 'teste';
+  // A visão (Detalhada ou Resumo) fica fora: as duas vêm na mesma resposta.
+  const opcoes = {
+    dataInicio: toIsoStartOfDay(periodoDaBusca?.inicio),
+    dataFim: toIsoEndOfDay(periodoDaBusca?.fim),
+    tipo: tipoItemFilter,
+    colaboradorId: colaboradorFilter === 'todos' ? null : colaboradorFilter,
+    clienteId: clienteFilter === 'todos' ? null : clienteFilter,
+    ordem: sortConfig.ordem,
+    direcao: sortConfig.direction,
+    totalizarPor,
+  };
+  const {
+    data: resposta,
+    error: erroDoRelatorio,
+    isPlaceholderData: mostrandoAnterior,
+  } = useQuery({
+    queryKey: ['relatorio-comissao', opcoes],
+    // As opções vão junto com o relatório para os textos da tela acompanharem o que está nela
+    // enquanto o próximo não chega.
+    queryFn: async () => ({ opcoes, relatorio: await getRelatorioComissao(opcoes) }),
+    enabled: periodoDaBusca !== null,
+    placeholderData: keepPreviousData,
   });
-
-  // Atendimentos também contam pra comissão. Diferente de tarefa, não têm etapas — só um evento
-  // de conclusão ('C' = marcado como Realizado). Busca só as conclusões do período; a lista de
-  // colaboradores atribuídos de cada uma vem de `atendimentosTodos` logo abaixo.
-  const atendimentosQueryParams = useMemo(
-    () => ({
-      tipo: 'C',
-      clienteId: queryParamsDebounced.clienteId,
-      dataInicio: queryParamsDebounced.dataInicio,
-      dataFim: queryParamsDebounced.dataFim,
-    }),
-    [queryParamsDebounced]
-  );
-
-  const { data: historicoAtendimentosApi = [], isLoading: isLoadingAtendimentos } = useQuery({
-    queryKey: ['relatorio-comissao-atendimentos-historico', atendimentosQueryParams],
-    queryFn: () => getHistoricoAtendimentos(atendimentosQueryParams),
-  });
-
-  // Lista completa de atendimentos (sem filtro de período — o filtro de período já foi aplicado
-  // acima, no histórico de conclusões) só pra pegar colaboradoresIds, já que o evento de conclusão
-  // registra apenas quem clicou em "concluir", não todos os atribuídos ao atendimento.
-  const { data: atendimentosTodos = [] } = useQuery({
-    queryKey: ['relatorio-comissao-atendimentos-todos'],
-    queryFn: () => getAtendimentos(),
-  });
-
-  const isLoading = isLoadingTarefas || isLoadingAtendimentos;
+  // Sem período a buscar, o relatório anterior sai da tela: nenhum outro está a caminho.
+  const relatorio = periodoDaBusca ? resposta?.relatorio : undefined;
+  const opcoesDoRelatorio = resposta?.opcoes ?? opcoes;
+  // O que está na tela ainda não é o que os filtros pedem.
+  const atualizando = mostrandoAnterior || periodoEscolhido !== periodoEscolhidoAtrasado;
+  const podeExportar = Boolean(relatorio) && !atualizando;
 
   const { data: colaboradoresRaw = [] } = useQuery({
     queryKey: ['relatorio-comissao-colaboradores'],
@@ -141,11 +109,6 @@ export default function RelatorioComissaoPage() {
   const { data: clientesRaw = [] } = useQuery({
     queryKey: ['relatorio-comissao-clientes'],
     queryFn: getClientesKanban,
-  });
-
-  const { data: etapasRaw = [] } = useQuery({
-    queryKey: ['relatorio-comissao-etapas'],
-    queryFn: getEtapasKanban,
   });
 
   const exibicaoNomeCliente = systemSettings?.exibicaoNomeCliente ?? 'razaoSocial';
@@ -171,87 +134,20 @@ export default function RelatorioComissaoPage() {
     [clientesRaw, exibicaoNomeCliente]
   );
 
-  // O motor que monta os itens é compartilhado com os relatórios de histórico (ver
-  // useItensAgrupados). Aqui ele roda com o recorte da comissão: só o que chegou na etapa final.
-  const {
-    grupos,
-    creditoDoGrupo,
-    creditoPorTeste,
-    tipoItemBase,
-    colaboradorNomePorId,
-  } = useItensAgrupados({
-    registrosTarefa: historicoApi.registros ?? [],
-    eventosAtendimento: historicoAtendimentosApi,
-    atendimentos: atendimentosTodos,
-    colaboradores: colaboradoresRaw,
-    clientes: clientesRaw,
-    etapas: etapasRaw,
-    exibicaoNomeCliente,
-    somenteConcluidas: true,
-    inicioPeriodo: queryParamsDebounced.dataInicio,
-    tipoItem: tipoItemFilter,
-  });
+  const colunasDaDetalhada = colunasDaTabela(selectedColumns);
+  const numColunas = viewMode === 'resumo' ? 3 : Math.max(colunasDaDetalhada.length, 1);
 
-  const colaboradorIdFiltro = colaboradorFilter === 'todos' ? null : Number(colaboradorFilter);
-
-  // COM-17: o filtro de colaborador seleciona os itens pelo crédito (regrasComissao.filtrarPorColaborador).
-  const gruposVisiveis = useMemo(
-    () => filtrarPorColaborador(grupos, colaboradorIdFiltro),
-    [grupos, colaboradorIdFiltro]
-  );
-
-  // COM-19: seções por quem recebe o crédito, itens numerados em cada uma (regrasComissao.montarSecoes).
-  const secoes = useMemo(
-    () => montarSecoes({ gruposVisiveis, creditoDoGrupo, colaboradorNomePorId, sortConfig }),
-    [gruposVisiveis, sortConfig, creditoPorTeste, colaboradorNomePorId]
-  );
-
-  const totalGrupos = useMemo(
-    () => secoes.reduce((acc, secao) => acc + secao.grupos.length, 0),
-    [secoes]
-  );
-
-  // COM-20, COM-21: contagem e horas por colaborador (regrasComissao.montarResumo).
-  const resumoColaboradores = useMemo(
-    () => montarResumo({ grupos, gruposVisiveis, tipoItemBase, creditoPorTeste, colaboradorIdFiltro, totalizarPor }),
-    [grupos, gruposVisiveis, tipoItemBase, creditoPorTeste, colaboradorIdFiltro, totalizarPor]
-  );
-
-  const rotuloTotalResumo =
-    creditoPorTeste || totalizarPor === 'teste'
-      ? 'Total (aprovação)'
-      : tipoItemFilter === 'tarefa'
-        ? 'Total (elaboração)'
-        : tipoItemFilter === 'atendimento'
-          ? 'Total (atendimentos concluídos)'
-          : 'Total (elaboração + atendimentos)';
-
-  // Linha final do Resumo: soma das duas colunas (COM-20).
-  const totaisResumo = useMemo(() => totaisDoResumo(resumoColaboradores), [resumoColaboradores]);
-
-  const colunasLinhaAtivas = colunasLinha.filter((c) => selectedColumns.includes(c.id));
-  const numColunasLinha = Math.max(colunasLinhaAtivas.length, 1);
-
-  function buildGroupHeader(grupo) {
-    const partes = [];
-    if (selectedColumns.includes('clienteNome')) partes.push(grupo.clienteNome);
-    if (selectedColumns.includes('projetoTitulo')) partes.push(grupo.projetoTitulo);
-    if (selectedColumns.includes('tarefaTitulo')) partes.push(grupo.tarefaTitulo);
-    if (selectedColumns.includes('descricao') && grupo.descricao?.trim()) partes.push(grupo.descricao.trim());
-    const titulo = partes.length > 0 ? partes.join(' — ') : `Tarefa #${grupo.tarefaId}`;
-    // Quem aprovou não vai no cabeçalho: aparece na linha da etapa de teste, dentro do item.
-    return grupo.numero ? `${grupo.numero} - ${titulo}` : titulo;
-  }
-
-  /**
-   * Tempo de execução e de teste do item: realizado e, entre parênteses, o previsto na tarefa.
-   * Fica em linha separada — junto do cabeçalho, se perdia no fim da descrição da tarefa.
-   * Devolve null quando o item não tem tempo nenhum (atendimento, por exemplo).
-   */
-  function buildTemposGrupo(grupo) {
-    if (!selectedColumns.includes('tempos')) return null;
-    // COM-09: o texto sai de regrasComissao.temposDoItem.
-    return temposDoItem(grupo);
+  // No lugar das linhas, quando não há relatório para mostrar. O erro aparece acima da tabela.
+  const temLinhas = Boolean(relatorio) && (viewMode === 'resumo' ? relatorio.resumo.linhas : relatorio.secoes).length > 0;
+  let mensagemDaTabela = null;
+  if (relatorio) {
+    if (!temLinhas) mensagemDaTabela = 'Nenhum registro encontrado com os filtros selecionados.';
+  } else if (erroDoRelatorio) {
+    mensagemDaTabela = 'O relatório não foi carregado.';
+  } else if (carregandoPeriodo || periodoParaBuscar(periodoEscolhido, periodoPadrao)) {
+    mensagemDaTabela = 'Carregando...';
+  } else {
+    mensagemDaTabela = 'Preencha as duas datas, com o ano completo, para gerar o relatório.';
   }
 
   const toggleColumn = (id) => {
@@ -302,67 +198,18 @@ export default function RelatorioComissaoPage() {
     const footerLines = obterRodapeRelatorio(systemSettings);
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const countLine =
-      viewMode === 'resumo'
-        ? `Total: ${resumoColaboradores.length} colaborador(es)`
-        : `Total: ${totalGrupos} item(ns) (tarefas e atendimentos)`;
+    const countLine = `Total: ${contagem(relatorio, viewMode)}`;
     const filtersLines = doc.splitTextToSize(`Filtros: ${filtersSummary}`, pageWidth - 70);
     const headerEndY = 30 + 6 + filtersLines.length * 6;
 
-    let head;
-    const body = [];
-    if (viewMode === 'resumo') {
-      head = [['Colaborador', rotuloTotalResumo, 'Horas']];
-      resumoColaboradores.forEach((r) => body.push([r.nome, String(r.total), formatarHoras(r.minutos)]));
-      body.push([
-        { content: 'Total', styles: { fontStyle: 'bold' } },
-        { content: String(totaisResumo.total), styles: { fontStyle: 'bold' } },
-        { content: formatarHoras(totaisResumo.minutos), styles: { fontStyle: 'bold' } },
-      ]);
-    } else {
-      head = [colunasLinhaAtivas.map((c) => c.label)];
-      secoes.forEach((secao) => {
-        body.push([
-          {
-            content: `${secao.nome} — ${secao.grupos.length} item(ns)`,
-            colSpan: numColunasLinha,
-            styles: { fontStyle: 'bold', fillColor: [210, 224, 240] },
-          },
-        ]);
-        secao.grupos.forEach((grupo) => {
-          body.push([
-            {
-              content: buildGroupHeader(grupo),
-              colSpan: numColunasLinha,
-              styles: { fontStyle: 'bold', fillColor: [230, 240, 250] },
-            },
-          ]);
-          const tempos = buildTemposGrupo(grupo);
-          if (tempos) {
-            body.push([
-              {
-                content: tempos,
-                colSpan: numColunasLinha,
-                styles: { fontStyle: 'italic', fillColor: [243, 248, 253] },
-              },
-            ]);
-          }
-          grupo.itens.forEach((item) => {
-            body.push(colunasLinhaAtivas.map((col) => item[col.id] ?? ''));
-          });
-        });
-      });
-    }
-
     autoTable(doc, {
-      head,
-      body,
+      ...tabelaDoPdf({ relatorio, opcoes: opcoesDoRelatorio, visao: viewMode, colunas: selectedColumns }),
       styles: { fontSize: 8 },
       headStyles: { overflow: 'ellipsize' },
       margin: { top: headerEndY + 8, bottom: 28, left: 14, right: 14 },
       didDrawPage: () => {
         doc.setFontSize(12);
-        doc.text(reportTitle, 14, 16);
+        doc.text(TITULO_DO_RELATORIO, 14, 16);
         if (logoDataUrl) doc.addImage(logoDataUrl, 'PNG', pageWidth - 50, 10, 36, 28);
         doc.setFontSize(9);
         doc.text(`Data de emissão: ${emissionDate}`, 14, 24);
@@ -384,72 +231,17 @@ export default function RelatorioComissaoPage() {
   };
 
   const exportToExcel = async () => {
-    const filtersSummary = buildFiltersSummary();
-    const emissionDate = new Date().toLocaleString('pt-BR');
-    const footerLines = obterRodapeRelatorio(systemSettings);
-
-    const countLine =
-      viewMode === 'resumo'
-        ? `Total: ${resumoColaboradores.length} colaborador(es)`
-        : `Total: ${totalGrupos} item(ns) (tarefas e atendimentos)`;
-
-    const merges = [];
-    const dataRows = [];
-    let colunasCabecalho;
-
-    if (viewMode === 'resumo') {
-      colunasCabecalho = ['Colaborador', rotuloTotalResumo, 'Horas'];
-      resumoColaboradores.forEach((r) => dataRows.push([r.nome, r.total, formatarHoras(r.minutos)]));
-      dataRows.push(['Total', totaisResumo.total, formatarHoras(totaisResumo.minutos)]);
-    } else {
-      colunasCabecalho = colunasLinhaAtivas.map((c) => c.label);
-      const larguraLinha = Math.max(colunasCabecalho.length, 1);
-      secoes.forEach((secao) => {
-        dataRows.push([`${secao.nome} — ${secao.grupos.length} item(ns)`]);
-        if (larguraLinha > 1) {
-          merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: larguraLinha - 1 }, __rel: dataRows.length - 1 });
-        }
-        secao.grupos.forEach((grupo) => {
-          dataRows.push([buildGroupHeader(grupo)]);
-          if (larguraLinha > 1) {
-            merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: larguraLinha - 1 }, __rel: dataRows.length - 1 });
-          }
-          const temposGrupo = buildTemposGrupo(grupo);
-          if (temposGrupo) {
-            dataRows.push([temposGrupo]);
-            if (larguraLinha > 1) {
-              merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: larguraLinha - 1 }, __rel: dataRows.length - 1 });
-            }
-          }
-          grupo.itens.forEach((item) => {
-            dataRows.push(colunasLinhaAtivas.map((col) => item[col.id] ?? ''));
-          });
-        });
-      });
-    }
-
-    const headerRows = [
-      [reportTitle],
-      [`Data de emissão: ${emissionDate}`],
-      [countLine],
-      [`Filtros: ${filtersSummary}`],
-      [],
-      colunasCabecalho,
-    ];
-
-    const larguraLinha = Math.max(colunasCabecalho.length, 1);
-    const finalMerges = [];
-    if (larguraLinha > 1) {
-      for (let r = 0; r < 4; r += 1) finalMerges.push({ s: { r, c: 0 }, e: { r, c: larguraLinha - 1 } });
-    }
-    merges.forEach((m) => {
-      const r = headerRows.length + m.__rel;
-      finalMerges.push({ s: { r, c: 0 }, e: { r, c: larguraLinha - 1 } });
+    const { linhas, mesclas } = planilhaDoExcel({
+      relatorio,
+      opcoes: opcoesDoRelatorio,
+      visao: viewMode,
+      colunas: selectedColumns,
+      filtros: buildFiltersSummary(),
+      emissao: new Date().toLocaleString('pt-BR'),
+      rodape: obterRodapeRelatorio(systemSettings),
     });
-
-    const footerRows = [[], ...footerLines.map((line) => [line])];
-    const worksheet = XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows, ...footerRows]);
-    worksheet['!merges'] = finalMerges;
+    const worksheet = XLSX.utils.aoa_to_sheet(linhas);
+    worksheet['!merges'] = mesclas;
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Comissão');
@@ -503,7 +295,7 @@ export default function RelatorioComissaoPage() {
     });
   }, []);
 
-  // Não retorna cedo em isLoading: isso desmontaria os campos de filtro (incluindo os de data) a
+  // Não retorna cedo enquanto carrega: isso desmontaria os campos de filtro (incluindo os de data) a
   // cada busca — inclusive as disparadas por cada tecla digitada — fazendo o campo perder o foco.
   // O carregamento é sinalizado dentro da tabela de resultados, mantendo os filtros montados.
   return (
@@ -517,7 +309,7 @@ export default function RelatorioComissaoPage() {
             <div>
               <h1>Relatório de Comissão</h1>
               <p className="text-muted-foreground">
-                {creditoPorTeste
+                {tipoAprovacao
                   ? 'Tarefas concluídas no período, agrupadas por quem fez a etapa de teste, com as etapas percorridas e os responsáveis'
                   : 'Tarefas e atendimentos concluídos no período, agrupados por Colaborador(Desenvolvedor), com as etapas percorridas e os responsáveis'}
               </p>
@@ -526,10 +318,10 @@ export default function RelatorioComissaoPage() {
           <div className="flex items-center gap-3">
             <TourGuia aoIniciar={iniciarTour} />
             <div id="tour-comissao-exportar" className="flex items-center gap-3">
-              <Button variant="outline" className="flex items-center gap-2" onClick={exportToExcel}>
+              <Button variant="outline" className="flex items-center gap-2" disabled={!podeExportar} onClick={exportToExcel}>
                 <FileSpreadsheet className="h-4 w-4" /> Exportar Excel
               </Button>
-              <Button className="bg-brand-blue hover:bg-brand-blue-dark flex items-center gap-2" onClick={exportToPDF}>
+              <Button className="bg-brand-blue hover:bg-brand-blue-dark flex items-center gap-2" disabled={!podeExportar} onClick={exportToPDF}>
                 <FileText className="h-4 w-4" /> Exportar PDF
               </Button>
             </div>
@@ -546,12 +338,24 @@ export default function RelatorioComissaoPage() {
             <CardContent>
               <div id="tour-comissao-filtros" className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <Label>Data início</Label>
-                  <Input type="date" value={dataInicioFilter} onChange={(e) => setDataInicioFilter(e.target.value)} />
+                  <Label htmlFor="comissao-data-inicio">Data início</Label>
+                  <Input
+                    id="comissao-data-inicio"
+                    type="date"
+                    value={dataInicioFilter}
+                    disabled={carregandoPeriodo}
+                    onChange={(e) => escolherData('inicio', e.target.value)}
+                  />
                 </div>
                 <div>
-                  <Label>Data fim</Label>
-                  <Input type="date" value={dataFimFilter} onChange={(e) => setDataFimFilter(e.target.value)} />
+                  <Label htmlFor="comissao-data-fim">Data fim</Label>
+                  <Input
+                    id="comissao-data-fim"
+                    type="date"
+                    value={dataFimFilter}
+                    disabled={carregandoPeriodo}
+                    onChange={(e) => escolherData('fim', e.target.value)}
+                  />
                 </div>
                 <div>
                   <Label>Tipo</Label>
@@ -592,6 +396,15 @@ export default function RelatorioComissaoPage() {
                   />
                 </div>
               </div>
+              {erroDoPeriodo && !periodoDaBusca && (
+                <Alert variant="destructive" className="mt-4">
+                  <AlertCircle />
+                  <AlertTitle>O período padrão não foi carregado</AlertTitle>
+                  <AlertDescription>
+                    {erroDoPeriodo.message} Preencha as duas datas nos campos acima.
+                  </AlertDescription>
+                </Alert>
+              )}
             </CardContent>
           </Card>
 
@@ -618,9 +431,10 @@ export default function RelatorioComissaoPage() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between flex-wrap gap-3">
               <span>
-                {viewMode === 'resumo'
-                  ? `${resumoColaboradores.length} colaborador(es)`
-                  : `${totalGrupos} item(ns) (tarefas e atendimentos)`}
+                {relatorio ? contagem(relatorio, viewMode) : 'Relatório'}
+                {relatorio && atualizando && (
+                  <span role="status" className="ml-2 text-sm font-normal text-muted-foreground">Atualizando...</span>
+                )}
               </span>
               <div id="tour-comissao-visao" className="flex items-center gap-2 text-sm font-normal flex-wrap">
                 <Label className="whitespace-nowrap">Visão</Label>
@@ -633,7 +447,7 @@ export default function RelatorioComissaoPage() {
                 </Select>
                 {/* Com Tipo = Teste o total já sai por testador; o seletor seria outra forma de
                     dizer o mesmo, e permitiria a combinação sem sentido "Teste / por Elaboração". */}
-                {viewMode === 'resumo' && !creditoPorTeste && (
+                {viewMode === 'resumo' && !tipoAprovacao && (
                   <>
                     <Label className="whitespace-nowrap">Totalizar por</Label>
                     <Select value={totalizarPor} onValueChange={setTotalizarPor}>
@@ -674,106 +488,95 @@ export default function RelatorioComissaoPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div id="tour-comissao-tabela" className="overflow-x-auto">
-              {viewMode === 'resumo' ? (
-                <Table>
-                  <TableHeader>
+            {erroDoRelatorio && (
+              <Alert variant="destructive" className="mb-4">
+                <AlertCircle />
+                <AlertTitle>Não foi possível gerar o relatório</AlertTitle>
+                <AlertDescription>{erroDoRelatorio.message}</AlertDescription>
+              </Alert>
+            )}
+            <div id="tour-comissao-tabela" className={`overflow-x-auto ${relatorio && atualizando ? 'opacity-60' : ''}`}>
+              <Table>
+                <TableHeader>
+                  {viewMode === 'resumo' ? (
                     <TableRow className="bg-brand-blue/5">
                       <TableHead className="font-semibold text-brand-blue">Colaborador</TableHead>
                       <TableHead className="font-semibold text-brand-blue text-right">
-                        {rotuloTotalResumo}
+                        {rotuloTotalResumo(opcoesDoRelatorio)}
                       </TableHead>
                       <TableHead className="font-semibold text-brand-blue text-right">Horas</TableHead>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {isLoading && (
-                      <TableRow>
-                        <TableCell colSpan={3} className="text-center text-muted-foreground">Carregando...</TableCell>
-                      </TableRow>
-                    )}
-                    {!isLoading && resumoColaboradores.map((r) => (
-                      <TableRow key={r.colaboradorId} className="hover:bg-muted/40">
-                        <TableCell>{r.nome}</TableCell>
-                        <TableCell className="text-right font-semibold">{r.total}</TableCell>
-                        <TableCell className="text-right">{formatarHoras(r.minutos)}</TableCell>
-                      </TableRow>
-                    ))}
-                    {!isLoading && resumoColaboradores.length > 0 && (
-                      <TableRow className="border-t-2 bg-muted/30">
-                        <TableCell className="font-semibold">Total</TableCell>
-                        <TableCell className="text-right font-semibold">{totaisResumo.total}</TableCell>
-                        <TableCell className="text-right font-semibold">{formatarHoras(totaisResumo.minutos)}</TableCell>
-                      </TableRow>
-                    )}
-                    {!isLoading && resumoColaboradores.length === 0 && (
-                      <TableRow>
-                        <TableCell colSpan={3} className="text-center text-muted-foreground">
-                          Nenhum registro encontrado com os filtros selecionados.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              ) : (
-                <Table>
-                  <TableHeader>
+                  ) : (
                     <TableRow className="bg-brand-blue/5">
-                      {colunasLinhaAtivas.map((col) => (
+                      {colunasDaDetalhada.map((col) => (
                         <TableHead key={col.id} className="font-semibold text-brand-blue">{col.label}</TableHead>
                       ))}
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {isLoading && (
-                      <TableRow>
-                        <TableCell colSpan={numColunasLinha} className="text-center text-muted-foreground">
-                          Carregando...
+                  )}
+                </TableHeader>
+                <TableBody>
+                  {mensagemDaTabela && (
+                    <TableRow>
+                      <TableCell colSpan={numColunas} className="text-center text-muted-foreground">
+                        {mensagemDaTabela}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {temLinhas && viewMode === 'resumo' && (
+                    <>
+                      {relatorio.resumo.linhas.map((r) => (
+                        <TableRow key={r.colaboradorId} className="hover:bg-muted/40">
+                          <TableCell>{r.colaboradorNome}</TableCell>
+                          <TableCell className="text-right font-semibold">{r.total}</TableCell>
+                          <TableCell className="text-right">{formatarHoras(r.minutos)}</TableCell>
+                        </TableRow>
+                      ))}
+                      <TableRow className="border-t-2 bg-muted/30">
+                        <TableCell className="font-semibold">Total</TableCell>
+                        <TableCell className="text-right font-semibold">{relatorio.resumo.total.total}</TableCell>
+                        <TableCell className="text-right font-semibold">
+                          {formatarHoras(relatorio.resumo.total.minutos)}
                         </TableCell>
                       </TableRow>
-                    )}
-                    {!isLoading && secoes.map((secao) => (
-                      <Fragment key={secao.chave}>
-                        <TableRow className="bg-brand-blue/20 hover:bg-brand-blue/20">
-                          <TableCell colSpan={numColunasLinha} className="font-bold text-brand-blue">
-                            {secao.nome} — {secao.grupos.length} item(ns)
-                          </TableCell>
-                        </TableRow>
-                        {secao.grupos.map((grupo) => (
-                          <Fragment key={grupo.tarefaId}>
+                    </>
+                  )}
+                  {temLinhas && viewMode !== 'resumo' && relatorio.secoes.map((secao) => (
+                    <Fragment key={secao.colaboradorId}>
+                      <TableRow className="bg-brand-blue/20 hover:bg-brand-blue/20">
+                        <TableCell colSpan={numColunas} className="font-bold text-brand-blue">
+                          {tituloDaSecao(secao)}
+                        </TableCell>
+                      </TableRow>
+                      {secao.itens.map((item) => {
+                        const tempos = temposDoItem(item, selectedColumns);
+                        return (
+                          <Fragment key={`${item.tipo}-${item.id}`}>
                             <TableRow className="bg-brand-blue/10 hover:bg-brand-blue/10">
-                              <TableCell colSpan={numColunasLinha} className="font-semibold text-brand-blue">
-                                {buildGroupHeader(grupo)}
+                              <TableCell colSpan={numColunas} className="font-semibold text-brand-blue">
+                                {cabecalhoDoItem(item, selectedColumns)}
                               </TableCell>
                             </TableRow>
-                            {buildTemposGrupo(grupo) && (
+                            {tempos && (
                               <TableRow className="bg-brand-blue/5 hover:bg-brand-blue/5">
-                                <TableCell colSpan={numColunasLinha} className="text-xs text-muted-foreground">
-                                  {buildTemposGrupo(grupo)}
+                                <TableCell colSpan={numColunas} className="text-xs text-muted-foreground">
+                                  {tempos}
                                 </TableCell>
                               </TableRow>
                             )}
-                            {grupo.itens.map((item) => (
-                              <TableRow key={item.id} className="hover:bg-muted/40">
-                                {colunasLinhaAtivas.map((col) => (
-                                  <TableCell key={col.id}>{item[col.id]}</TableCell>
+                            {item.linhas.map((linha, i) => (
+                              <TableRow key={i} className="hover:bg-muted/40">
+                                {colunasDaDetalhada.map((col) => (
+                                  <TableCell key={col.id}>{textoDaCelula(linha, col.id)}</TableCell>
                                 ))}
                               </TableRow>
                             ))}
                           </Fragment>
-                        ))}
-                      </Fragment>
-                    ))}
-                    {!isLoading && secoes.length === 0 && (
-                      <TableRow>
-                        <TableCell colSpan={numColunasLinha} className="text-center text-muted-foreground">
-                          Nenhum registro encontrado com os filtros selecionados.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-              )}
+                        );
+                      })}
+                    </Fragment>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           </CardContent>
         </Card>
