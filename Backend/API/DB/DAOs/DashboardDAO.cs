@@ -138,6 +138,7 @@ namespace API.DB.DAOs
             int colaboradorIdLogado,
             bool ehAdministrador,
             int? filtroColaboradorId,
+            DateTime hoje,
             string? periodoId = null,
             string exibicaoNomeCliente = "razaoSocial",
             string? ordem = null)
@@ -150,7 +151,7 @@ namespace API.DB.DAOs
                 ? filtroColaboradorId.Value
                 : colaboradorIdLogado;
             bool usarNomeFantasia = exibicaoNomeCliente == "nomeFantasia";
-            var periodo = ResolverPeriodo(periodoId);
+            var periodo = ResolverPeriodo(periodoId, hoje);
 
             // Visão global = admin sem filtro de colaborador. Só aí faz sentido comparar pessoas
             // (rankings, carga) ou olhar o parque de projetos; com filtro, a tela é o painel de
@@ -159,7 +160,7 @@ namespace API.DB.DAOs
 
             var resultado = new DashboardDTO { EhAdministrador = ehAdministrador, Periodo = periodo };
 
-            resultado.Atendimentos = await ObterAtendimentosAsync(con, idParaFiltro, filtrarPorColaborador, usarNomeFantasia, periodo);
+            resultado.Atendimentos = await ObterAtendimentosAsync(con, idParaFiltro, filtrarPorColaborador, usarNomeFantasia, periodo, hoje);
             resultado.Tarefas = await ObterTarefasAsync(con, idParaFiltro, filtrarPorColaborador, visaoGlobal, usarNomeFantasia, periodo);
 
             if (visaoGlobal)
@@ -192,9 +193,8 @@ namespace API.DB.DAOs
         /// Janela dos indicadores de período. Fim é exclusivo, então nenhum registro do último
         /// dia se perde por causa da hora.
         /// </summary>
-        private static DashboardPeriodoDTO ResolverPeriodo(string? periodoId)
+        private static DashboardPeriodoDTO ResolverPeriodo(string? periodoId, DateTime hoje)
         {
-            var hoje = DateTime.Today;
             var primeiroDoMes = new DateTime(hoje.Year, hoje.Month, 1);
 
             return periodoId switch
@@ -325,7 +325,7 @@ namespace API.DB.DAOs
 
         private async Task<DashboardAtendimentosDTO> ObterAtendimentosAsync(
             SqlConnection con, int colaboradorId, bool filtrarPorColaborador, bool usarNomeFantasia,
-            DashboardPeriodoDTO periodo)
+            DashboardPeriodoDTO periodo, DateTime hoje)
         {
             var dto = new DashboardAtendimentosDTO();
             await using var cmd = con.CreateCommand();
@@ -374,7 +374,6 @@ namespace API.DB.DAOs
 
             // Tendência: ancorada em hoje (últimos 6 meses), independente do período escolhido —
             // é a série histórica, não um recorte.
-            var hoje = DateTime.Today;
             var inicioTendencia = new DateTime(hoje.Year, hoje.Month, 1).AddMonths(-5);
             cmd.Parameters.AddWithValue("@InicioTendencia", inicioTendencia);
             cmd.CommandText = $@"

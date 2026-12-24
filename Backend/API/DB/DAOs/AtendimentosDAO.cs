@@ -272,23 +272,7 @@ namespace API.DB.DAOs
                 await using var dr = await cmd.ExecuteReaderAsync();
                 while (await dr.ReadAsync())
                 {
-                    var atendimento = new Atendimento
-                    {
-                        Id = Convert.ToInt32(dr["Id"]),
-                        Titulo = dr["Titulo"].ToString() ?? string.Empty,
-                        Descricao = dr["Descricao"]?.ToString(),
-                        ClienteId = Convert.ToInt32(dr["ClienteId"]),
-                        CadastradoPorColaboradorId = Convert.ToInt32(dr["CadastradoPorColaboradorId"]),
-                        DataHoraInicio = Convert.ToDateTime(dr["DataHoraInicio"]),
-                        DataHoraFim = dr["DataHoraFim"] == DBNull.Value ? null : Convert.ToDateTime(dr["DataHoraFim"]),
-                        Status = Convert.ToChar(dr["Status"]),
-                        ObservacaoConclusao = dr["ObservacaoConclusao"] == DBNull.Value ? null : dr["ObservacaoConclusao"].ToString(),
-                        ConcluidoPorColaboradorId = dr["ConcluidoPorColaboradorId"] == DBNull.Value ? null : Convert.ToInt32(dr["ConcluidoPorColaboradorId"]),
-                        DataHoraConclusao = dr["DataHoraConclusao"] == DBNull.Value ? null : Convert.ToDateTime(dr["DataHoraConclusao"]),
-                        DataCadastro = Convert.ToDateTime(dr["DataCadastro"])
-                    };
-
-                    lista.Add(atendimento);
+                    lista.Add(LerAtendimento(dr));
                 }
             }
 
@@ -301,6 +285,64 @@ namespace API.DB.DAOs
 
             return lista;
         }
+
+        /// <summary>Conclui os agendamentos vencidos, como as leituras de atendimento já fazem antes de ler.</summary>
+        public async Task ConcluirVencidosAsync(DBContext dbContext)
+        {
+            await using var con = await dbContext.GetConnectionAsync();
+            await AtualizarAtendimentosVencidosAsync(con);
+        }
+
+        /// <summary>
+        /// COM-04: os atendimentos com conclusão no período, para o Relatório de Comissão. Uma consulta só: vêm sem
+        /// os colaboradores, as notificações e o histórico, e não conclui os vencidos (ver ConcluirVencidosAsync).
+        /// </summary>
+        public async Task<IEnumerable<Atendimento>> ObterDasConclusoesAsync(
+            DBContext dbContext, DateTime? dataInicio, DateTime? antesDe, int? clienteId)
+        {
+            var lista = new List<Atendimento>();
+
+            await using var con = await dbContext.GetConnectionAsync();
+            await using var cmd = con.CreateCommand();
+            cmd.CommandText = @"
+                SELECT a.Id, a.Titulo, a.Descricao, a.ClienteId, a.CadastradoPorColaboradorId, a.DataHoraInicio, a.DataHoraFim, a.Status, a.ObservacaoConclusao, a.ConcluidoPorColaboradorId, a.DataHoraConclusao, a.DataCadastro
+                FROM Atendimento a
+                WHERE (@ClienteId IS NULL OR a.ClienteId = @ClienteId)
+                  AND EXISTS (
+                      SELECT 1
+                      FROM AtendimentoHistoricoStatus hs
+                      WHERE hs.AtendimentoId = a.Id
+                        AND hs.Tipo = 'C'
+                        AND (@DataInicio IS NULL OR hs.DataHoraAcao >= @DataInicio)
+                        AND (@AntesDe IS NULL OR hs.DataHoraAcao < @AntesDe)
+                  );
+            ";
+            cmd.Parameters.AddWithValue("@DataInicio", (object?)dataInicio ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@AntesDe", (object?)antesDe ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@ClienteId", (object?)clienteId ?? DBNull.Value);
+
+            await using var dr = await cmd.ExecuteReaderAsync();
+            while (await dr.ReadAsync())
+                lista.Add(LerAtendimento(dr));
+
+            return lista;
+        }
+
+        private static Atendimento LerAtendimento(SqlDataReader dr) => new()
+        {
+            Id = Convert.ToInt32(dr["Id"]),
+            Titulo = dr["Titulo"].ToString() ?? string.Empty,
+            Descricao = dr["Descricao"]?.ToString(),
+            ClienteId = Convert.ToInt32(dr["ClienteId"]),
+            CadastradoPorColaboradorId = Convert.ToInt32(dr["CadastradoPorColaboradorId"]),
+            DataHoraInicio = Convert.ToDateTime(dr["DataHoraInicio"]),
+            DataHoraFim = dr["DataHoraFim"] == DBNull.Value ? null : Convert.ToDateTime(dr["DataHoraFim"]),
+            Status = Convert.ToChar(dr["Status"]),
+            ObservacaoConclusao = dr["ObservacaoConclusao"] == DBNull.Value ? null : dr["ObservacaoConclusao"].ToString(),
+            ConcluidoPorColaboradorId = dr["ConcluidoPorColaboradorId"] == DBNull.Value ? null : Convert.ToInt32(dr["ConcluidoPorColaboradorId"]),
+            DataHoraConclusao = dr["DataHoraConclusao"] == DBNull.Value ? null : Convert.ToDateTime(dr["DataHoraConclusao"]),
+            DataCadastro = Convert.ToDateTime(dr["DataCadastro"])
+        };
 
         public async Task<Atendimento?> ObterPorIdAsync(DBContext dbContext, int id, bool aplicarAutoFinalizacao = true)
         {
@@ -322,21 +364,7 @@ namespace API.DB.DAOs
                 await using var dr = await cmd.ExecuteReaderAsync();
                 if (await dr.ReadAsync())
                 {
-                    atendimento = new Atendimento
-                    {
-                        Id = Convert.ToInt32(dr["Id"]),
-                        Titulo = dr["Titulo"].ToString() ?? string.Empty,
-                        Descricao = dr["Descricao"]?.ToString(),
-                        ClienteId = Convert.ToInt32(dr["ClienteId"]),
-                        CadastradoPorColaboradorId = Convert.ToInt32(dr["CadastradoPorColaboradorId"]),
-                        DataHoraInicio = Convert.ToDateTime(dr["DataHoraInicio"]),
-                        DataHoraFim = dr["DataHoraFim"] == DBNull.Value ? null : Convert.ToDateTime(dr["DataHoraFim"]),
-                        Status = Convert.ToChar(dr["Status"]),
-                        ObservacaoConclusao = dr["ObservacaoConclusao"] == DBNull.Value ? null : dr["ObservacaoConclusao"].ToString(),
-                        ConcluidoPorColaboradorId = dr["ConcluidoPorColaboradorId"] == DBNull.Value ? null : Convert.ToInt32(dr["ConcluidoPorColaboradorId"]),
-                        DataHoraConclusao = dr["DataHoraConclusao"] == DBNull.Value ? null : Convert.ToDateTime(dr["DataHoraConclusao"]),
-                        DataCadastro = Convert.ToDateTime(dr["DataCadastro"])
-                    };
+                    atendimento = LerAtendimento(dr);
                 }
             }
 
@@ -388,7 +416,8 @@ namespace API.DB.DAOs
             char? tipo = null,
             int? colaboradorId = null,
             int? clienteId = null,
-            int? atendimentoId = null)
+            int? atendimentoId = null,
+            DateTime? antesDe = null)
         {
             var lista = new List<AtendimentoHistoricoRelatorioItem>();
 
@@ -415,6 +444,7 @@ namespace API.DB.DAOs
                 INNER JOIN Colaborador c ON c.Id = hs.ColaboradorId
                 WHERE (@DataInicio IS NULL OR hs.DataHoraAcao >= @DataInicio)
                   AND (@DataFim IS NULL OR hs.DataHoraAcao <= @DataFim)
+                  AND (@AntesDe IS NULL OR hs.DataHoraAcao < @AntesDe)
                   AND (@Tipo IS NULL OR hs.Tipo = @Tipo)
                   AND (@ColaboradorId IS NULL OR hs.ColaboradorId = @ColaboradorId)
                   AND (@ClienteId IS NULL OR a.ClienteId = @ClienteId)
@@ -424,6 +454,9 @@ namespace API.DB.DAOs
 
             cmd.Parameters.AddWithValue("@DataInicio", (object?)dataInicio ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@DataFim", (object?)dataFim ?? DBNull.Value);
+            // Limite exclusivo, no lugar de dataFim, como na consulta das tarefas (COM-02, M03-11). Aqui os dois dão
+            // o mesmo: a coluna é datetime2(0), e a fração de segundo já foi arredondada na gravação.
+            cmd.Parameters.AddWithValue("@AntesDe", (object?)antesDe ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@Tipo", (object?)tipo ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@ColaboradorId", (object?)colaboradorId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@ClienteId", (object?)clienteId ?? DBNull.Value);
