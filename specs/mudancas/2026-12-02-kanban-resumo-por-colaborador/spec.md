@@ -1,9 +1,9 @@
 # Kanban: resumo de tarefas por colaborador e etapa
 
-- **Status:** aprovada (2026-12-02)
+- **Status:** implementada no marco [M02](../../marcos/M02-kanban-diretor/spec.md) (issue #63, PRs M02b (#67) e M02c (#68)), como ETP-18 de `dominio/etapas-e-fluxo.md`. Aprovada em 2026-12-02. Os critérios de aceite e as decisões daqui viraram cenários e decisões da spec do M02, que é a referência a partir de agora.
 - **Pedido por:** diretor, via Daniel, 2026-12-02
 - **Branch:** `feat/kanban-resumo-por-colaborador`
-- **Versão:** <!-- preencher ao implementar -->
+- **Versão:** a próxima depois da 1.14.0 (changelog acumulado em `specs/estado.md`)
 - **Specs de domínio afetadas:** `dominio/etapas-e-fluxo.md` (regra nova)
 
 ## Contexto

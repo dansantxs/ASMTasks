@@ -29,8 +29,9 @@
   só, uma vez por tarefa e em sequência (`moverEmSequencia`, `kanban/utils/moverVarias.js`), sem
   endpoint de lote. Cada tarefa passa pelas mesmas regras e pelo mesmo histórico de quando é
   alterada sozinha, uma recusa não interrompe as outras, e o aviso final diz quais ficaram. As
-  regras que forem para o servidor (#43) passam a valer para o lote sem mudar nada nele. Origem:
-  [design do M02](../marcos/M02-kanban-diretor/design.md), D2.
+  regras que forem para o servidor (#43) passam a valer para o lote sem mudar nada nele. O que fica
+  de fora (riscado, com o motivo) e o aviso final são funções puras ao lado (`moverVarias.js`, ETP-16;
+  `trocarVarias.js`, ETP-19). Origem: [design do M02](../marcos/M02-kanban-diretor/design.md), D2.
 
 ## Testes
 
