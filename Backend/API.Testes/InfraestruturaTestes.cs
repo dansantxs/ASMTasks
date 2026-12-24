@@ -36,7 +36,7 @@ namespace API.Testes
             Assert.Equal("Caio", principal.FindFirstValue("colaboradorNome"));
         }
 
-        [Fact(DisplayName = "M01-02 · o CI do backend roda dotnet test depois do build e dispara com Testes/**")]
+        [Fact(DisplayName = "M01-02 · o CI do backend roda dotnet test depois do build e dispara em todo PR")]
         public void CiDoBackendRodaOsTestes()
         {
             var workflow = File.ReadAllText(Caminhos.NoRepositorio(".github", "workflows", "backend-ci.yml"));
@@ -46,9 +46,12 @@ namespace API.Testes
             Assert.True(build >= 0, "o workflow não tem o passo de build");
             Assert.True(teste > build, "o workflow não roda dotnet test depois do build");
             Assert.DoesNotContain("--filter", workflow);
-            Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(workflow, @"- 'Testes/\*\*'").Count);
-            // PR que muda código das regras dispara o check, e a falha de um teste o deixa vermelho.
-            Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(workflow, @"- 'Backend/\*\*'").Count);
+            // Todo PR dispara o check (o ruleset da main o exige): o pull_request não tem filtro de
+            // pastas. O push continua filtrado por Backend/** e Testes/**.
+            Assert.Matches(new System.Text.RegularExpressions.Regex(@"^  pull_request:\s*$", System.Text.RegularExpressions.RegexOptions.Multiline), workflow);
+            Assert.DoesNotMatch(@"pull_request:\s*\n\s+paths:", workflow);
+            Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(workflow, @"- 'Testes/\*\*'").Count);
+            Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(workflow, @"- 'Backend/\*\*'").Count);
             Assert.DoesNotContain("continue-on-error", workflow);
         }
     }
