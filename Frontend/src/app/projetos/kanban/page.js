@@ -19,6 +19,7 @@ import {
 } from './api/kanban';
 import FiltrosKanban from './components/FiltrosKanban';
 import QuadroKanban from './components/QuadroKanban';
+import ResumoKanban from './components/ResumoKanban';
 import TourGuia from '../../../components/TourGuia';
 import DialogoVisualizarTarefa from './components/DialogoVisualizarTarefa';
 import { moverEmSequencia, avisoFinalDeMoverVarias } from './utils/moverVarias';
@@ -30,6 +31,7 @@ import {
   filtrosIniciais,
   projetosAtivosDoKanban,
 } from './utils/filtrosKanban';
+import { montarResumoDoKanban } from './utils/resumoKanban';
 import { configuracoesPadrao, useConfiguracoesSistema } from '../../../services/configuracoes/api';
 
 const CHAVE_ORDENACAO = 'asm_kanban_ordenacao';
@@ -46,6 +48,9 @@ export default function KanbanPage() {
   // ETP-20: o quadro abre filtrado pelo colaborador logado (utils/filtrosKanban.js).
   const [filtros, setFiltros] = useState(() => filtrosIniciais(colaboradorLogadoId));
 
+
+  // ETP-18: o painel do resumo começa fechado.
+  const [resumoAberto, setResumoAberto] = useState(false);
 
   // Ordenacao dos cartoes dentro de cada coluna. Preferencia por usuario, lida so depois da
   // montagem: no SSR do Next nao existe localStorage.
@@ -96,6 +101,22 @@ export default function KanbanPage() {
     queryFn: () => getTarefasKanban(filtros),
     refetchInterval: 30_000,
   });
+  // ETP-18: o resumo ignora o filtro de colaborador, e por isso lê de novo o GET api/projetos/kanban,
+  // sem ele, só com o painel aberto (design do M02, D1 (a)). A chave fica sob ['kanban-tarefas'], que
+  // mover, trocar, iniciar e pausar já invalidam, e tem a forma dos filtros do quadro: quando o quadro
+  // também está sem filtro, o React Query reaproveita a mesma leitura. O filtro de cliente entra no M02c.
+  const filtrosDoResumo = useMemo(() => ({ colaboradorIds: [], clienteIds: [] }), []);
+  const { data: tarefasDoResumo = [], isLoading: carregandoResumo, isLoadingError: erroNoResumo } = useQuery({
+    queryKey: ['kanban-tarefas', filtrosDoResumo],
+    queryFn: () => getTarefasKanban(filtrosDoResumo),
+    enabled: resumoAberto,
+    refetchInterval: 30_000,
+  });
+  const resumo = useMemo(
+    () => montarResumoDoKanban({ tarefas: tarefasDoResumo, etapas }),
+    [tarefasDoResumo, etapas]
+  );
+
   // ETP-20: projetos ativos e não concluídos, clientes do filtro e a cascata cliente → colaborador
   // (utils/filtrosKanban.js).
   const projetosAtivos = useMemo(() => projetosAtivosDoKanban(projetosRaw), [projetosRaw]);
@@ -389,8 +410,13 @@ export default function KanbanPage() {
             ehAdmin={ehAdmin}
             ordenacao={ordenacao}
             aoAlterarOrdenacao={alterarOrdenacao}
+            resumoAberto={resumoAberto}
+            aoAlternarResumo={() => setResumoAberto((aberto) => !aberto)}
           />
         </div>
+
+        {/* ETP-18: o painel fica entre a barra de filtros e o quadro, e empurra as colunas para baixo. */}
+        {resumoAberto && <ResumoKanban resumo={resumo} carregando={carregandoResumo} erro={erroNoResumo} />}
 
         {isLoading ? (
           <div className="flex items-center justify-center h-48 text-muted-foreground">

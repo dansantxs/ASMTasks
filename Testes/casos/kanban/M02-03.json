@@ -1,0 +1,109 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Além de Colaborador e Total, que são fixos na tabela (ResumoKanban.js), as colunas são as etapas do quadro (colunasDoQuadro.js, etapasDoQuadro). A tarefa do Atendimento e a da etapa final estão no dado para mostrar que não viram coluna. A linha de Ana não tem célula de Concluído. Sem o cadastro padrão, as etapas são cadastradas de trás para frente: a ordem das colunas tem de sair do campo `ordem`, e não da sequência em que chegam.",
+  "cenario": "M02-03",
+  "regras": [
+    "ETP-18",
+    "ETP-01"
+  ],
+  "descricao": "As colunas do resumo são as etapas do quadro, na ordem dele, sem o Atendimento e sem a etapa final",
+  "dado": {
+    "cadastroPadrao": false,
+    "setores": {
+      "desenvolvimento": {
+        "nome": "Desenvolvimento"
+      },
+      "administracao": {
+        "nome": "Administração"
+      }
+    },
+    "colaboradores": {
+      "ana": {
+        "nome": "Ana",
+        "setor": "desenvolvimento"
+      },
+      "adm": {
+        "nome": "Adm",
+        "setor": "administracao",
+        "administrador": true
+      }
+    },
+    "etapas": {
+      "concluido": {
+        "nome": "Concluído",
+        "ordem": 4,
+        "final": true
+      },
+      "aprovacao": {
+        "nome": "Aprovação",
+        "ordem": 3,
+        "teste": true
+      },
+      "elaboracao": {
+        "nome": "Elaboração",
+        "ordem": 2
+      },
+      "analise": {
+        "nome": "Análise",
+        "ordem": 1
+      }
+    },
+    "clientes": {
+      "cliente": {
+        "nome": "Cliente de Teste"
+      }
+    },
+    "projetos": {
+      "projeto": {
+        "titulo": "Projeto de Teste",
+        "cliente": "cliente"
+      }
+    },
+    "tarefas": {
+      "tAtendimento": {
+        "etapa": null,
+        "responsavel": null
+      },
+      "tAnalise": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tConcluida": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "colunas": [
+      "analise",
+      "elaboracao",
+      "aprovacao"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1"
+          },
+          "elaboracao": {
+            "quantidade": 0,
+            "texto": "—"
+          },
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—"
+          }
+        }
+      }
+    ]
+  }
+}

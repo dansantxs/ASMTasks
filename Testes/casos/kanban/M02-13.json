@@ -1,0 +1,68 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-13",
+  "regras": [
+    "ETP-18",
+    "ETP-09"
+  ],
+  "descricao": "O número da Análise não tem a divisão Reservado e Em elaboração, que é só da etapa de elaboração",
+  "dado": {
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "a2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "b1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "suporte"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 2,
+            "texto": "2",
+            "divisao": null
+          }
+        }
+      },
+      {
+        "colaborador": "beto",
+        "celulas": {
+          "aprovacao": {
+            "quantidade": 1,
+            "texto": "1",
+            "divisao": null
+          }
+        }
+      }
+    ],
+    "totais": {
+      "celulas": {
+        "analise": {
+          "quantidade": 2,
+          "divisao": null
+        },
+        "aprovacao": {
+          "quantidade": 1,
+          "divisao": null
+        }
+      }
+    }
+  }
+}

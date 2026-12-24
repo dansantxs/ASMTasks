@@ -187,10 +187,11 @@ namespace API.Testes.Infra
             {
                 montado.Projetos[chave] = await InserirAsync(con,
                     @"INSERT INTO Projeto (Titulo, Descricao, ClienteId, CadastradoPorColaboradorId, DataCadastro, Ativo, Concluido)
-                      OUTPUT INSERTED.Id VALUES (@Titulo, NULL, @ClienteId, @CadastradoPor, @DataCadastro, 1, @Concluido)",
+                      OUTPUT INSERTED.Id VALUES (@Titulo, NULL, @ClienteId, @CadastradoPor, @DataCadastro, @Ativo, @Concluido)",
                     ("@Titulo", Texto(item, "titulo", chave)),
                     ("@ClienteId", Id(montado.Clientes, Texto(item, "cliente", "cliente")!, "o cliente")),
                     ("@CadastradoPor", cadastradoPor), ("@DataCadastro", agora),
+                    ("@Ativo", Logico(item, "ativo", true)),
                     ("@Concluido", Logico(item, "concluido", false)));
             }
 

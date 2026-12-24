@@ -47,21 +47,21 @@ Kanban mostra).
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M02-01 | O Kanban aberto | Qualquer pessoa olha o topo da tela | Há um botão "Resumo" ao lado dos filtros; o painel do resumo começa fechado (CA-10) | — |
-| M02-02 | O Kanban com o painel fechado | A pessoa clica em "Resumo" | Abre um painel acima do quadro, que empurra as colunas para baixo, com a tabela do resumo (decisão 3 da spec antiga) | — |
-| M02-03 | Etapas Análise, Elaboração, Aprovação e Concluído | O resumo abre | As colunas da tabela são Colaborador, Análise, Elaboração, Aprovação e Total, nessa ordem, que é a do quadro: não há coluna de Atendimento nem da etapa final (CA-1, decisão 2) | — |
-| M02-04 | Ana com 2 tarefas na Análise e 5 na Elaboração; Beto com 1 na Aprovação | O resumo abre | A linha de Ana mostra 2, 5, "—" e total 7; a de Beto, "—", "—", 1 e total 1 (CA-1, CA-5) | — |
-| M02-05 | Ana com 3 tarefas na Análise e 4 em Concluído | O resumo abre | A linha de Ana tem total 3: as tarefas na etapa final não são contadas em nenhuma coluna nem no total (CA-1, decisão 2) | — |
-| M02-06 | Tarefas no Atendimento (sem responsável, ETP-04) | O resumo abre | Elas não entram em nenhuma linha nem em nenhum total (CA-1) | — |
-| M02-07 | Caio com tarefas, e Bia sem nenhuma tarefa fora do Atendimento e da etapa final | O resumo abre | Caio tem uma linha e Bia não aparece (CA-2) | — |
-| M02-08 | Tarefas de Caio, Ana e Bruno | O resumo abre | As linhas aparecem em ordem alfabética: Ana, Bruno, Caio (CA-2) | — |
-| M02-09 | Uma tarefa sem responsável na Análise (fora do Atendimento) | O resumo abre | Ela é contada numa linha "Sem responsável", que fica depois de todos os colaboradores (CA-3) | — |
-| M02-10 | O exemplo da spec antiga: Ana 2 na Análise e 5 na Elaboração, Bruno 3 na Elaboração e 1 na Aprovação, uma sem responsável na Análise | O resumo abre | A última linha é a de totais: Análise 3, Elaboração 8, Aprovação 1 e total geral 12 (CA-4) | — |
-| M02-11 | Ana sem nenhuma tarefa na Aprovação | O resumo abre | O cruzamento de Ana com a Aprovação mostra "—", e não "0" (CA-5) | — |
-| M02-12 | Ana com 5 tarefas na Elaboração: 2 nunca iniciadas (Reservadas, ETP-09) e 3 já iniciadas, das quais uma em andamento, uma pausada e uma ociosa (ETP-10) | A pessoa passa o mouse sobre o 5 | Aparece a divisão pelas faixas da coluna: "Reservado" 2 e "Em elaboração" 3; as três iniciadas contam em "Em elaboração", qualquer que seja o status, e a divisão soma o número (CA-6, decisão P1) | — |
-| M02-13 | Ana com tarefas na Análise | A pessoa passa o mouse sobre o número da Análise | Não aparece a divisão Reservado / demais: ela é só da etapa de elaboração (CA-6) | — |
-| M02-14 | Uma etapa inativa no cadastro com tarefas de Ana | O resumo abre | A etapa não vira coluna e essas tarefas não entram no total de Ana, como no quadro, que não mostra a coluna (CA-1, CA-9) | — |
-| M02-15 | Um colaborador inativo que ainda é responsável por uma tarefa na Análise | O resumo abre | Ele aparece com a sua linha, como aparece hoje no filtro de colaborador do quadro (CA-2) | — |
+| M02-01 | O Kanban aberto | Qualquer pessoa olha o topo da tela | Há um botão "Resumo" ao lado dos filtros; o painel do resumo começa fechado (CA-10) | manual: conferido por leitura do código em 23/12; conferir na tela. Projetos › Kanban, como não administrador e como administrador: a barra de filtros mostra Colaborador, Cliente e o botão "Resumo"; ao abrir a tela não há painel do resumo entre a barra e o quadro. A parte do navegador (painel lembrado) tem caso no M02c |
+| M02-02 | O Kanban com o painel fechado | A pessoa clica em "Resumo" | Abre um painel acima do quadro, que empurra as colunas para baixo, com a tabela do resumo (decisão 3 da spec antiga) | manual: conferido por leitura do código em 23/12; conferir na tela. Projetos › Kanban: clicar em "Resumo" abre o painel "Resumo por colaborador e etapa" entre a barra de filtros e o quadro, com a tabela (Colaborador, etapas, Total e a linha de totais), e as colunas do quadro descem; passar o mouse num número da elaboração mostra "Reservado" e "Em elaboração"; clicar de novo em "Resumo" fecha o painel |
+| M02-03 | Etapas Análise, Elaboração, Aprovação e Concluído | O resumo abre | As colunas da tabela são Colaborador, Análise, Elaboração, Aprovação e Total, nessa ordem, que é a do quadro: não há coluna de Atendimento nem da etapa final (CA-1, decisão 2) | backend + frontend · Testes/casos/kanban/M02-03.json |
+| M02-04 | Ana com 2 tarefas na Análise e 5 na Elaboração; Beto com 1 na Aprovação | O resumo abre | A linha de Ana mostra 2, 5, "—" e total 7; a de Beto, "—", "—", 1 e total 1 (CA-1, CA-5) | backend + frontend · Testes/casos/kanban/M02-04.json |
+| M02-05 | Ana com 3 tarefas na Análise e 4 em Concluído | O resumo abre | A linha de Ana tem total 3: as tarefas na etapa final não são contadas em nenhuma coluna nem no total (CA-1, decisão 2) | backend + frontend · Testes/casos/kanban/M02-05.json |
+| M02-06 | Tarefas no Atendimento (sem responsável, ETP-04) | O resumo abre | Elas não entram em nenhuma linha nem em nenhum total (CA-1) | backend + frontend · Testes/casos/kanban/M02-06.json |
+| M02-07 | Caio com tarefas, e Bia sem nenhuma tarefa fora do Atendimento e da etapa final | O resumo abre | Caio tem uma linha e Bia não aparece (CA-2) | backend + frontend · Testes/casos/kanban/M02-07.json |
+| M02-08 | Tarefas de Caio, Ana e Bruno | O resumo abre | As linhas aparecem em ordem alfabética: Ana, Bruno, Caio (CA-2) | backend + frontend · Testes/casos/kanban/M02-08.json |
+| M02-09 | Uma tarefa sem responsável na Análise (fora do Atendimento) | O resumo abre | Ela é contada numa linha "Sem responsável", que fica depois de todos os colaboradores (CA-3) | backend + frontend · Testes/casos/kanban/M02-09.json |
+| M02-10 | O exemplo da spec antiga: Ana 2 na Análise e 5 na Elaboração, Bruno 3 na Elaboração e 1 na Aprovação, uma sem responsável na Análise | O resumo abre | A última linha é a de totais: Análise 3, Elaboração 8, Aprovação 1 e total geral 12 (CA-4) | backend + frontend · Testes/casos/kanban/M02-10.json |
+| M02-11 | Ana sem nenhuma tarefa na Aprovação | O resumo abre | O cruzamento de Ana com a Aprovação mostra "—", e não "0" (CA-5) | backend + frontend · Testes/casos/kanban/M02-11.json |
+| M02-12 | Ana com 5 tarefas na Elaboração: 2 nunca iniciadas (Reservadas, ETP-09) e 3 já iniciadas, das quais uma em andamento, uma pausada e uma ociosa (ETP-10) | A pessoa passa o mouse sobre o 5 | Aparece a divisão pelas faixas da coluna: "Reservado" 2 e "Em elaboração" 3; as três iniciadas contam em "Em elaboração", qualquer que seja o status, e a divisão soma o número (CA-6, decisão P1) | backend + frontend · Testes/casos/kanban/M02-12.json |
+| M02-13 | Ana com tarefas na Análise | A pessoa passa o mouse sobre o número da Análise | Não aparece a divisão Reservado / demais: ela é só da etapa de elaboração (CA-6) | backend + frontend · Testes/casos/kanban/M02-13.json |
+| M02-14 | Uma etapa inativa no cadastro com tarefas de Ana | O resumo abre | A etapa não vira coluna e essas tarefas não entram no total de Ana, como no quadro, que não mostra a coluna (CA-1, CA-9) | backend + frontend · Testes/casos/kanban/M02-14.json |
+| M02-15 | Um colaborador inativo que ainda é responsável por uma tarefa na Análise | O resumo abre | Ele aparece com a sua linha, como aparece hoje no filtro de colaborador do quadro (CA-2) | backend + frontend · Testes/casos/kanban/M02-15.json |
 
 **Filtros e navegação (M02c)**
 
@@ -83,10 +83,10 @@ Kanban mostra).
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M02-27 | Nenhuma tarefa fora do Atendimento e da etapa final (no escopo do filtro de cliente) | O resumo abre | O painel abre sem erro e mostra "Nenhuma tarefa em aberto." no lugar da tabela (decisão P3) | — |
-| M02-28 | A etapa "Elaboração" renomeada para "Produção" (o nome deixa de conter "elabora" ou "desenvolv") | A pessoa passa o mouse sobre o número da coluna "Produção" | A divisão Reservado / demais não aparece em nenhuma coluna, sem erro; os números da tabela não mudam. É a dependência do nome já registrada em "Dependências do cadastro" de etapas-e-fluxo.md | — |
-| M02-29 | Nenhuma etapa com a flag "Etapa Final" no cadastro | O resumo abre | Todas as etapas ativas viram colunas, e nenhuma tarefa fora do Atendimento é deixada de fora (CA-1) | — |
-| M02-30 | Só a etapa final cadastrada e ativa | O resumo abre | Não há coluna de etapa; o resumo se comporta como em M02-27 | — |
+| M02-27 | Nenhuma tarefa fora do Atendimento e da etapa final (no escopo do filtro de cliente) | O resumo abre | O painel abre sem erro e mostra "Nenhuma tarefa em aberto." no lugar da tabela (decisão P3) | backend + frontend · Testes/casos/kanban/M02-27.json |
+| M02-28 | A etapa "Elaboração" renomeada para "Produção" (o nome deixa de conter "elabora" ou "desenvolv") | A pessoa passa o mouse sobre o número da coluna "Produção" | A divisão Reservado / demais não aparece em nenhuma coluna, sem erro; os números da tabela não mudam. É a dependência do nome já registrada em "Dependências do cadastro" de etapas-e-fluxo.md | backend + frontend · Testes/casos/kanban/M02-28.json |
+| M02-29 | Nenhuma etapa com a flag "Etapa Final" no cadastro | O resumo abre | Todas as etapas ativas viram colunas, e nenhuma tarefa fora do Atendimento é deixada de fora (CA-1) | backend + frontend · Testes/casos/kanban/M02-29.json |
+| M02-30 | Só a etapa final cadastrada e ativa | O resumo abre | Não há coluna de etapa; o resumo se comporta como em M02-27 | backend + frontend · Testes/casos/kanban/M02-30.json |
 
 ### Filtros do quadro sem o de Projeto (ETP-20) (M02a)
 

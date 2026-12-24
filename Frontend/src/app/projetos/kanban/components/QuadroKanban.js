@@ -5,6 +5,7 @@ import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, closestC
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import { separarPorPermissao } from '../utils/regrasMover';
+import { etapasDoQuadro, tarefasPorColuna } from '../utils/colunasDoQuadro';
 import ColunaKanban from './ColunaKanban';
 import CartaoTarefa from './CartaoTarefa';
 import DialogoMoverTarefa from './DialogoMoverTarefa';
@@ -79,14 +80,8 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
   );
 
-  const etapasOrdenadas = useMemo(
-    () =>
-      [...etapas.filter((e) => e.ativo)].sort((a, b) => {
-        if (a.ehEtapaFinal !== b.ehEtapaFinal) return a.ehEtapaFinal ? 1 : -1;
-        return a.ordem - b.ordem;
-      }),
-    [etapas]
-  );
+  // ETP-01: as ativas, por ordem, com a final por último (utils/colunasDoQuadro.js, a mesma do resumo).
+  const etapasOrdenadas = useMemo(() => etapasDoQuadro(etapas), [etapas]);
 
   const colunas = useMemo(() => [COLUNA_ATENDIMENTO, ...etapasOrdenadas], [etapasOrdenadas]);
 
@@ -94,20 +89,16 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
   // em vez de refazer filter+sort para cada coluna a cada render. Cada bucket
   // mantem a mesma referencia entre renders, permitindo que ColunaKanban (memo)
   // pule re-renderizacoes desnecessarias durante o arraste.
+  // O agrupamento por coluna é o de utils/colunasDoQuadro.js (o mesmo do resumo); a ordenação dos
+  // cartões fica aqui.
   const tarefasPorEtapaMap = useMemo(() => {
     const comparador = criarComparador(ordenacao, direcao);
-    const mapa = new Map();
-    for (const tarefa of tarefas) {
-      const chave = tarefa.etapaId ?? null;
-      const bucket = mapa.get(chave);
-      if (bucket) bucket.push(tarefa);
-      else mapa.set(chave, [tarefa]);
-    }
+    const mapa = tarefasPorColuna(tarefas, colunas);
     for (const bucket of mapa.values()) {
       bucket.sort(comparador);
     }
     return mapa;
-  }, [tarefas, ordenacao, direcao]);
+  }, [tarefas, colunas, ordenacao, direcao]);
 
   const EMPTY = useMemo(() => [], []);
   const tarefasPorEtapa = (etapaId) => tarefasPorEtapaMap.get(etapaId ?? null) ?? EMPTY;

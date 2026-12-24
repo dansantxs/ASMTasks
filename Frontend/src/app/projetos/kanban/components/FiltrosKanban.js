@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { Filter, ChevronDown, X, Check, Search, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Filter, ChevronDown, X, Check, Search, ArrowUpDown, ArrowUp, ArrowDown, BarChart3 } from 'lucide-react';
 import { Button } from '../../../../components/ui/base/button';
 import { cn } from '../../../../components/ui/form/utils';
 import { filtrosPadrao, temFiltroAtivo as calcularFiltroAtivo } from '../utils/filtrosKanban';
@@ -149,6 +149,8 @@ export default function FiltrosKanban({
   ehAdmin,
   ordenacao,
   aoAlterarOrdenacao,
+  resumoAberto = false,
+  aoAlternarResumo,
 }) {
   const { colaboradorIds, clienteIds } = filtros;
 
@@ -182,6 +184,21 @@ export default function FiltrosKanban({
         onChange={(ids) => aoAlterarFiltros({ ...filtros, clienteIds: ids })}
         emptyLabel="Todos"
       />
+
+      {/* ETP-18: o botão "Resumo", ao lado dos filtros, abre e fecha o painel acima do quadro. */}
+      {aoAlternarResumo && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={aoAlternarResumo}
+          aria-pressed={resumoAberto}
+          className={cn(resumoAberto && 'border-brand-blue bg-brand-blue/5 text-brand-blue')}
+        >
+          <BarChart3 className="h-3.5 w-3.5 mr-1" />
+          Resumo
+        </Button>
+      )}
 
       <div className="flex items-center gap-1.5 ml-auto">
         <ArrowUpDown className="h-4 w-4 text-gray-400" />

@@ -1,0 +1,48 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-11",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "O cruzamento de Ana com a Aprovação mostra traço, e não zero",
+  "dado": {
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—",
+            "divisao": null
+          }
+        }
+      }
+    ],
+    "totais": {
+      "celulas": {
+        "aprovacao": {
+          "quantidade": 0,
+          "texto": "—"
+        }
+      }
+    }
+  }
+}

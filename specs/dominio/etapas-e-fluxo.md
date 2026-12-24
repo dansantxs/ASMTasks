@@ -111,7 +111,7 @@ o trabalho". Detalhes e exemplos em
 |---|---|---|
 | Etapa final | flag | Seguro contra renomeação. |
 | Etapa de teste | flag | Seguro contra renomeação. |
-| Etapa de elaboração | nome contém "elabora" ou "desenvolv" | A faixa Reservado some, a sugestão de ETP-06 deixa de funcionar e o crédito da comissão muda. Nenhum erro aparece. |
+| Etapa de elaboração | nome contém "elabora" ou "desenvolv" | A faixa Reservado some, a sugestão de ETP-06 deixa de funcionar, o crédito da comissão muda e a divisão Reservado / Em elaboração do resumo do Kanban (ETP-18 do M02) some. Nenhum erro aparece. |
 | Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio. |
 
 ## Problemas conhecidos
@@ -159,10 +159,18 @@ o trabalho". Detalhes e exemplos em
   com `utils/nomeCliente.js`, `colaboradoresParaFiltro` e `parametrosDoKanban`), chamado por
   `kanban/page.js`, `components/FiltrosKanban.js` e `api/kanban.js getTarefasKanban`. O
   `GET api/projetos/kanban` ainda aceita `projetoIds`, sem uso (design do M02, D5 (a))
+- Ordem das colunas do quadro e tarefas por coluna (ETP-01): `Frontend/src/app/projetos/kanban/utils/colunasDoQuadro.js`
+  (`etapasDoQuadro`, `tarefasPorColuna`), chamado por `QuadroKanban` e pelo resumo
+- Resumo por colaborador e etapa (ETP-18 do M02, que entra nesta spec no fechamento do marco):
+  `Frontend/src/app/projetos/kanban/utils/resumoKanban.js` (`montarResumoDoKanban`, com a divisão da
+  elaboração por `faixasDaColuna`), mostrado por `kanban/components/ResumoKanban.js`; o botão "Resumo" fica
+  em `components/FiltrosKanban.js`, e `kanban/page.js` lê `GET api/projetos/kanban` sem o filtro de
+  colaborador (chave `['kanban-tarefas', { colaboradorIds: [], clienteIds: [] }]`), só com o painel aberto
 - Cadastro de etapas: `Backend/API/Models/Etapa.cs`, `EtapasController`
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
 - Casos de teste: `Testes/casos/kanban/` (um por cenário do M01 e do M02; os filtros do quadro,
-  `abrirKanban` e `filtrarQuadro`, a partir do M02-60; mover, trocar responsável,
+  `abrirKanban` e `filtrarQuadro`, a partir do M02-60; o resumo, `abrirResumo`, de M02-03 a M02-15 e de
+  M02-27 a M02-30; mover, trocar responsável,
   iniciar, pausar, mover várias, conclusão do projeto e o status, o Reservado e o último responsável
   pelo teste e pela elaboração que o Kanban devolve pela API em
   `Backend/API.Testes/CasosDoKanbanTestes.cs`; arrastar, a faixa Reservado, o diálogo de mover e

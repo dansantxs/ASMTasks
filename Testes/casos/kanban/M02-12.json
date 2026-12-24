@@ -1,0 +1,191 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Decisão P1: a divisão segue as faixas da coluna (faixasDaColuna), pelo elaboracaoJaIniciada que o servidor calcula (ETP-09), e não pelo status. As três iniciadas estão em andamento (cronômetro aberto), pausada (P depois da última mudança de etapa) e ociosa (voltou do teste depois da pausa); o backend confere os três status e o elaboracaoJaIniciada em servidor.",
+  "cenario": "M02-12",
+  "regras": [
+    "ETP-18",
+    "ETP-09",
+    "ETP-10"
+  ],
+  "descricao": "Na Elaboração o número de Ana se divide em Reservado 2 e Em elaboração 3, qualquer que seja o status das iniciadas",
+  "dado": {
+    "tarefas": {
+      "r1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T08:00:00"
+          }
+        ]
+      },
+      "r2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T08:00:00"
+          }
+        ]
+      },
+      "emAndamento": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true,
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T08:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          }
+        ]
+      },
+      "pausada": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T08:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T10:00:00"
+          }
+        ]
+      },
+      "ociosa": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T08:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T11:00:00",
+            "colaborador": "ana"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T12:00:00",
+            "colaborador": "beto"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "r1": {
+          "statusAtual": "Ociosa",
+          "elaboracaoJaIniciada": false
+        },
+        "r2": {
+          "statusAtual": "Ociosa",
+          "elaboracaoJaIniciada": false
+        },
+        "emAndamento": {
+          "statusAtual": "Em andamento",
+          "elaboracaoJaIniciada": true
+        },
+        "pausada": {
+          "statusAtual": "Pausada",
+          "elaboracaoJaIniciada": true
+        },
+        "ociosa": {
+          "statusAtual": "Ociosa",
+          "elaboracaoJaIniciada": true
+        }
+      }
+    },
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "elaboracao": {
+            "quantidade": 5,
+            "texto": "5",
+            "divisao": [
+              {
+                "faixa": "Reservado",
+                "quantidade": 2
+              },
+              {
+                "faixa": "Em elaboração",
+                "quantidade": 3
+              }
+            ]
+          }
+        },
+        "total": {
+          "quantidade": 5,
+          "texto": "5"
+        }
+      }
+    ],
+    "totais": {
+      "celulas": {
+        "elaboracao": {
+          "quantidade": 5,
+          "texto": "5",
+          "divisao": [
+            {
+              "faixa": "Reservado",
+              "quantidade": 2
+            },
+            {
+              "faixa": "Em elaboração",
+              "quantidade": 3
+            }
+          ]
+        }
+      }
+    }
+  }
+}

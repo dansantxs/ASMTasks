@@ -1,0 +1,48 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Bia só tem uma tarefa na etapa final; a do Atendimento não tem responsável. Ana, Beto e Adm, sem tarefa, também não aparecem.",
+  "cenario": "M02-07",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Só aparece quem tem tarefa nas colunas do resumo: Caio tem linha e Bia não",
+  "dado": {
+    "tarefas": {
+      "c1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "c2": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "biaConcluida": {
+        "etapa": "concluido",
+        "responsavel": "bia",
+        "setor": "suporte"
+      },
+      "atendimento": {
+        "etapa": null,
+        "responsavel": null
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "caio",
+        "nome": "Caio",
+        "total": {
+          "quantidade": 2,
+          "texto": "2"
+        }
+      }
+    ]
+  }
+}

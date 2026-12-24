@@ -1,0 +1,54 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "As tarefas estão no dado na ordem Caio, Ana, Bruno, para a ordem das linhas não sair da ordem em que chegam.",
+  "cenario": "M02-08",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "As linhas aparecem em ordem alfabética: Ana, Bruno e Caio",
+  "dado": {
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "tCaio": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "tAna": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tBruno": {
+        "etapa": "aprovacao",
+        "responsavel": "bruno",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "caio"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana"
+      },
+      {
+        "colaborador": "bruno",
+        "nome": "Bruno"
+      },
+      {
+        "colaborador": "caio",
+        "nome": "Caio"
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Vera (personagem só deste caso) tem o nome depois de \"Sem responsável\" na ordem alfabética: a linha vai para o fim por ser a das tarefas sem responsável, e não pelo nome. A tarefa do Atendimento, também sem responsável, não entra (M02-06).",
+  "cenario": "M02-09",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "A tarefa sem responsável fora do Atendimento conta numa linha Sem responsável, depois de todos os colaboradores",
+  "dado": {
+    "colaboradores": {
+      "vera": {
+        "nome": "Vera",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "semResponsavel": {
+        "etapa": "analise",
+        "responsavel": null
+      },
+      "tVera": {
+        "etapa": "analise",
+        "responsavel": "vera",
+        "setor": "desenvolvimento"
+      },
+      "tAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "atendimento": {
+        "etapa": null,
+        "responsavel": null
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana",
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      },
+      {
+        "colaborador": "vera",
+        "nome": "Vera",
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      },
+      {
+        "colaborador": "semResponsavel",
+        "nome": "Sem responsável",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1"
+          },
+          "elaboracao": {
+            "quantidade": 0,
+            "texto": "—"
+          },
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—"
+          }
+        },
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Dependência do cadastro (etapas-e-fluxo.md): a etapa de elaboração é reconhecida pelo nome (\"elabora\" ou \"desenvolv\"). A chave da etapa continua elaboracao; o nome passa a ser Produção, e nenhuma coluna tem a divisão.",
+  "cenario": "M02-28",
+  "regras": [
+    "ETP-18",
+    "ETP-09"
+  ],
+  "descricao": "Com a Elaboração renomeada para Produção a divisão Reservado e Em elaboração some e os números não mudam",
+  "dado": {
+    "etapas": {
+      "elaboracao": {
+        "nome": "Produção"
+      }
+    },
+    "tarefas": {
+      "p1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "p2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "p3": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          }
+        ]
+      },
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "p1": {
+          "elaboracaoJaIniciada": false
+        },
+        "p2": {
+          "elaboracaoJaIniciada": false
+        },
+        "p3": {
+          "elaboracaoJaIniciada": true
+        },
+        "a1": {
+          "elaboracaoJaIniciada": false
+        }
+      }
+    },
+    "colunas": [
+      "analise",
+      "elaboracao",
+      "aprovacao"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1",
+            "divisao": null
+          },
+          "elaboracao": {
+            "quantidade": 3,
+            "texto": "3",
+            "divisao": null
+          },
+          "aprovacao": {
+            "quantidade": 0,
+            "texto": "—",
+            "divisao": null
+          }
+        },
+        "total": {
+          "quantidade": 4,
+          "texto": "4"
+        }
+      }
+    ],
+    "totais": {
+      "celulas": {
+        "elaboracao": {
+          "quantidade": 3,
+          "texto": "3",
+          "divisao": null
+        }
+      },
+      "total": {
+        "quantidade": 4,
+        "texto": "4"
+      }
+    }
+  }
+}
