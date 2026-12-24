@@ -1,5 +1,6 @@
 using API.DTOs.Projetos;
 using API.Models;
+using API.Regras;
 using Microsoft.Data.SqlClient;
 using System.ComponentModel.DataAnnotations;
 
@@ -302,15 +303,74 @@ namespace API.DB.DAOs
             return projeto;
         }
 
-        public async Task<bool> AtualizarEtapaTarefaAsync(
-            DBContext dbContext,
+        /// <summary>
+        /// Lê a tarefa travando a linha até o fim da transação (UPDLOCK), para conferir e gravar sobre o mesmo
+        /// estado: um segundo pedido na mesma tarefa espera aqui e lê o que o primeiro gravou (ADR 0003, item 5).
+        /// </summary>
+        public async Task<ProjetoTarefa?> ObterTarefaComTravaAsync(SqlConnection con, SqlTransaction transaction, int tarefaId)
+        {
+            await using var cmd = con.CreateCommand();
+            cmd.Transaction = transaction;
+            cmd.CommandText = @"
+                SELECT Id, ProjetoId, EtapaId, ColaboradorResponsavelId, DataHoraInicio
+                FROM ProjetoTarefa WITH (UPDLOCK, ROWLOCK)
+                WHERE Id = @Id;
+            ";
+            cmd.Parameters.AddWithValue("@Id", tarefaId);
+
+            await using var dr = await cmd.ExecuteReaderAsync();
+            if (!await dr.ReadAsync()) return null;
+
+            return new ProjetoTarefa
+            {
+                Id = Convert.ToInt32(dr["Id"]),
+                ProjetoId = Convert.ToInt32(dr["ProjetoId"]),
+                EtapaId = dr["EtapaId"] == DBNull.Value ? null : Convert.ToInt32(dr["EtapaId"]),
+                ColaboradorResponsavelId = dr["ColaboradorResponsavelId"] == DBNull.Value ? null : Convert.ToInt32(dr["ColaboradorResponsavelId"]),
+                DataHoraInicio = dr["DataHoraInicio"] == DBNull.Value ? null : Convert.ToDateTime(dr["DataHoraInicio"]),
+            };
+        }
+
+        /// <summary>A etapa tem a flag "Etapa de Teste" (ETP-02); false se ela não existe.</summary>
+        public async Task<bool> EhEtapaTesteAsync(SqlConnection con, SqlTransaction transaction, int etapaId)
+        {
+            await using var cmd = con.CreateCommand();
+            cmd.Transaction = transaction;
+            cmd.CommandText = "SELECT EhEtapaTeste FROM Etapa WHERE Id = @Id;";
+            cmd.Parameters.AddWithValue("@Id", etapaId);
+            return await cmd.ExecuteScalarAsync() is true;
+        }
+
+        /// <summary>Situação e setor do colaborador escolhido como responsável (ETP-07); null se ele não existe.</summary>
+        public async Task<ColaboradorEscolhido?> ObterColaboradorEscolhidoAsync(SqlConnection con, SqlTransaction transaction, int colaboradorId)
+        {
+            await using var cmd = con.CreateCommand();
+            cmd.Transaction = transaction;
+            cmd.CommandText = @"
+                SELECT col.Ativo, s.Nome AS SetorNome
+                FROM Colaborador col
+                LEFT JOIN Setor s ON col.SetorId = s.Id
+                WHERE col.Id = @Id;
+            ";
+            cmd.Parameters.AddWithValue("@Id", colaboradorId);
+
+            await using var dr = await cmd.ExecuteReaderAsync();
+            if (!await dr.ReadAsync()) return null;
+
+            return new ColaboradorEscolhido(Convert.ToBoolean(dr["Ativo"]), dr["SetorNome"] as string);
+        }
+
+        /// <summary>Grava a etapa e o responsável e fecha o cronômetro, na transação de quem conferiu o pedido.</summary>
+        public async Task AtualizarEtapaTarefaAsync(
+            SqlConnection con,
+            SqlTransaction transaction,
             int tarefaId,
             int? etapaId,
             int? colaboradorResponsavelId,
             DateTime? dataHoraAtribuicao)
         {
-            await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
+            cmd.Transaction = transaction;
             cmd.CommandText = @"
                 UPDATE ProjetoTarefa
                 SET EtapaId = @EtapaId,
@@ -324,8 +384,7 @@ namespace API.DB.DAOs
             cmd.Parameters.AddWithValue("@ColaboradorResponsavelId", (object?)colaboradorResponsavelId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@DataHoraAtribuicao", (object?)dataHoraAtribuicao ?? DBNull.Value);
 
-            var linhas = await cmd.ExecuteNonQueryAsync();
-            return linhas > 0;
+            await cmd.ExecuteNonQueryAsync();
         }
 
         public async Task<bool> AtualizarColaboradorTarefaAsync(
@@ -381,7 +440,14 @@ namespace API.DB.DAOs
         public async Task InserirHistoricoAsync(DBContext dbContext, ProjetoTarefaHistorico historico)
         {
             await using var con = await dbContext.GetConnectionAsync();
+            await InserirHistoricoAsync(con, null, historico);
+        }
+
+        /// <summary>Grava o evento na transação de quem alterou a tarefa (ADR 0003, item 5).</summary>
+        public async Task InserirHistoricoAsync(SqlConnection con, SqlTransaction? transaction, ProjetoTarefaHistorico historico)
+        {
             await using var cmd = con.CreateCommand();
+            cmd.Transaction = transaction;
             cmd.CommandText = @"
                 INSERT INTO ProjetoTarefaHistorico
                 (TarefaId, Tipo, ColaboradorId, ColaboradorNome, EtapaId, EtapaNome, Observacao, DataHoraAcao,

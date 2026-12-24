@@ -1,0 +1,52 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-39",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "basta o nome do setor conter suporte, com maiúsculas ou não",
+  "dado": {
+    "setores": {
+      "suporte": {
+        "nome": "SUPORTE TÉCNICO"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "aprovacao",
+    "responsavel": "beto"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": "aprovacao",
+      "responsavel": "beto",
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": "beto",
+        "etapa": "aprovacao",
+        "realizadoPor": "ana"
+      },
+      {
+        "tipo": "E",
+        "colaborador": "ana",
+        "etapa": "aprovacao",
+        "realizadoPor": "ana"
+      }
+    ]
+  }
+}

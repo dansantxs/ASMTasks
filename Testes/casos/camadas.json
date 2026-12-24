@@ -36,6 +36,7 @@
     },
     "mover": {
       "erro": "backend",
+      "codigo": "backend",
       "tarefa": "backend",
       "historico": "backend",
       "historicoNoMesmoInstante": "backend",

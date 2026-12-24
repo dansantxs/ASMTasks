@@ -1,0 +1,40 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-40",
+  "regras": [
+    "ETP-02",
+    "ETP-07"
+  ],
+  "descricao": "a etapa de teste renomeada continua reconhecida pela flag",
+  "dado": {
+    "etapas": {
+      "aprovacao": {
+        "nome": "Homologação"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "aprovacao",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.",
+    "codigo": 400,
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": "ana",
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

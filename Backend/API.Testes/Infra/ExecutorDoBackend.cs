@@ -38,6 +38,10 @@ namespace API.Testes.Infra
         /// <summary>ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0 na API).</summary>
         public const string SemResponsavel = "semResponsavel";
 
+        /// <summary>Em quando.responsavel: um colaborador que não existe no cadastro (M03-36).</summary>
+        public const string ColaboradorInexistente = "inexistente";
+        public const int IdInexistente = int.MaxValue;
+
         /// <summary>Quem lê o estado antes e depois da ação (a leitura não depende de permissão): adm, se o caso o tem.</summary>
         private static string LeitorDe(CadastroMontado cadastro) =>
             cadastro.Colaboradores.ContainsKey("adm") ? "adm" : cadastro.Colaboradores.Keys.First();
@@ -365,7 +369,11 @@ namespace API.Testes.Infra
                     new { observacao = Texto(quando, "observacao") }, cancelamento);
             }
 
-            var resultado = new JsonObject { ["erro"] = await ErroDaRespostaAsync(resposta, cancelamento) };
+            var resultado = new JsonObject
+            {
+                ["erro"] = await ErroDaRespostaAsync(resposta, cancelamento),
+                ["codigo"] = (int)resposta.StatusCode
+            };
 
             var projeto = await LerObjetoAsync(leitor, $"/api/projetos/{projetoId}", cancelamento);
             var tarefa = (projeto["tarefas"] as JsonArray ?? [])
@@ -509,13 +517,15 @@ namespace API.Testes.Infra
 
         /// <summary>
         /// O responsável que vai no pedido de mover a tarefa: quando.responsavel ou, sem ele, o responsável
-        /// atual do `dado` (o que o diálogo sugere nas demais etapas, ETP-06).
+        /// atual do `dado` (o que o diálogo sugere nas demais etapas, ETP-06). `inexistente` vira um id que
+        /// não está no cadastro.
         /// </summary>
         private static int? ResponsavelPedido(Caso caso, CadastroMontado cadastro, string chaveTarefa)
         {
             var chaveResponsavel = caso.Quando.ContainsKey("responsavel")
                 ? Texto(caso.Quando, "responsavel")
                 : (caso.Dado["tarefas"]?[chaveTarefa] as JsonObject)?["responsavel"]?.GetValue<string>();
+            if (chaveResponsavel == ColaboradorInexistente) return IdInexistente;
             return chaveResponsavel == null ? null : cadastro.Colaborador(chaveResponsavel).Id;
         }
 

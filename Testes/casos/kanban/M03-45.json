@@ -1,0 +1,47 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-45",
+  "regras": [
+    "ETP-08"
+  ],
+  "descricao": "fora do teste, Beto do Suporte assume a tarefa do Desenvolvimento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "ana",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": "beto"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": "elaboracao",
+      "responsavel": "beto",
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": "beto",
+        "etapa": "elaboracao",
+        "realizadoPor": "ana"
+      },
+      {
+        "tipo": "E",
+        "colaborador": "ana",
+        "etapa": "elaboracao",
+        "realizadoPor": "ana"
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-29",
+  "regras": [
+    "ETP-04"
+  ],
+  "descricao": "Adm devolve a tarefa ao Atendimento mandando Ana, e ela fica sem responsável",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": false
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "adm",
+    "tarefa": "t1",
+    "para": null,
+    "responsavel": "ana"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": null,
+      "responsavel": null,
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": null,
+        "etapa": null,
+        "realizadoPor": "adm"
+      },
+      {
+        "tipo": "E",
+        "colaborador": "ana",
+        "etapa": null,
+        "realizadoPor": "adm"
+      }
+    ]
+  }
+}

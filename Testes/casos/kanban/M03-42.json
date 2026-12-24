@@ -1,0 +1,41 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-42",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "a tarefa que já estava no teste com Caio sai para Concluído com ele",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "caio",
+    "tarefa": "t1",
+    "para": "concluido",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": "concluido",
+      "responsavel": "caio",
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "E",
+        "colaborador": "caio",
+        "etapa": "concluido",
+        "realizadoPor": "caio"
+      }
+    ]
+  }
+}

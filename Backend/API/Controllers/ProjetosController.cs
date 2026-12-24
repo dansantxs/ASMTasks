@@ -3,8 +3,10 @@ using API.Erros;
 using API.DB.DAOs;
 using API.DTOs.Projetos;
 using API.Models;
+using API.Regras;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
@@ -396,6 +398,7 @@ namespace API.Controllers
 
         [HttpPut("tarefas/{id}/etapa")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -405,103 +408,24 @@ namespace API.Controllers
             {
                 var ehAdmClaim = User.FindFirstValue("ehAdministrador");
                 var ehAdministrador = string.Equals(ehAdmClaim, "true", StringComparison.OrdinalIgnoreCase);
+                var quem = new QuemPede(ObterColaboradorIdLogado(), ehAdministrador);
 
-                var estadoAtual = await _projetosDAO.ObterEstadoAtualTarefaAsync(_dbContext, id);
-                if (estadoAtual == null)
-                    return NotFound(new { erro = "Tarefa não encontrada." });
+                var (recusa, projetoAConferir, agora) = await MoverEmTransacaoAsync(id, request, quem);
+                if (recusa != null)
+                    return RespostaDaRecusa(recusa);
 
-                var colaboradorLogado = ObterColaboradorIdLogado();
-
-                if (!ehAdministrador)
-                {
-                    if (estadoAtual.ColaboradorResponsavelId.HasValue)
-                    {
-                        if (estadoAtual.ColaboradorResponsavelId.Value != colaboradorLogado)
-                            return StatusCode(StatusCodes.Status403Forbidden,
-                                new { erro = "Apenas o responsável ou um administrador pode mover esta tarefa." });
-                    }
-                }
-
-                DateTime? dataAtribuicao = null;
-                if (request.ColaboradorResponsavelId.HasValue)
-                    dataAtribuicao = DateTime.Now;
-
-                var atualizado = await _projetosDAO.AtualizarEtapaTarefaAsync(
-                    _dbContext, id, request.EtapaId, request.ColaboradorResponsavelId, dataAtribuicao);
-
-                if (!atualizado)
-                    return NotFound(new { erro = "Tarefa não encontrada." });
-
-                var agora = DateTime.Now;
-                bool etapaMudou = request.EtapaId != estadoAtual.EtapaId;
-                bool colaboradorMudou = request.ColaboradorResponsavelId != estadoAtual.ColaboradorResponsavelId;
-
-                // 1. Finaliza elaboração em andamento quando a etapa muda
-                if (etapaMudou && estadoAtual.DataHoraInicio.HasValue)
-                {
-                    await _projetosDAO.InserirHistoricoAsync(_dbContext, new ProjetoTarefaHistorico
-                    {
-                        TarefaId = id,
-                        Tipo = 'F',
-                        DataHoraAcao = agora,
-                        RealizadoPorColaboradorId = colaboradorLogado
-                    });
-                }
-
-                // 2. Troca de colaborador: gravada ANTES da mudança de etapa
-                if (colaboradorMudou)
-                {
-                    // Pausa elaboração em andamento apenas se a etapa não mudou
-                    // (quando a etapa muda, o 'F' acima já encerra a elaboração)
-                    if (estadoAtual.DataHoraInicio.HasValue && !etapaMudou)
-                    {
-                        await _projetosDAO.InserirHistoricoAsync(_dbContext, new ProjetoTarefaHistorico
-                        {
-                            TarefaId = id,
-                            Tipo = 'P',
-                            ColaboradorId = estadoAtual.ColaboradorResponsavelId,
-                            EtapaId = estadoAtual.EtapaId,
-                            Observacao = "Troca de colaborador",
-                            DataHoraAcao = agora,
-                            RealizadoPorColaboradorId = colaboradorLogado
-                        });
-                    }
-
-                    await _projetosDAO.InserirHistoricoAsync(_dbContext, new ProjetoTarefaHistorico
-                    {
-                        TarefaId = id,
-                        Tipo = 'A',
-                        ColaboradorId = request.ColaboradorResponsavelId,
-                        EtapaId = request.EtapaId,
-                        DataHoraAcao = agora,
-                        RealizadoPorColaboradorId = colaboradorLogado
-                    });
-                }
-
-                // 3. Mudança de etapa: gravada por último, já com ColaboradorId preenchido
-                if (etapaMudou)
-                {
-                    await _projetosDAO.InserirHistoricoAsync(_dbContext, new ProjetoTarefaHistorico
-                    {
-                        TarefaId = id,
-                        Tipo = 'E',
-                        EtapaId = request.EtapaId,
-                        ColaboradorId = estadoAtual.ColaboradorResponsavelId,
-                        DataHoraAcao = agora,
-                        RealizadoPorColaboradorId = colaboradorLogado
-                    });
-                }
-
-                if (request.EtapaId != estadoAtual.EtapaId)
+                // ETP-13: depois da transação, que já soltou a tarefa. Dentro dela, duas tarefas do mesmo projeto
+                // movidas ao mesmo tempo poderiam travar uma à outra (design do M03, D6).
+                if (projetoAConferir is { } projetoId)
                 {
                     var projetoConcluido = await _projetosDAO.AtualizarStatusConclusaoProjetoAsync(_dbContext, id);
                     if (projetoConcluido)
                     {
                         await _projetosDAO.InserirHistoricoProjetoAsync(_dbContext, new ProjetoHistorico
                         {
-                            ProjetoId = estadoAtual.ProjetoId,
+                            ProjetoId = projetoId,
                             Tipo = 'C',
-                            RealizadoPorColaboradorId = colaboradorLogado,
+                            RealizadoPorColaboradorId = quem.ColaboradorId,
                             DataHoraAcao = agora
                         });
                     }
@@ -514,6 +438,66 @@ namespace API.Controllers
                 return RespostaDeErro.Inesperado(this, logger, ex, "mover tarefa de etapa");
             }
         }
+
+        /// <summary>
+        /// Lê a tarefa com trava, confere o pedido (RegrasDeMover: ETP-03, ETP-04, ETP-07 e ETP-15) e grava a
+        /// tarefa e o histórico (ETP-05), tudo numa transação (ADR 0003, item 5). Na recusa ou no erro, sair sem o
+        /// Commit desfaz a transação. Devolve a recusa, ou o projeto cuja conclusão precisa ser conferida (null se a
+        /// etapa não mudou) e a hora gravada.
+        /// </summary>
+        private async Task<(Recusa? Recusa, int? ProjetoAConferir, DateTime Agora)> MoverEmTransacaoAsync(
+            int id, TarefaMoverEtapaRequest request, QuemPede quem)
+        {
+            await using var con = await _dbContext.GetConnectionAsync();
+            await using var transaction = (SqlTransaction)await con.BeginTransactionAsync();
+
+            var tarefa = await _projetosDAO.ObterTarefaComTravaAsync(con, transaction, id);
+            // Depois da trava: quem esperou a vez grava uma hora posterior à do pedido anterior.
+            var agora = DateTime.Now;
+
+            var pedido = new PedidoDeMover(
+                request.EtapaId,
+                request.EtapaId is { } etapaId && await _projetosDAO.EhEtapaTesteAsync(con, transaction, etapaId),
+                request.ColaboradorResponsavelId,
+                request.ColaboradorResponsavelId is { } escolhidoId
+                    ? await _projetosDAO.ObterColaboradorEscolhidoAsync(con, transaction, escolhidoId)
+                    : null);
+
+            var decisao = RegrasDeMover.Mover(
+                tarefa == null ? null : new TarefaAtual(tarefa.EtapaId, tarefa.ColaboradorResponsavelId, tarefa.DataHoraInicio.HasValue),
+                pedido, quem);
+            if (decisao.Recusa != null || tarefa == null)
+                return (decisao.Recusa, null, agora);
+
+            await _projetosDAO.AtualizarEtapaTarefaAsync(con, transaction, id, request.EtapaId, decisao.ResponsavelId,
+                decisao.ResponsavelId.HasValue ? agora : null);
+
+            foreach (var evento in decisao.Eventos)
+            {
+                await _projetosDAO.InserirHistoricoAsync(con, transaction, new ProjetoTarefaHistorico
+                {
+                    TarefaId = id,
+                    Tipo = evento.Tipo,
+                    ColaboradorId = evento.ColaboradorId,
+                    EtapaId = evento.EtapaId,
+                    Observacao = evento.Observacao,
+                    DataHoraAcao = agora,
+                    RealizadoPorColaboradorId = quem.ColaboradorId
+                });
+            }
+
+            await transaction.CommitAsync();
+            return (null, decisao.EtapaMudou ? tarefa.ProjetoId : null, agora);
+        }
+
+        /// <summary>Código HTTP de cada recusa das regras (ADR 0003, item 4), com a mensagem em `erro`.</summary>
+        private ObjectResult RespostaDaRecusa(Recusa recusa) =>
+            StatusCode(recusa.Motivo switch
+            {
+                MotivoDaRecusa.NaoEncontrada => StatusCodes.Status404NotFound,
+                MotivoDaRecusa.SemPermissao => StatusCodes.Status403Forbidden,
+                _ => StatusCodes.Status400BadRequest
+            }, new { erro = recusa.Mensagem });
 
         [HttpPut("tarefas/{id}/colaborador")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
