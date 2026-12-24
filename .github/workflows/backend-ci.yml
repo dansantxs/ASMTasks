@@ -6,11 +6,9 @@ on:
       - 'Backend/**'
       - 'Testes/**'
       - '.github/workflows/backend-ci.yml'
+  # Sem filtro de pastas no PR: o ruleset da main exige este check em todo PR, e um workflow que
+  # não roda deixa o check esperando para sempre (PR só de documentação, por exemplo).
   pull_request:
-    paths:
-      - 'Backend/**'
-      - 'Testes/**'
-      - '.github/workflows/backend-ci.yml'
 
 jobs:
   build:
