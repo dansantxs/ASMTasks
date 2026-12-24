@@ -387,14 +387,16 @@ namespace API.DB.DAOs
             await cmd.ExecuteNonQueryAsync();
         }
 
-        public async Task<bool> AtualizarColaboradorTarefaAsync(
-            DBContext dbContext,
+        /// <summary>Grava o responsável e fecha o cronômetro (ETP-17), na transação de quem conferiu o pedido.</summary>
+        public async Task AtualizarColaboradorTarefaAsync(
+            SqlConnection con,
+            SqlTransaction transaction,
             int tarefaId,
             int? colaboradorResponsavelId,
             DateTime? dataHoraAtribuicao)
         {
-            await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
+            cmd.Transaction = transaction;
             cmd.CommandText = @"
                 UPDATE ProjetoTarefa
                 SET ColaboradorResponsavelId = @ColaboradorResponsavelId,
@@ -406,8 +408,7 @@ namespace API.DB.DAOs
             cmd.Parameters.AddWithValue("@ColaboradorResponsavelId", (object?)colaboradorResponsavelId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@DataHoraAtribuicao", (object?)dataHoraAtribuicao ?? DBNull.Value);
 
-            var linhas = await cmd.ExecuteNonQueryAsync();
-            return linhas > 0;
+            await cmd.ExecuteNonQueryAsync();
         }
 
         public async Task<ProjetoTarefa?> ObterEstadoAtualTarefaAsync(DBContext dbContext, int tarefaId)
@@ -437,14 +438,8 @@ namespace API.DB.DAOs
             };
         }
 
-        public async Task InserirHistoricoAsync(DBContext dbContext, ProjetoTarefaHistorico historico)
-        {
-            await using var con = await dbContext.GetConnectionAsync();
-            await InserirHistoricoAsync(con, null, historico);
-        }
-
         /// <summary>Grava o evento na transação de quem alterou a tarefa (ADR 0003, item 5).</summary>
-        public async Task InserirHistoricoAsync(SqlConnection con, SqlTransaction? transaction, ProjetoTarefaHistorico historico)
+        public async Task InserirHistoricoAsync(SqlConnection con, SqlTransaction transaction, ProjetoTarefaHistorico historico)
         {
             await using var cmd = con.CreateCommand();
             cmd.Transaction = transaction;
@@ -1032,7 +1027,6 @@ namespace API.DB.DAOs
         public async Task<IEnumerable<TarefaKanbanResponse>> ObterTarefasKanbanAsync(
             DBContext dbContext,
             int[] colaboradorIds,
-            int[] projetoIds,
             int[] clienteIds,
             bool incluirAtendimento = false)
         {
@@ -1116,14 +1110,6 @@ namespace API.DB.DAOs
 
                 if (condicoes.Count > 0)
                     sql.Append($" AND ({string.Join(" OR ", condicoes)})");
-            }
-
-            if (projetoIds != null && projetoIds.Length > 0)
-            {
-                var projParams = projetoIds.Select((_, i) => $"@ProjId{i}").ToList();
-                sql.Append($" AND pt.ProjetoId IN ({string.Join(",", projParams)})");
-                for (int i = 0; i < projetoIds.Length; i++)
-                    cmd.Parameters.AddWithValue($"@ProjId{i}", projetoIds[i]);
             }
 
             if (clienteIds != null && clienteIds.Length > 0)

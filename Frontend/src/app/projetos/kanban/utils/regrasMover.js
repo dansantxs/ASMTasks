@@ -1,6 +1,6 @@
 // Regras de mover tarefa no Kanban, em funções puras: valem para uma tarefa ou para várias de
 // uma vez (ver specs/mudancas/2026-10-30-kanban-mover-varias-tarefas). Quem decide é o
-// servidor (RegrasDeMover.Mover, em Backend/API/Regras/RegrasDeMover.cs): ETP-03, ETP-04, ETP-07 e
+// servidor (RegrasDeMover, em Backend/API/Regras/RegrasDeMover.cs): ETP-03, ETP-04, ETP-07 e
 // ETP-15 aqui são uma cópia para o quadro não oferecer o que vai ser recusado (ADR 0003, item 3).
 // Mudou a regra lá, mude aqui.
 

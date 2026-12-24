@@ -41,5 +41,21 @@ namespace API.Testes
             Assert.True(diferencas.Count == 0,
                 $"{caso.Nome}\n{string.Join("\n", diferencas)}\nobtido: {obtido.ToJsonString()}");
         }
+
+        public static IEnumerable<TheoryDataRow<string, string>> BarradasPeloQuadro() => BarradasNoQuadro.Linhas();
+
+        // M03-54: o que a tela não deixa fazer, o servidor também não aceita.
+        [Theory]
+        [MemberData(nameof(BarradasPeloQuadro))]
+        public async Task OServidorRecusaOQueOQuadroBarra(string arquivo, string tarefa)
+        {
+            var pedido = BarradasNoQuadro.PedidoDireto(Casos.Ler(arquivo), tarefa);
+            var cadastro = await MontarAsync(pedido.Dado);
+
+            var obtido = await ExecutorDoBackend.ExecutarAsync(pedido, cadastro, chave => ClientePara(cadastro, chave),
+                TestContext.Current.CancellationToken);
+
+            BarradasNoQuadro.ConferirRecusa(pedido, tarefa, obtido);
+        }
     }
 }

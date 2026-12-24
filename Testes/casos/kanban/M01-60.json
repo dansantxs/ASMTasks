@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "ETP-15 verificada onde está hoje, no quadro (decisão P2; servidor na issue #41): soltar na coluna Atendimento não abre a confirmação nem o diálogo para quem não é administrador.",
+  "$comentario": "ETP-15 no quadro (o servidor recusa o mesmo pedido, M03-54): soltar na coluna Atendimento não abre a confirmação nem o diálogo para quem não é administrador.",
   "cenario": "M01-60",
   "regras": [
     "ETP-15"

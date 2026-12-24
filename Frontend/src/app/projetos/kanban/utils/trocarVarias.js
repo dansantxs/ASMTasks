@@ -5,8 +5,9 @@
 // (ETP-17, PUT api/projetos/tarefas/{id}/colaborador), em sequência, por moverEmSequencia
 // (utils/moverVarias.js; convenção "Ação em lote" em specs/convencoes/codigo.md).
 //
-// O servidor confere só ETP-03 na troca de responsável (issue #41): ETP-04 e ETP-07 ficam aqui, como
-// na troca de uma tarefa só.
+// Quem decide é o servidor (RegrasDeMover.Trocar, em Backend/API/Regras/RegrasDeMover.cs): ETP-03, ETP-04
+// e ETP-07 aqui são uma cópia para o diálogo riscar o que vai ser recusado (ADR 0003, item 3). Mudou a
+// regra lá, mude aqui.
 
 import { ehSetorSuporte, montarOpcoesColaboradores, montarOpcoesSuporte } from './opcoesResponsavel';
 import { avisoSuporteVazio, motivoParaNaoMover, setorComumDasTarefas } from './regrasMover';

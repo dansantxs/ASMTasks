@@ -298,6 +298,21 @@ function pacoteDoServidor(caso, cadastro, exigidos) {
   });
 }
 
+/**
+ * As tarefas que o pedido falso do lote recusa, com a mensagem de cada uma: entao.servidor.recusas, as
+ * que o servidor de fato dá (conferidas pelo backend), ou quando.recusadas, simuladas só no frontend.
+ */
+function recusasDoLote(caso, cadastro) {
+  const { recusadas } = caso.quando;
+  const doServidor = caso.entao?.servidor?.recusas;
+  if (recusadas !== undefined && doServidor !== undefined) {
+    throw new Error('Use entao.servidor.recusas (as mensagens do servidor) ou quando.recusadas (simuladas), não os dois.');
+  }
+  const recusas = doServidor ?? recusadas ?? {};
+  for (const chave of Object.keys(recusas)) exigirTarefa(cadastro, chave);
+  return recusas;
+}
+
 /** Etapa de destino como o QuadroKanban a passa ao diálogo: a do cadastro, ou a coluna Atendimento (null). */
 function etapaDestinoDe(cadastro, para) {
   if (para === null || para === undefined) return { id: null, nome: 'Atendimento' };
@@ -906,9 +921,11 @@ const ACOES = {
   // separarPorPermissao (QuadroKanban.handleDragEnd), o diálogo com as liberadas e as bloqueadas
   // (DialogoMoverTarefa), responsaveisEscolhidos ao confirmar e moverEmSequencia com o aviso final
   // (page.handleMoverVarias). O pedido de mover é falso: anota o que seria enviado e recusa as
-  // tarefas de quando.recusadas, com a mensagem de cada uma, como o servidor recusaria.
+  // tarefas de recusasDoLote, com a mensagem de cada uma. quando.antes não entra: o quadro está
+  // desatualizado, e o que a pessoa vê é o `dado`.
   async moverVarias(caso, cadastro, regras) {
-    const { por, para, recusadas = {} } = caso.quando;
+    const { por, para } = caso.quando;
+    const recusadas = recusasDoLote(caso, cadastro);
     if (para === null || para === undefined) {
       throw new Error('moverVarias para o Atendimento passa pela confirmação do quadro, que o executor não implementa.');
     }
@@ -962,14 +979,13 @@ const ACOES = {
   // ETP-19: escolher quando.responsavel no diálogo e confirmar. Como a página (handleTrocarVarias):
   // moverEmSequencia com as tarefas de `aEnviar` (sem as riscadas e sem as que já estão com o
   // escolhido), um pedido de troca por tarefa, e avisoFinalDaTroca. O pedido é falso: anota o que seria
-  // enviado e recusa as tarefas de quando.recusadas, com a mensagem de cada uma, como o servidor
-  // recusaria. Com o confirmar desabilitado nada é enviado. 'linhaDoTempo' sai de
+  // enviado e recusa as tarefas de recusasDoLote, com a mensagem de cada uma. Com o confirmar desabilitado nada é enviado. 'linhaDoTempo' sai de
   // entao.servidor.historicos (linhaDoTempoDoCaso).
   async trocarVarias(caso, cadastro, regras) {
     if (!('responsavel' in caso.quando) || caso.quando.responsavel == null) {
       throw new Error('quando.responsavel (o escolhido no seletor) é obrigatório em trocarVarias: no lote não há "Sem responsável".');
     }
-    const { recusadas = {} } = caso.quando;
+    const recusadas = recusasDoLote(caso, cadastro);
     const { dialogo, escolhido, resultado } = dialogoDaTrocaNoCaso(caso, cadastro, regras);
     const chave = (tarefa) => cadastro.chaveDaTarefa[tarefa.id];
     const linhaDoTempo = linhaDoTempoDoCaso(caso, cadastro, regras);

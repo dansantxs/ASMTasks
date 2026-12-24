@@ -1,0 +1,34 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-48",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "Beto não passa a tarefa do teste para Caio, e o cronômetro continua aberto",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "beto",
+    "tarefa": "t1",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.",
+    "codigo": 400,
+    "tarefa": {
+      "etapa": "aprovacao",
+      "responsavel": "beto",
+      "cronometroAberto": true
+    },
+    "historico": []
+  }
+}

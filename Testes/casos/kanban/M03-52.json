@@ -1,0 +1,35 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Dado gravado antes do M03: Caio não é do Suporte. O cronômetro aberto mostra que a tarefa não é regravada (a troca o fecharia).",
+  "cenario": "M03-52",
+  "regras": [
+    "ETP-17"
+  ],
+  "descricao": "Caio, que já estava no teste, troca para ele mesmo, e nada muda nem é gravado",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "caio",
+    "tarefa": "t1",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": "aprovacao",
+      "responsavel": "caio",
+      "cronometroAberto": true
+    },
+    "historico": []
+  }
+}

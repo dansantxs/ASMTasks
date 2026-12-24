@@ -1,0 +1,48 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O pedido leva projetoIds, que a API não tem mais: o parâmetro é ignorado, sem erro.",
+  "cenario": "M03-58",
+  "regras": [
+    "ETP-20"
+  ],
+  "descricao": "o pedido antigo do Kanban, com o filtro de projeto, traz as tarefas dos dois projetos",
+  "dado": {
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "cliente"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "cliente"
+      }
+    },
+    "tarefas": {
+      "tarefaAlfa": {
+        "projeto": "projetoAlfa",
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaBeta": {
+        "projeto": "projetoBeta",
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "adm",
+    "projetosDoPedidoAntigo": [
+      "projetoAlfa"
+    ]
+  },
+  "entao": {
+    "quadro": [
+      "tarefaAlfa",
+      "tarefaBeta"
+    ]
+  }
+}

@@ -30,7 +30,7 @@ export function filtrosPadrao({ ehAdmin, colaboradorLogadoId }) {
 
 /**
  * ETP-20: os filtros com a mudança que a barra pediu. Só Colaborador e Cliente: qualquer outra
- * chave (o projetoIds de antes da #38, por exemplo) é descartada.
+ * chave (o filtro de projeto de antes da #38, por exemplo) é descartada.
  */
 export function alterarFiltros(atuais, novos) {
   const juntos = { ...atuais, ...novos };
@@ -105,8 +105,7 @@ export function colaboradoresParaFiltro({ colaboradores, tarefas, projetosAtivos
 
 /**
  * ETP-20: os parâmetros de GET api/projetos/kanban para os filtros do quadro: colaboradorIds (id 0 =
- * "Sem responsável") e clienteIds. Não há mais projetoIds (#38): o parâmetro continua aceito pela
- * API, sem uso (design do M02, D5 (a)).
+ * "Sem responsável") e clienteIds. Não há filtro de projeto (#38), nem na tela nem na API.
  */
 export function parametrosDoKanban(filtros) {
   const { colaboradorIds = [], clienteIds = [] } = filtros ?? {};

@@ -175,10 +175,11 @@ o trabalho". Detalhes e exemplos em
 ## Onde está no código
 
 - Mover, trocar responsável, iniciar e pausar: `ProjetosController` (`MoverEtapa`, `TrocarColaborador`, `IniciarTarefa`, `PausarTarefa`)
-- O que o servidor confere e grava ao mover: `Backend/API/Regras/RegrasDeMover.cs` (`Mover`: ETP-15, ETP-03,
-  ETP-04 e ETP-07, nesta ordem, e os eventos de ETP-05), chamada por `ProjetosController.MoverEtapa` numa
-  transação que trava a tarefa (`ProjetosDAO.ObterTarefaComTravaAsync`; ADR 0003). A troca de responsável
-  (`TrocarColaborador`) ainda confere só ETP-03
+- O que o servidor confere e grava ao mover e ao trocar o responsável: `Backend/API/Regras/RegrasDeMover.cs`
+  (`Mover`: ETP-15, ETP-03, ETP-04 e ETP-07, nesta ordem, e os eventos de ETP-05; `Trocar`: ETP-03, o mesmo
+  responsável de ETP-17, ETP-04 e ETP-07, nesta ordem, e os eventos de ETP-17), chamadas por
+  `ProjetosController.MoverEtapa` e `TrocarColaborador` numa transação que trava a tarefa
+  (`ProjetosDAO.ObterTarefaComTravaAsync`; ADR 0003)
 - Status e Reservado: `Backend/API/DB/DAOs/TarefaSql.cs` (`StatusAtual`, `ElaboracaoJaIniciada`),
   `Frontend/src/utils/situacaoTarefa.js` (faixa "Reservado" da coluna em `faixasDaColuna`, chamada por `ColunaKanban`)
 - Diálogo de mover e seletor de responsável: `Frontend/src/app/projetos/kanban/components/DialogoMoverTarefa.js`,
@@ -196,7 +197,8 @@ o trabalho". Detalhes e exemplos em
   `filtrosPadrao`, `alterarFiltros`, `temFiltroAtivo`, `projetosAtivosDoKanban`, `clientesParaFiltro`
   com `utils/nomeCliente.js`, `colaboradoresParaFiltro` e `parametrosDoKanban`), chamado por
   `kanban/page.js`, `components/FiltrosKanban.js` e `api/kanban.js getTarefasKanban`. O
-  `GET api/projetos/kanban` ainda aceita `projetoIds`, sem uso (design do M02, D5 (a))
+  `GET api/projetos/kanban` também não filtra por projeto: um pedido antigo com esse filtro é aceito, e ele
+  é ignorado
 - Ordem das colunas do quadro e tarefas por coluna (ETP-01): `Frontend/src/app/projetos/kanban/utils/colunasDoQuadro.js`
   (`etapasDoQuadro`, `tarefasPorColuna`), chamado por `QuadroKanban` e pelo resumo
 - Resumo por colaborador e etapa (ETP-18):
@@ -211,7 +213,7 @@ o trabalho". Detalhes e exemplos em
 - Trocar o responsável de várias tarefas (ETP-19): botão "Trocar responsável" na barra de seleção de
   `kanban/components/QuadroKanban.js`, que abre `kanban/components/DialogoTrocarResponsavelVarias.js`;
   as regras em `Frontend/src/app/projetos/kanban/utils/trocarVarias.js` (`separarParaTrocar`, o que fica
-  riscado e por quê, ETP-03, ETP-04 e ETP-07; `seletorDaTroca`, ETP-07 e ETP-08, sem "Sem responsável";
+  riscado e por quê, ETP-03, ETP-04 e ETP-07; antecipa a recusa de `RegrasDeMover.Trocar`; `seletorDaTroca`, ETP-07 e ETP-08, sem "Sem responsável";
   `podeConfirmarTroca`; `dialogoDaTroca`, que junta as três para o diálogo; `avisoFinalDaTroca`);
   `kanban/page.js handleTrocarVarias` chama `moverEmSequencia` (`utils/moverVarias.js`) com
   `trocarColaboradorTarefa` (`PUT api/projetos/tarefas/{id}/colaborador`, `ProjetosController.TrocarColaborador`,
@@ -225,6 +227,8 @@ o trabalho". Detalhes e exemplos em
   responsável em lote, `abrirDialogoTrocarVarias` e `trocarVarias`, de M02-33 a M02-58 e em M02-66; mover, trocar responsável,
   iniciar, pausar, mover várias, trocar várias, conclusão do projeto e o status, o Reservado e o último responsável
   pelo teste e pela elaboração que o Kanban devolve pela API em
-  `Backend/API.Testes/CasosDoKanbanTestes.cs`; mover conferido no servidor, de M03-26 a M03-45, que roda também
-  sem banco, com os outros casos de `mover`, em `Backend/API.Testes/RegrasDeMoverTestes.cs`; arrastar, a faixa Reservado, o diálogo de mover e
+  `Backend/API.Testes/CasosDoKanbanTestes.cs`; mover e trocar conferidos no servidor, de M03-26 a M03-52, que rodam também
+  sem banco, com os outros casos de `mover` e `trocarResponsavel`, em `Backend/API.Testes/RegrasDeMoverTestes.cs`;
+  o lote com o quadro desatualizado em M03-55 e M03-56; o que o quadro barra pedido direto ao servidor,
+  M03-54, nos dois arquivos; o pedido antigo com filtro de projeto em M03-58; arrastar, a faixa Reservado, o diálogo de mover e
   mover várias e trocar várias no quadro em `Frontend/testes/casos/executor.js`)

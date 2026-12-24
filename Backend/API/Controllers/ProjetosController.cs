@@ -373,7 +373,6 @@ namespace API.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> ObterKanban(
             [FromQuery] int[] colaboradorIds,
-            [FromQuery] int[] projetoIds,
             [FromQuery] int[] clienteIds)
         {
             try
@@ -384,7 +383,6 @@ namespace API.Controllers
                 var tarefas = await _projetosDAO.ObterTarefasKanbanAsync(
                     _dbContext,
                     colaboradorIds: colaboradorIds ?? [],
-                    projetoIds: projetoIds ?? [],
                     clienteIds: clienteIds ?? [],
                     incluirAtendimento: true);
 
@@ -472,11 +470,21 @@ namespace API.Controllers
             await _projetosDAO.AtualizarEtapaTarefaAsync(con, transaction, id, request.EtapaId, decisao.ResponsavelId,
                 decisao.ResponsavelId.HasValue ? agora : null);
 
-            foreach (var evento in decisao.Eventos)
+            await GravarEventosAsync(con, transaction, id, decisao.Eventos, agora, quem);
+
+            await transaction.CommitAsync();
+            return (null, decisao.EtapaMudou ? tarefa.ProjetoId : null, agora);
+        }
+
+        /// <summary>Grava no histórico da tarefa os eventos que as regras decidiram, na ordem, com a mesma hora.</summary>
+        private async Task GravarEventosAsync(SqlConnection con, SqlTransaction transaction, int tarefaId,
+            IReadOnlyList<EventoDeMover> eventos, DateTime agora, QuemPede quem)
+        {
+            foreach (var evento in eventos)
             {
                 await _projetosDAO.InserirHistoricoAsync(con, transaction, new ProjetoTarefaHistorico
                 {
-                    TarefaId = id,
+                    TarefaId = tarefaId,
                     Tipo = evento.Tipo,
                     ColaboradorId = evento.ColaboradorId,
                     EtapaId = evento.EtapaId,
@@ -485,9 +493,6 @@ namespace API.Controllers
                     RealizadoPorColaboradorId = quem.ColaboradorId
                 });
             }
-
-            await transaction.CommitAsync();
-            return (null, decisao.EtapaMudou ? tarefa.ProjetoId : null, agora);
         }
 
         /// <summary>Código HTTP de cada recusa das regras (ADR 0003, item 4), com a mensagem em `erro`.</summary>
@@ -501,6 +506,7 @@ namespace API.Controllers
 
         [HttpPut("tarefas/{id}/colaborador")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -510,56 +516,11 @@ namespace API.Controllers
             {
                 var ehAdmClaim = User.FindFirstValue("ehAdministrador");
                 var ehAdministrador = string.Equals(ehAdmClaim, "true", StringComparison.OrdinalIgnoreCase);
+                var quem = new QuemPede(ObterColaboradorIdLogado(), ehAdministrador);
 
-                var estadoAtual = await _projetosDAO.ObterEstadoAtualTarefaAsync(_dbContext, id);
-                if (estadoAtual == null)
-                    return NotFound(new { erro = "Tarefa não encontrada." });
-
-                var colaboradorLogado = ObterColaboradorIdLogado();
-
-                if (!ehAdministrador)
-                {
-                    if (estadoAtual.ColaboradorResponsavelId.HasValue)
-                    {
-                        if (estadoAtual.ColaboradorResponsavelId.Value != colaboradorLogado)
-                            return StatusCode(StatusCodes.Status403Forbidden,
-                                new { erro = "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa." });
-                    }
-                }
-
-                if (request.ColaboradorResponsavelId == estadoAtual.ColaboradorResponsavelId)
-                    return NoContent();
-
-                DateTime? dataAtribuicao = request.ColaboradorResponsavelId.HasValue ? DateTime.Now : null;
-
-                var atualizado = await _projetosDAO.AtualizarColaboradorTarefaAsync(
-                    _dbContext, id, request.ColaboradorResponsavelId, dataAtribuicao);
-
-                if (!atualizado)
-                    return NotFound(new { erro = "Tarefa não encontrada." });
-
-                var agora = DateTime.Now;
-
-                if (estadoAtual.DataHoraInicio.HasValue)
-                {
-                    await _projetosDAO.InserirHistoricoAsync(_dbContext, new ProjetoTarefaHistorico
-                    {
-                        TarefaId = id,
-                        Tipo = 'P',
-                        Observacao = "Troca de colaborador",
-                        DataHoraAcao = agora,
-                        RealizadoPorColaboradorId = colaboradorLogado
-                    });
-                }
-
-                await _projetosDAO.InserirHistoricoAsync(_dbContext, new ProjetoTarefaHistorico
-                {
-                    TarefaId = id,
-                    Tipo = 'A',
-                    ColaboradorId = request.ColaboradorResponsavelId,
-                    DataHoraAcao = agora,
-                    RealizadoPorColaboradorId = colaboradorLogado
-                });
+                var recusa = await TrocarEmTransacaoAsync(id, request.ColaboradorResponsavelId, quem);
+                if (recusa != null)
+                    return RespostaDaRecusa(recusa);
 
                 return NoContent();
             }
@@ -567,6 +528,42 @@ namespace API.Controllers
             {
                 return RespostaDeErro.Inesperado(this, logger, ex, "trocar responsável");
             }
+        }
+
+        /// <summary>
+        /// Lê a tarefa com trava, confere a troca (RegrasDeMover: ETP-03, ETP-04 e ETP-07) e grava a tarefa e o
+        /// histórico (ETP-17), tudo numa transação, como em MoverEmTransacaoAsync (ADR 0003, item 5). Devolve a
+        /// recusa, ou null quando a troca foi aceita (mesmo sem nada a gravar).
+        /// </summary>
+        private async Task<Recusa?> TrocarEmTransacaoAsync(int id, int? responsavelId, QuemPede quem)
+        {
+            await using var con = await _dbContext.GetConnectionAsync();
+            await using var transaction = (SqlTransaction)await con.BeginTransactionAsync();
+
+            var tarefa = await _projetosDAO.ObterTarefaComTravaAsync(con, transaction, id);
+            // Depois da trava: quem esperou a vez grava uma hora posterior à do pedido anterior.
+            var agora = DateTime.Now;
+
+            var pedido = new PedidoDeTrocar(
+                tarefa?.EtapaId is { } etapaId && await _projetosDAO.EhEtapaTesteAsync(con, transaction, etapaId),
+                responsavelId,
+                responsavelId is { } escolhidoId
+                    ? await _projetosDAO.ObterColaboradorEscolhidoAsync(con, transaction, escolhidoId)
+                    : null);
+
+            var decisao = RegrasDeMover.Trocar(
+                tarefa == null ? null : new TarefaAtual(tarefa.EtapaId, tarefa.ColaboradorResponsavelId, tarefa.DataHoraInicio.HasValue),
+                pedido, quem);
+            // Sem eventos, o responsável já é o escolhido: nada a gravar.
+            if (decisao.Recusa != null || decisao.Eventos.Count == 0)
+                return decisao.Recusa;
+
+            await _projetosDAO.AtualizarColaboradorTarefaAsync(con, transaction, id, responsavelId,
+                responsavelId.HasValue ? agora : null);
+            await GravarEventosAsync(con, transaction, id, decisao.Eventos, agora, quem);
+
+            await transaction.CommitAsync();
+            return null;
         }
 
         [HttpPost("tarefas/{id}/iniciar")]
