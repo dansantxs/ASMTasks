@@ -126,6 +126,9 @@ sem a mutação) e a suíte voltou a 122 de 122.
 
 **Não pegas:**
 
+> Atualização do orquestrador (24/12): o valor corrompido passou a ser pego pelo M02-01, com
+> `variacoes: [{ painelGuardado }]` (reforço do testador, commit `3494003`).
+
 - **Valor corrompido no `localStorage`** (tirar o `try` de `painelResumoInicial`): nenhum cenário tem
   um valor corrompido; `quando.painelAntes` só grava pelo `gravarPainelResumo`. Pede um cenário de
   borda ("valor guardado inválido → painel fechado, sem erro"), ou um campo do caso que escreva o valor

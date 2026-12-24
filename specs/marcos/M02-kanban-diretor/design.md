@@ -365,3 +365,9 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   extrair `filtrosDoResumo` no M02c. O M02-03 cadastra as etapas fora de ordem. Desvio da D4 (a):
   M02-01 e M02-02 conferidos só por leitura do código; falta conferir na tela. Falha na primeira
   leitura mostra mensagem própria ("Não foi possível carregar o resumo."), e não a do M02-27.
+- 24/12 — M02c (PR #68): `filtrosDoResumo` compartilhada pela página e pelo executor;
+  `escolherNoResumo` e painel lembrado (`asm_kanban_resumo_aberto`; fechar clicando num nome também
+  grava fechado; só o nome é clicável). Nos casos: `pedido` em `abrirResumo`; `cartoes`, `pedido` e
+  `quadro` em `carregarKanban`; `painelResumoAberto`, `painelAntes` e `variacoes.painelGuardado` em
+  `abrirKanban`; `quando.escolher`. Desvio da D4 (a): M02-21, 22, 24, 25 e 26 conferidos só por
+  leitura do código; falta a tela.
