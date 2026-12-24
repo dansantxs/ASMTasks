@@ -9,7 +9,7 @@ namespace API.Testes
     /// ETP-12, ETP-14), mover várias de uma vez (ETP-16) e o recorte do Kanban que o frontend usa no
     /// arrastar, no carregarKanban, no abrirDialogoMover e no moverVarias, com o status, o Reservado e o
     /// último responsável pelo teste e pela elaboração que o servidor calcula (ETP-06, ETP-09, ETP-10;
-    /// item 8), e o quadro lido com os filtros de Colaborador e Cliente (abrirKanban, filtrarQuadro, ETP-20) e sem o de colaborador, pelo resumo (abrirResumo, ETP-18). Um teste por caso, com o nome do caso (item 9). Precisam do Docker (ou de
+    /// item 8), e o quadro lido com os filtros de Colaborador e Cliente (abrirKanban, filtrarQuadro, ETP-20) e sem o de colaborador, pelo resumo (abrirResumo, ETP-18), e a troca de responsável em lote (abrirDialogoTrocarVarias e trocarVarias, ETP-19, com ETP-17 em cada tarefa). Um teste por caso, com o nome do caso (item 9). Precisam do Docker (ou de
     /// ASMTASKS_TESTES_SQL).
     /// </summary>
     [Collection(ColecaoDoBanco.Nome)]

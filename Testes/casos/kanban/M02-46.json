@@ -1,0 +1,55 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-46",
+  "regras": [
+    "ETP-19",
+    "ETP-08"
+  ],
+  "descricao": "Tarefas do Desenvolvimento e do Comercial abrem o seletor com todos os setores",
+  "dado": {
+    "setores": {
+      "comercial": {
+        "nome": "Comercial"
+      }
+    },
+    "colaboradores": {
+      "duda": {
+        "nome": "Duda",
+        "setor": "comercial"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "duda",
+        "setor": "comercial"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ]
+  },
+  "entao": {
+    "opcoes": [
+      "adm",
+      "ana",
+      "beto",
+      "bia",
+      "caio",
+      "duda"
+    ],
+    "mostrarTodosSetores": true,
+    "podeMostrarTodosSetores": false,
+    "aviso": null
+  }
+}

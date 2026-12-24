@@ -1,0 +1,45 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-47",
+  "regras": [
+    "ETP-19",
+    "ETP-07",
+    "ETP-08"
+  ],
+  "descricao": "Uma tarefa na Aprovação e uma na Análise abrem o seletor com todos os setores",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ]
+  },
+  "entao": {
+    "riscadas": [],
+    "opcoes": [
+      "adm",
+      "ana",
+      "beto",
+      "bia",
+      "caio"
+    ],
+    "mostrarTodosSetores": true,
+    "podeMostrarTodosSetores": false,
+    "aviso": null
+  }
+}

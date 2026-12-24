@@ -1,0 +1,72 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-40",
+  "regras": [
+    "ETP-19",
+    "ETP-03"
+  ],
+  "descricao": "Adm passa para Bruno as tarefas de Ana e de Caio",
+  "dado": {
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "bruno"
+  },
+  "entao": {
+    "dialogo": {
+      "riscadas": [],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "bruno"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "bruno"
+      }
+    ],
+    "trocadas": [
+      "t1",
+      "t2"
+    ],
+    "aviso": {
+      "tipo": "sucesso",
+      "texto": "2 tarefas passaram para Bruno."
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "bruno"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "bruno"
+      }
+    }
+  }
+}

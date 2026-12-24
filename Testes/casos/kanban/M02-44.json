@@ -1,0 +1,45 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-44",
+  "regras": [
+    "ETP-19",
+    "ETP-07"
+  ],
+  "descricao": "Com todas na Aprovação e ninguém ativo no Suporte o diálogo avisa e o confirmar fica desabilitado",
+  "dado": {
+    "colaboradores": {
+      "beto": {
+        "ativo": false
+      },
+      "bia": {
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "aprovacao",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ]
+  },
+  "entao": {
+    "opcoes": [],
+    "aviso": "Nenhum colaborador ativo no setor Suporte.",
+    "responsavel": null,
+    "confirmarHabilitado": false
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Edu é do Desenvolvimento e está inativo. Com \"Mostrar todos os setores\" marcado, o seletor lista o setor das tarefas e depois os outros, e Edu não aparece em nenhum dos dois.",
+  "cenario": "M02-36",
+  "regras": [
+    "ETP-19",
+    "ETP-08"
+  ],
+  "descricao": "Um colaborador inativo do setor das tarefas não é oferecido no seletor",
+  "dado": {
+    "colaboradores": {
+      "edu": {
+        "nome": "Edu",
+        "setor": "desenvolvimento",
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "mostrarTodosSetores": true
+  },
+  "entao": {
+    "opcoes": [
+      "ana",
+      "caio",
+      "adm",
+      "beto",
+      "bia"
+    ],
+    "semResponsavel": false
+  }
+}

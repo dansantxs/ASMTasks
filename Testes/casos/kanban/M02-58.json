@@ -1,0 +1,53 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "entao.servidor.historicos são os eventos que a API devolve depois do lote (conferidos pelo backend); o frontend os passa por acoesDoHistorico, como o detalhe da tarefa.",
+  "cenario": "M02-58",
+  "regras": [
+    "ETP-19",
+    "ETP-17"
+  ],
+  "descricao": "No detalhe da tarefa trocada no lote a linha do tempo mostra que Adm passou a tarefa para Caio",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1"
+    ],
+    "responsavel": "caio"
+  },
+  "entao": {
+    "servidor": {
+      "historicos": {
+        "t1": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "etapa": null,
+            "observacao": null,
+            "realizadoPor": "adm"
+          }
+        ]
+      }
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "caio"
+      }
+    ],
+    "linhaDoTempo": {
+      "t1": [
+        "Adm passou a tarefa para Caio"
+      ]
+    }
+  }
+}

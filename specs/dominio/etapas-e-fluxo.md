@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-10-30, versão 1.13.0
+- **Última revisão:** 2026-12-24, marco M02 (ETP-18 a ETP-20; versão a definir)
 
 ## Propósito
 
@@ -82,6 +82,40 @@ o trabalho". Detalhes e exemplos em
   partir do código, para poder ser testada; não muda o comportamento.*
 - **ETP-08. Responsáveis por setor.** Nas outras etapas, o seletor mostra os colaboradores do
   setor da tarefa, com a opção de mostrar todos os setores.
+- **ETP-19. Trocar o responsável de várias tarefas.** Com tarefas marcadas (ETP-16), o botão
+  "Trocar responsável" da barra de seleção troca o responsável de todas sem mudar a etapa. É
+  obrigatório escolher alguém (não há "Sem responsável" no lote). Ficam de fora, riscadas e com o
+  motivo: as do Atendimento (ETP-04), as que a pessoa não pode alterar (ETP-03) e, se o escolhido
+  não for do Suporte, as da etapa de teste (ETP-07). As que já estão com o escolhido são ignoradas.
+  Se nenhuma pode ser alterada, o diálogo abre com todas riscadas e o confirmar desabilitado. Se
+  todas as que podem ser alteradas já estão com o escolhido, o confirmar fica habilitado, nada é
+  enviado nem gravado, e o aviso final diz "Nenhuma tarefa precisou mudar: todas já estavam com
+  <escolhido>." (decisão P7 do [M02](../marcos/M02-kanban-diretor/spec.md)).
+  O seletor segue ETP-07 quando todas estão no teste, ETP-08 quando nenhuma está (todos os setores
+  se forem de setores diferentes) e mostra todos os setores quando a seleção mistura as duas. Cada
+  tarefa é trocada como se fosse sozinha (ETP-17), uma depois da outra; uma falha não interrompe as
+  outras, e o aviso final diz quais ficaram. *Origem: M02 (#18).*
+
+### Quadro: filtros e resumo
+
+- **ETP-20. Filtros do quadro.** O Kanban filtra por Colaborador (com a opção "Sem responsável" e,
+  por padrão, o colaborador logado) e por Cliente; não há filtro de Projeto. Escolhido um ou mais
+  clientes, o filtro de Colaborador lista só os responsáveis por tarefas desses clientes. O quadro
+  abre filtrado pelo colaborador logado, para todos, inclusive o administrador. "Limpar filtros"
+  esvazia o filtro de cliente; o de colaborador volta, para quem não é administrador, a só ele
+  mesmo, e, para o administrador, fica sem ninguém escolhido (tarefas de todos). O resumo
+  (ETP-18) segue o filtro de cliente e ignora o de colaborador. *Origem: M02 (#38).*
+- **ETP-18. Resumo por colaborador e etapa.** No Kanban, o botão "Resumo" abre, acima do quadro,
+  uma tabela com uma linha por colaborador e uma coluna por etapa ativa, na ordem do quadro,
+  sem Atendimento e sem a etapa final, mais o total por colaborador e uma linha de totais. Entram
+  só colaboradores com ao menos uma tarefa nas colunas mostradas, em ordem alfabética, e as tarefas
+  sem responsável fora do Atendimento ficam numa linha "Sem responsável", no fim. Zero aparece como
+  "—". Na etapa de elaboração, o número mostra, ao passar o mouse, quantas tarefas estão Reservadas
+  (ETP-09) e quantas estão na faixa "Em elaboração", como as faixas da coluna no quadro. Sem tarefa
+  nas colunas, o painel mostra "Nenhuma tarefa em aberto.". O resumo conta as mesmas tarefas que o
+  quadro mostra com os filtros de cliente (ETP-20), ignora o filtro de colaborador e é visível para
+  todos. Clicar no nome de um colaborador, ou em "Sem responsável", filtra o quadro por ele e fecha
+  o painel. O navegador lembra se o painel ficou aberto. *Origem: M02 (#17).*
 
 ### Situação da tarefa
 
@@ -111,8 +145,8 @@ o trabalho". Detalhes e exemplos em
 |---|---|---|
 | Etapa final | flag | Seguro contra renomeação. |
 | Etapa de teste | flag | Seguro contra renomeação. |
-| Etapa de elaboração | nome contém "elabora" ou "desenvolv" | A faixa Reservado some, a sugestão de ETP-06 deixa de funcionar, o crédito da comissão muda e a divisão Reservado / Em elaboração do resumo do Kanban (ETP-18 do M02) some. Nenhum erro aparece. |
-| Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio. |
+| Etapa de elaboração | nome contém "elabora" ou "desenvolv" | A faixa Reservado some, a sugestão de ETP-06 deixa de funcionar, o crédito da comissão muda e a divisão Reservado / Em elaboração do resumo do Kanban (ETP-18) some. Nenhum erro aparece. |
+| Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio. No lote (ETP-19), com todas as marcadas no teste o seletor fica vazio; na seleção misturada, as do teste ficam riscadas ("Na etapa de teste, só o Suporte") para qualquer escolhido. Nenhum outro erro aparece. |
 
 ## Problemas conhecidos
 
@@ -127,7 +161,8 @@ o trabalho". Detalhes e exemplos em
   não administrador tira do Atendimento uma tarefa sem responsável ou devolve para lá uma dele, e
   o servidor não força "sem responsável" ao voltar para o Atendimento nem "só Suporte" no teste.
   Levantado no M01 (decisão P2 da [spec](../marcos/M01-testes-automatizados/spec.md)); correção na
-  issue #41.
+  issue #41. O mesmo vale para a troca de responsável, de uma tarefa (ETP-17) ou de várias (ETP-19):
+  o servidor confere só ETP-03, e ETP-04 e ETP-07 ficam na tela.
 - **`P` da troca de responsável (ETP-17).** Sai sem colaborador e sem etapa, enquanto o `P` da
   troca pelo diálogo de mover (ETP-05) sai com o responsável de antes e a etapa. Decisão P3 do M01; correção na issue #42.
 
@@ -153,15 +188,14 @@ o trabalho". Detalhes e exemplos em
   (`motivoParaNaoMover`, `separarPorPermissao`), chamado por `QuadroKanban.handleDragEnd`
 - Mover várias em sequência e o aviso final (ETP-16): `Frontend/src/app/projetos/kanban/utils/moverVarias.js`
   (`moverEmSequencia`, `avisoFinalDeMoverVarias`), chamado por `kanban/page.js handleMoverVarias`
-- Filtros do quadro (Colaborador e Cliente, sem Projeto; ETP-20 do M02, que entra nesta spec no
-  fechamento do marco): `Frontend/src/app/projetos/kanban/utils/filtrosKanban.js` (`filtrosIniciais`,
+- Filtros do quadro (Colaborador e Cliente, sem Projeto; ETP-20): `Frontend/src/app/projetos/kanban/utils/filtrosKanban.js` (`filtrosIniciais`,
   `filtrosPadrao`, `alterarFiltros`, `temFiltroAtivo`, `projetosAtivosDoKanban`, `clientesParaFiltro`
   com `utils/nomeCliente.js`, `colaboradoresParaFiltro` e `parametrosDoKanban`), chamado por
   `kanban/page.js`, `components/FiltrosKanban.js` e `api/kanban.js getTarefasKanban`. O
   `GET api/projetos/kanban` ainda aceita `projetoIds`, sem uso (design do M02, D5 (a))
 - Ordem das colunas do quadro e tarefas por coluna (ETP-01): `Frontend/src/app/projetos/kanban/utils/colunasDoQuadro.js`
   (`etapasDoQuadro`, `tarefasPorColuna`), chamado por `QuadroKanban` e pelo resumo
-- Resumo por colaborador e etapa (ETP-18 do M02, que entra nesta spec no fechamento do marco):
+- Resumo por colaborador e etapa (ETP-18):
   `Frontend/src/app/projetos/kanban/utils/resumoKanban.js` (`montarResumoDoKanban`, com a divisão da
   elaboração por `faixasDaColuna`; `filtrosDoResumo`, que segue o filtro de cliente e ignora o de
   colaborador; `filtrosAoEscolherNoResumo` e `escolherNoResumo`, o clique num nome ou em "Sem
@@ -170,13 +204,22 @@ o trabalho". Detalhes e exemplos em
   em `components/FiltrosKanban.js`, e `kanban/page.js` lê `GET api/projetos/kanban` com
   `filtrosDoResumo(filtros)` (chave `['kanban-tarefas', { colaboradorIds: [], clienteIds }]`, que mover,
   trocar, iniciar e pausar invalidam), só com o painel aberto
+- Trocar o responsável de várias tarefas (ETP-19): botão "Trocar responsável" na barra de seleção de
+  `kanban/components/QuadroKanban.js`, que abre `kanban/components/DialogoTrocarResponsavelVarias.js`;
+  as regras em `Frontend/src/app/projetos/kanban/utils/trocarVarias.js` (`separarParaTrocar`, o que fica
+  riscado e por quê, ETP-03, ETP-04 e ETP-07; `seletorDaTroca`, ETP-07 e ETP-08, sem "Sem responsável";
+  `podeConfirmarTroca`; `dialogoDaTroca`, que junta as três para o diálogo; `avisoFinalDaTroca`);
+  `kanban/page.js handleTrocarVarias` chama `moverEmSequencia` (`utils/moverVarias.js`) com
+  `trocarColaboradorTarefa` (`PUT api/projetos/tarefas/{id}/colaborador`, `ProjetosController.TrocarColaborador`,
+  ETP-17) por tarefa, sem endpoint de lote (convenção "Ação em lote", `specs/convencoes/codigo.md`)
 - Cadastro de etapas: `Backend/API/Models/Etapa.cs`, `EtapasController`
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
 - Casos de teste: `Testes/casos/kanban/` (um por cenário do M01 e do M02; os filtros do quadro,
   `abrirKanban` e `filtrarQuadro`, a partir do M02-60; o resumo, `abrirResumo`, de M02-03 a M02-20 e de
   M02-27 a M02-30; o clique no resumo, `escolherNoResumo`, em M02-21 e M02-22; o painel lembrado,
-  `abrirKanban`, em M02-01, M02-25 e M02-26; os cartões por coluna, `carregarKanban`, em M02-23; mover, trocar responsável,
-  iniciar, pausar, mover várias, conclusão do projeto e o status, o Reservado e o último responsável
+  `abrirKanban`, em M02-01, M02-25 e M02-26; os cartões por coluna, `carregarKanban`, em M02-23; a troca de
+  responsável em lote, `abrirDialogoTrocarVarias` e `trocarVarias`, de M02-33 a M02-58 e em M02-66; mover, trocar responsável,
+  iniciar, pausar, mover várias, trocar várias, conclusão do projeto e o status, o Reservado e o último responsável
   pelo teste e pela elaboração que o Kanban devolve pela API em
   `Backend/API.Testes/CasosDoKanbanTestes.cs`; arrastar, a faixa Reservado, o diálogo de mover e
-  mover várias no quadro em `Frontend/testes/casos/executor.js`)
+  mover várias e trocar várias no quadro em `Frontend/testes/casos/executor.js`)

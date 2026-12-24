@@ -1,0 +1,46 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "A Aprovação perde a flag \"Etapa de Teste\": as duas tarefas, do Desenvolvimento, seguem ETP-08, como em M02-45.",
+  "cenario": "M02-52",
+  "regras": [
+    "ETP-19",
+    "ETP-08"
+  ],
+  "descricao": "Sem etapa com a flag de teste o seletor segue o setor das tarefas para todas",
+  "dado": {
+    "etapas": {
+      "aprovacao": {
+        "teste": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ]
+  },
+  "entao": {
+    "opcoes": [
+      "ana",
+      "caio"
+    ],
+    "mostrarTodosSetores": false,
+    "podeMostrarTodosSetores": true,
+    "aviso": null
+  }
+}

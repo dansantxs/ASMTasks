@@ -3,12 +3,13 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core';
 import { toast } from 'sonner';
-import { X } from 'lucide-react';
+import { UserRoundCog, X } from 'lucide-react';
 import { separarPorPermissao } from '../utils/regrasMover';
 import { etapasDoQuadro, tarefasPorColuna } from '../utils/colunasDoQuadro';
 import ColunaKanban from './ColunaKanban';
 import CartaoTarefa from './CartaoTarefa';
 import DialogoMoverTarefa from './DialogoMoverTarefa';
+import DialogoTrocarResponsavelVarias from './DialogoTrocarResponsavelVarias';
 import { nomeClienteDaTarefa } from '../../../../utils/nomeCliente';
 import {
   AlertDialog,
@@ -38,12 +39,14 @@ function criarComparador(ordenacao, direcao) {
   return (a, b) => sinal * (principal(a, b) || secundario(a, b) || a.id - b.id);
 }
 
-export default function QuadroKanban({ tarefas, etapas, colaboradores, colaboradorLogadoId, onMoverTarefa, onMoverVarias, isMovendo, ehAdmin, onReordenarColunas, onVisualizarTarefa, exibicaoNomeCliente = 'razaoSocial', ordenacao = 'prioridade', direcao = 'asc', chaveFiltros = '' }) {
+export default function QuadroKanban({ tarefas, etapas, colaboradores, colaboradorLogadoId, onMoverTarefa, onMoverVarias, onTrocarVarias, isMovendo, isTrocando = false, ehAdmin, onReordenarColunas, onVisualizarTarefa, exibicaoNomeCliente = 'razaoSocial', ordenacao = 'prioridade', direcao = 'asc', chaveFiltros = '' }) {
   const [tarefaArrastando, setTarefaArrastando] = useState(null);
   // Tarefas que vão juntas no arrasto: a seleção, quando a tarefa arrastada faz parte dela.
   const [pacoteArrastando, setPacoteArrastando] = useState([]);
   const [pendente, setPendente] = useState(null); // { tarefas, bloqueadas, etapaIdDestino }
   const [pendenteAtendimento, setPendenteAtendimento] = useState(null); // tarefas
+  // ETP-19: as tarefas marcadas no diálogo de trocar o responsável, ou null com ele fechado.
+  const [trocandoResponsavel, setTrocandoResponsavel] = useState(null);
 
   // Seleção para mover várias de uma vez (Ctrl+clique ou caixinha no cartão).
   const [selecionadas, setSelecionadas] = useState(() => new Set());
@@ -185,6 +188,18 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
     setPendente(null);
   };
 
+  // ETP-19: o botão "Trocar responsável" abre o diálogo com as marcadas, na ordem do quadro.
+  const abrirTrocaDeResponsavel = () => {
+    setTrocandoResponsavel(tarefas.filter((t) => selecionadas.has(t.id)));
+  };
+
+  // ETP-19 (CA-11): ao confirmar, a página troca uma tarefa depois da outra, e a seleção é limpa.
+  const handleConfirmarTroca = ({ aEnviar, escolhido }) => {
+    onTrocarVarias?.(aEnviar, escolhido);
+    limparSelecao();
+    setTrocandoResponsavel(null);
+  };
+
   const etapaDestino = pendente
     ? colunas.find((c) => (c.id ?? null) === (pendente.etapaIdDestino ?? null)) ?? null
     : null;
@@ -197,10 +212,19 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
             {selecionadas.size === 1 ? '1 tarefa selecionada' : `${selecionadas.size} tarefas selecionadas`}
           </span>
           <span className="text-xs text-gray-500">Arraste uma delas para mover todas juntas.</span>
+          {/* ETP-19: trocar o responsável das marcadas sem mudar a etapa. */}
+          <button
+            type="button"
+            onClick={abrirTrocaDeResponsavel}
+            disabled={isMovendo || isTrocando}
+            className="ml-auto inline-flex items-center gap-1 text-xs font-medium hover:underline disabled:opacity-50"
+          >
+            <UserRoundCog className="h-3.5 w-3.5" /> Trocar responsável
+          </button>
           <button
             type="button"
             onClick={limparSelecao}
-            className="ml-auto inline-flex items-center gap-1 text-xs font-medium hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium hover:underline"
             title="Limpar seleção (Esc)"
           >
             <X className="h-3.5 w-3.5" /> Limpar seleção
@@ -261,6 +285,17 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
         isMovendo={isMovendo}
       />
 
+      <DialogoTrocarResponsavelVarias
+        open={!!trocandoResponsavel}
+        onOpenChange={(v) => { if (!v) setTrocandoResponsavel(null); }}
+        tarefas={trocandoResponsavel ?? []}
+        etapas={etapas}
+        colaboradores={colaboradores}
+        ehAdmin={ehAdmin}
+        colaboradorLogadoId={colaboradorLogadoId}
+        onConfirmar={handleConfirmarTroca}
+        isTrocando={isTrocando}
+      />
 
       <AlertDialog open={!!pendenteAtendimento} onOpenChange={(v) => { if (!v) setPendenteAtendimento(null); }}>
         <AlertDialogContent>

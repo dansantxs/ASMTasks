@@ -15,6 +15,8 @@ import {
 } from '@/app/projetos/kanban/utils/regrasMover';
 import { colaboradoresAtivos } from '@/app/projetos/kanban/utils/opcoesResponsavel';
 import { avisoFinalDeMoverVarias, moverEmSequencia } from '@/app/projetos/kanban/utils/moverVarias';
+import { avisoFinalDaTroca, dialogoDaTroca } from '@/app/projetos/kanban/utils/trocarVarias';
+import { acoesDoHistorico } from '@/app/projetos/kanban/utils/acoesDoHistorico';
 import {
   ID_SEM_RESPONSAVEL,
   alterarFiltros,
@@ -65,6 +67,9 @@ export const REGRAS_DO_FRONTEND = {
   responsaveisEscolhidos,
   moverEmSequencia,
   avisoFinalDeMoverVarias,
+  dialogoDaTroca,
+  avisoFinalDaTroca,
+  acoesDoHistorico,
   filtrosIniciais,
   filtrosPadrao,
   alterarFiltros,
@@ -340,6 +345,106 @@ function abrirDialogo(tarefas, etapaDestino, cadastro, regras) {
       aviso: regras.avisoSuporteVazio(etapaDestino, colaboradores),
     },
   };
+}
+
+/**
+ * ETP-19: o diálogo de trocar o responsável das marcadas (DialogoTrocarResponsavelVarias) aberto por
+ * quando.por com quando.tarefas (na ordem do quadro), com os colaboradores que o quadro passa (os
+ * ativos), quando.responsavel escolhido no seletor (ausente = o seletor como abre, vazio) e
+ * quando.mostrarTodosSetores (a caixinha). Chama dialogoDaTroca (trocarVarias.js), a mesma função do
+ * componente. O caso não pode escolher alguém que o seletor não oferece.
+ */
+function dialogoDaTrocaNoCaso(caso, cadastro, regras) {
+  const { por, mostrarTodosSetores = false } = caso.quando;
+  if (!por) throw new Error(`quando.por é obrigatório em ${caso.quando.acao}.`);
+  const pessoa = exigirColaborador(cadastro, por);
+  const tarefas = pacoteDoServidor(caso, cadastro, []);
+  if (tarefas.length === 0) throw new Error('O diálogo de trocar o responsável não abre sem tarefas marcadas (quando.tarefas).');
+  const colaboradores = regras.colaboradoresAtivos(Object.values(cadastro.colaboradores));
+  const escolhidoId = 'responsavel' in caso.quando ? idDoColaborador(cadastro, caso.quando.responsavel, 'quando.responsavel') : null;
+  const dialogo = regras.dialogoDaTroca(
+    {
+      tarefas,
+      ehAdmin: pessoa.ehAdministrador,
+      colaboradorLogadoId: pessoa.id,
+      etapas: Object.values(cadastro.etapas),
+      colaboradores,
+      escolhidoId,
+      mostrarTodosSetores,
+    },
+    regras.motivoParaNaoMover,
+  );
+  if (escolhidoId != null && dialogo.escolhidoId !== escolhidoId) {
+    throw new Error(`quando.responsavel cita "${caso.quando.responsavel}", que o seletor não oferece: não há quem escolher.`);
+  }
+  const chave = (tarefa) => cadastro.chaveDaTarefa[tarefa.id];
+  return {
+    dialogo,
+    escolhido: escolhidoId == null ? null : colaboradores.find((c) => c.id === escolhidoId),
+    resultado: {
+      tarefas: tarefas.map(chave),
+      riscadas: dialogo.riscadas.map(({ tarefa, motivo }) => ({ tarefa: chave(tarefa), motivo })),
+      responsavel: chaveDoColaborador(cadastro, dialogo.escolhidoId),
+      opcoes: dialogo.seletor.opcoes.filter((o) => o.value !== '').map((o) => chaveDoColaborador(cadastro, Number(o.value))),
+      semResponsavel: dialogo.seletor.opcoes.some((o) => o.value === ''),
+      mostrarTodosSetores: dialogo.seletor.mostrarTodosSetores,
+      podeMostrarTodosSetores: dialogo.seletor.podeMostrarTodosSetores,
+      aviso: dialogo.seletor.aviso,
+      confirmarHabilitado: dialogo.confirmarHabilitado,
+    },
+  };
+}
+
+// Instante dado aos eventos de uma tarefa na linha do tempo do trocarVarias: a troca de uma tarefa
+// grava o P e o A no mesmo instante (ProjetosController.TrocarColaborador, `agora`; os casos do
+// trocarResponsavel do M01 conferem historicoNoMesmoInstante).
+const INSTANTE_DA_TROCA = '2026-12-24T10:00:00';
+
+/**
+ * ETP-19, ETP-17: a linha do tempo do detalhe da tarefa (acoesDoHistorico, a mesma função do
+ * DialogoVisualizarTarefa) com os eventos que o servidor devolve depois do lote (entao.servidor.historicos,
+ * conferidos pelo backend), cada um com o nome do colaborador e de quem fez, como a API os devolve.
+ * Devolve { <chave>: [frase] }, da ação mais recente para a mais antiga.
+ */
+function linhaDoTempoDoCaso(caso, cadastro, regras) {
+  const historicos = caso.entao?.servidor?.historicos;
+  if (historicos === undefined) {
+    if ('linhaDoTempo' in (caso.entao ?? {})) {
+      throw new Error('entao.linhaDoTempo usa entao.servidor.historicos (os eventos que a API devolve depois do lote), que o caso não declara.');
+    }
+    return {};
+  }
+  const colaborador = (chave) => {
+    if (chave == null) return null;
+    const col = cadastro.colaboradores[chave];
+    if (!col) throw new Error(`entao.servidor.historicos cita o colaborador "${chave}", que não está no cadastro.`);
+    return col;
+  };
+  let id = 0;
+  return Object.fromEntries(
+    Object.entries(historicos).map(([chaveTarefa, eventos]) => {
+      exigirTarefa(cadastro, chaveTarefa);
+      const daApi = eventos.map((evento) => {
+        const col = colaborador(evento.colaborador);
+        const quem = colaborador(evento.realizadoPor);
+        const etapa = evento.etapa == null ? null : cadastro.etapas[evento.etapa];
+        id += 1;
+        return {
+          id,
+          tipo: evento.tipo,
+          colaboradorId: col?.id ?? null,
+          colaboradorNome: col?.nome ?? null,
+          etapaId: etapa?.id ?? null,
+          etapaNome: etapa?.nome ?? null,
+          observacao: evento.observacao ?? null,
+          realizadoPorColaboradorId: quem?.id ?? null,
+          realizadoPorColaboradorNome: quem?.nome ?? null,
+          dataHoraAcao: INSTANTE_DA_TROCA,
+        };
+      });
+      return [chaveTarefa, regras.acoesDoHistorico(daApi).map((acao) => acao.frase)];
+    }),
+  );
 }
 
 /** Data local sem fuso ('2026-11-05T10:00:00'), como o caso a escreve; null fica null. */
@@ -845,6 +950,44 @@ const ACOES = {
       enviadas,
       movidas: movidas.map(({ tarefa }) => chave(tarefa)),
       aviso,
+    };
+  },
+
+  // ETP-19 (com ETP-03, ETP-04, ETP-07 e ETP-08): o diálogo de trocar o responsável das marcadas, ao
+  // abrir ou depois de escolher quando.responsavel (dialogoDaTrocaNoCaso).
+  abrirDialogoTrocarVarias(caso, cadastro, regras) {
+    return dialogoDaTrocaNoCaso(caso, cadastro, regras).resultado;
+  },
+
+  // ETP-19: escolher quando.responsavel no diálogo e confirmar. Como a página (handleTrocarVarias):
+  // moverEmSequencia com as tarefas de `aEnviar` (sem as riscadas e sem as que já estão com o
+  // escolhido), um pedido de troca por tarefa, e avisoFinalDaTroca. O pedido é falso: anota o que seria
+  // enviado e recusa as tarefas de quando.recusadas, com a mensagem de cada uma, como o servidor
+  // recusaria. Com o confirmar desabilitado nada é enviado. 'linhaDoTempo' sai de
+  // entao.servidor.historicos (linhaDoTempoDoCaso).
+  async trocarVarias(caso, cadastro, regras) {
+    if (!('responsavel' in caso.quando) || caso.quando.responsavel == null) {
+      throw new Error('quando.responsavel (o escolhido no seletor) é obrigatório em trocarVarias: no lote não há "Sem responsável".');
+    }
+    const { recusadas = {} } = caso.quando;
+    const { dialogo, escolhido, resultado } = dialogoDaTrocaNoCaso(caso, cadastro, regras);
+    const chave = (tarefa) => cadastro.chaveDaTarefa[tarefa.id];
+    const linhaDoTempo = linhaDoTempoDoCaso(caso, cadastro, regras);
+    if (!dialogo.confirmarHabilitado) {
+      return { dialogo: resultado, enviadas: [], trocadas: [], aviso: null, linhaDoTempo };
+    }
+
+    const enviadas = [];
+    const { movidas, falhas } = await regras.moverEmSequencia(dialogo.aEnviar, async (tarefa) => {
+      enviadas.push({ tarefa: chave(tarefa), responsavel: chaveDoColaborador(cadastro, escolhido.id) });
+      if (chave(tarefa) in recusadas) throw new Error(recusadas[chave(tarefa)]);
+    });
+    return {
+      dialogo: resultado,
+      enviadas,
+      trocadas: movidas.map(chave),
+      aviso: regras.avisoFinalDaTroca({ total: dialogo.aEnviar.length, falhas, nomeEscolhido: escolhido.nome }),
+      linhaDoTempo,
     };
   },
 };

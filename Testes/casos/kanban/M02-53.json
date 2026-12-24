@@ -1,0 +1,73 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Cada histórico tem exatamente um evento novo (a lista é conferida pelo tamanho): o A, sem E e sem F.",
+  "cenario": "M02-53",
+  "regras": [
+    "ETP-19",
+    "ETP-17"
+  ],
+  "descricao": "Duas tarefas de Ana na Elaboração passam para Caio com um A cada e sem mudar de etapa",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "caio"
+  },
+  "entao": {
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "caio"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "caio"
+      }
+    ],
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "cronometroAberto": false
+      },
+      "t2": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "cronometroAberto": false
+      }
+    },
+    "historicos": {
+      "t1": [
+        {
+          "tipo": "A",
+          "colaborador": "caio",
+          "realizadoPor": "adm"
+        }
+      ],
+      "t2": [
+        {
+          "tipo": "A",
+          "colaborador": "caio",
+          "realizadoPor": "adm"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O aviso final conta só a enviada (1), sem falha para as duas que já eram de Ana.",
+  "cenario": "M02-41",
+  "regras": [
+    "ETP-19"
+  ],
+  "descricao": "As tarefas que já são de Ana são ignoradas e só a de Caio passa para Ana",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "responsavel": "ana"
+  },
+  "entao": {
+    "dialogo": {
+      "riscadas": [],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t3",
+        "responsavel": "ana"
+      }
+    ],
+    "trocadas": [
+      "t3"
+    ],
+    "aviso": {
+      "tipo": "sucesso",
+      "texto": "1 tarefa passou para Ana."
+    },
+    "tarefas": {
+      "t1": {
+        "responsavel": "ana"
+      },
+      "t2": {
+        "responsavel": "ana"
+      },
+      "t3": {
+        "responsavel": "ana"
+      }
+    },
+    "historicos": {
+      "t1": [],
+      "t2": [],
+      "t3": [
+        {
+          "tipo": "A",
+          "colaborador": "ana",
+          "realizadoPor": "adm"
+        }
+      ]
+    }
+  }
+}

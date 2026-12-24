@@ -1,0 +1,55 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O P não tem colaborador nem etapa conferidos (decisão P2; issue #42).",
+  "cenario": "M02-54",
+  "regras": [
+    "ETP-19",
+    "ETP-17"
+  ],
+  "descricao": "No lote a tarefa com o cronômetro aberto fecha o cronômetro e grava o P antes do A",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1"
+    ],
+    "responsavel": "caio"
+  },
+  "entao": {
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "caio"
+      }
+    ],
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "cronometroAberto": false
+      }
+    },
+    "historicos": {
+      "t1": [
+        {
+          "tipo": "P",
+          "observacao": "Troca de colaborador"
+        },
+        {
+          "tipo": "A",
+          "colaborador": "caio"
+        }
+      ]
+    }
+  }
+}

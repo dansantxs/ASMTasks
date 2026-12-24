@@ -1,0 +1,39 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "As duas tarefas são do Desenvolvimento: o seletor mostra o setor delas (ETP-08), sem a opção \"Sem responsável\" que o diálogo de mover tem.",
+  "cenario": "M02-35",
+  "regras": [
+    "ETP-19",
+    "ETP-08"
+  ],
+  "descricao": "O seletor do lote não tem a opção Sem responsável",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ]
+  },
+  "entao": {
+    "opcoes": [
+      "ana",
+      "caio"
+    ],
+    "semResponsavel": false
+  }
+}
