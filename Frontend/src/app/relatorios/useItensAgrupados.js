@@ -4,8 +4,8 @@ import { useMemo } from 'react';
 import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../utils/situacaoTarefa';
 
 /**
- * Monta os itens agrupados que o Relatório de Comissão e os de Histórico mostram: um bloco por
- * tarefa/atendimento, com as passagens por etapa dentro dele.
+ * Monta os itens agrupados que os relatórios de Histórico mostram: um bloco por tarefa/atendimento,
+ * com as passagens por etapa dentro dele.
  *
  * Isto NÃO é uma lista de eventos. O histórico guarda eventos soltos; aqui eles viram a história
  * da tarefa — e por isso aparecem linhas que não existem no banco: o lançamento ("Atendimento"),
@@ -15,8 +15,10 @@ import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../utils/situacaoTarefa'
  * a mostrar a mesma coisa: duas cópias desta lógica divergiriam, e foi assim que nasceram bugs
  * como o "Reservado" saindo no nome errado num relatório e certo no outro.
  *
- * O servidor já tem a tradução dela (Backend/API/Regras/MontagemDeItens.cs, M03c); esta sai quando as
- * telas passarem a receber os itens prontos (M03d e M03f). Até lá, mudou uma, mude a outra.
+ * O Relatório de Comissão recebe os itens prontos da tradução dela no servidor
+ * (Backend/API/Regras/MontagemDeItens.cs); esta sai quando os Históricos também os receberem (M03f). Até
+ * lá, mudou uma, mude a outra. A diferença é a volta ao Atendimento, que no servidor não dá crédito
+ * (M03-09, decisão P4 do M03) e aqui ainda pode aparecer na linha "Sem passagem pela elaboração".
  */
 
 // A etapa "de desenvolvimento" de uma tarefa é identificada pelo NOME da etapa cadastrada. Ela
@@ -52,15 +54,6 @@ const MINUTOS_POR_UNIDADE = { D: 1440, H: 60, M: 1 };
 
 export const previstoEmMinutos = (valor, unidade) =>
   valor ? valor * (MINUTOS_POR_UNIDADE[unidade] ?? 60) : 0;
-
-// Total de horas do Resumo da Comissão. Diferente de formatarMinutos, não vira dias: "30h"
-// de trabalho não são "1d 6h", e quem confere a comissão lê em horas.
-export function formatarHoras(minutos) {
-  const total = Math.max(0, Math.round(minutos ?? 0));
-  const horas = Math.floor(total / 60);
-  const restoMin = total % 60;
-  return restoMin ? `${horas}h ${String(restoMin).padStart(2, '0')}min` : `${horas}h`;
-}
 
 // Atendimento não tem cronômetro: as horas dele são as agendadas, do início ao fim marcados.
 // Sem horário de fim (ou com fim antes do início), zero.

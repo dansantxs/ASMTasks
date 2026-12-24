@@ -5,16 +5,14 @@ namespace API.Regras
 {
     /// <summary>
     /// O Relatório de Comissão: o filtro de colaborador, as seções da Detalhada e o Resumo, sobre os itens de
-    /// MontagemDeItens. Função pura (ADR 0003, item 1; design do M03, D1 e D2). É a tradução de
-    /// filtrarPorColaborador, montarSecoes, montarResumo, totaisDoResumo e temposDoItem
-    /// (Frontend/src/app/relatorios/comissao/regrasComissao.js), que a tela ainda usa: até ela trocar (M03d),
-    /// mudou uma, mude a outra.
+    /// MontagemDeItens. Função pura (ADR 0003, item 1; design do M03, D1 e D2).
+    /// A tela (Frontend/src/app/relatorios/comissao) só exibe e exporta o que sai daqui.
     /// </summary>
     public static class RelatorioDeComissao
     {
         /// <summary>
         /// Ordem alfabética do português, sem diferenciar maiúsculas nem acentos, como o localeCompare('pt-BR',
-        /// { sensitivity: 'base' }) da tela.
+        /// { sensitivity: 'base' }) do navegador.
         /// </summary>
         private static readonly StringComparer _ordemAlfabetica = StringComparer.Create(
             CultureInfo.GetCultureInfo("pt-BR"), CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace);

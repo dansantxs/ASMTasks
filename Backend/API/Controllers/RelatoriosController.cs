@@ -17,9 +17,20 @@ namespace API.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [Produces("application/json")]
-    public class RelatoriosController(DBContext dbContext, ILogger<RelatoriosController> logger) : ControllerBase
+    public class RelatoriosController(DBContext dbContext, IRelogio relogio, ILogger<RelatoriosController> logger) : ControllerBase
     {
         private static readonly ProjetosDAO _projetosDAO = new();
+
+        /// <summary>
+        /// O período em que o Relatório de Comissão abre: o último mês fechado (COM-01).
+        /// </summary>
+        [HttpGet("comissao/periodo-padrao")]
+        [ProducesResponseType(typeof(PeriodoPadraoResponse), StatusCodes.Status200OK)]
+        public IActionResult ObterPeriodoPadraoDaComissao()
+        {
+            var (inicio, fim) = PeriodoPadrao.DaComissao(relogio.Hoje);
+            return Ok(new PeriodoPadraoResponse { Inicio = inicio, Fim = fim });
+        }
 
         /// <summary>
         /// O Relatório de Comissão pronto: as seções da visão Detalhada e o Resumo (specs/dominio/comissao.md).
@@ -35,18 +46,20 @@ namespace API.Controllers
             {
                 var opcoes = OpcoesDaComissao.Ler(pedido);
 
-                // Primeiro a lista de atendimentos: a leitura dela conclui os agendamentos vencidos, e as
-                // conclusões que ela grava têm de entrar na consulta seguinte.
-                var atendimentos = await Atendimento.ObterTodosAsync(dbContext);
+                // Primeiro os agendamentos vencidos: a conclusão que o sistema grava neles tem de entrar nas
+                // consultas seguintes.
+                await Atendimento.ConcluirVencidosAsync(dbContext);
 
                 // COM-02, COM-04: período e cliente escolhem as tarefas e as conclusões. Colaborador e tipo não
-                // restringem a busca: o crédito depende de todas as reatribuições da tarefa. O fim é inclusivo até
-                // o segundo exato, como na tela; a decisão P5 faz o último segundo entrar inteiro no M03d (M03-11).
+                // restringem a busca: o crédito depende de todas as reatribuições da tarefa. O último segundo
+                // do período entra inteiro (M03-11, decisão P5 do M03).
                 var conclusoes = await Atendimento.ObterHistoricoStatusRelatorioAsync(
-                    dbContext, opcoes.DataInicio, opcoes.DataFim, tipo: 'C', clienteId: opcoes.ClienteId);
+                    dbContext, opcoes.DataInicio, antesDe: opcoes.AntesDe, tipo: 'C', clienteId: opcoes.ClienteId);
+                var atendimentos = await Atendimento.ObterDasConclusoesAsync(
+                    dbContext, opcoes.DataInicio, opcoes.AntesDe, opcoes.ClienteId);
                 var (eventos, _) = await _projetosDAO.ObterRelatorioHistoricoAsync(
                     dbContext, tipo: null, colaboradorId: null, projetoId: null, clienteId: opcoes.ClienteId, etapaId: null,
-                    opcoes.DataInicio, opcoes.DataFim, historicoCompleto: true);
+                    opcoes.DataInicio, dataFim: null, historicoCompleto: true, antesDe: opcoes.AntesDe);
 
                 var colaboradores = await Colaborador.ObterTodosAsync(dbContext);
                 var etapas = await Etapa.ObterTodosAsync(dbContext);

@@ -82,8 +82,7 @@ namespace API.Testes
                     { "etapa": "Atendimento" }, { "etapa": "Elaboração" }, { "etapa": "Concluído" } ] } } }
                 """);
 
-            // Comportamento de hoje; a decisão P4 muda o crédito para caio no M03d (M03-09).
-            yield return Ramo("COM-11 · M03-01 · a volta ao Atendimento com responsável ainda dá crédito, como na tela",
+            yield return Ramo("COM-11 · M03-09 · a volta ao Atendimento com responsável não dá crédito, e a linha dela continua no item",
                 """
                 { "tarefas": { "t1": { "historico": [
                     { "tipo": "A", "colaborador": "caio", "dataHora": "2026-11-01T09:00:00" },
@@ -95,11 +94,42 @@ namespace API.Testes
                 """,
                 """{}""",
                 """
-                { "itens": { "t1": { "desenvolvedor": "bia", "linhas": [
+                { "itens": { "t1": { "desenvolvedor": "caio", "linhas": [
                     { "etapa": "Atendimento" }, { "etapa": "Análise", "colaborador": "caio" },
-                    { "etapa": "Elaboração", "colaborador": "bia", "observacao": "Sem passagem pela elaboração — creditado pela etapa —" },
+                    { "etapa": "Elaboração", "colaborador": "caio", "observacao": "Sem passagem pela elaboração — creditado pela etapa Análise" },
                     { "etapa": "Concluído", "colaborador": "beto" }, { "etapa": "—", "colaborador": "bia" } ] } } }
                 """);
+
+            // Passo 2 de COM-11 (a passagem mais recente, mesmo que final): a final sem responsável não vira
+            // passagem, e a volta ao Atendimento, mais recente, também não pode ser escolhida.
+            yield return Ramo("COM-11 · M03-09 · no segundo passo a volta ao Atendimento, mais recente, é pulada",
+                """
+                { "tarefas": { "t1": { "historico": [
+                    { "tipo": "E", "etapa": "concluido", "dataHora": "2026-11-01T09:00:00" },
+                    { "tipo": "A", "colaborador": "caio", "dataHora": "2026-11-01T09:00:00" },
+                    { "tipo": "E", "colaborador": "caio", "dataHora": "2026-11-02T09:00:00" },
+                    { "tipo": "A", "colaborador": "bia", "dataHora": "2026-11-02T09:00:00" },
+                    { "tipo": "E", "colaborador": "bia", "etapa": "concluido", "dataHora": "2026-11-03T09:00:00" },
+                    { "tipo": "A", "dataHora": "2026-11-03T09:00:00" } ] } } }
+                """,
+                """{}""",
+                """
+                { "itens": { "t1": { "desenvolvedor": "caio", "linhas": [
+                    { "etapa": "Atendimento" },
+                    { "etapa": "Elaboração", "colaborador": "caio", "observacao": "Sem passagem pela elaboração — creditado pela etapa Concluído" },
+                    { "etapa": "Concluído", "colaborador": "caio" }, { "etapa": "—", "colaborador": "bia" } ] } } }
+                """);
+
+            yield return Ramo("COM-05, COM-11 · M03-09 · a tarefa em que só o Atendimento teve responsável sai do relatório",
+                """
+                { "tarefas": { "t1": { "historico": [
+                    { "tipo": "A", "colaborador": "bia", "dataHora": "2026-11-02T09:00:00" },
+                    { "tipo": "E", "dataHora": "2026-11-02T09:00:00" },
+                    { "tipo": "E", "colaborador": "bia", "etapa": "concluido", "dataHora": "2026-11-03T09:00:00" },
+                    { "tipo": "A", "dataHora": "2026-11-03T09:00:00" } ] } } }
+                """,
+                """{}""",
+                """{ "entram": [], "secoes": [], "resumo": { "linhas": [], "total": { "total": 0, "minutos": 0 } } }""");
 
             yield return Ramo("COM-06, COM-08 · M03-01 · o Reservado e a volta ao Atendimento não se fundem por não terem etapa",
                 """
@@ -326,7 +356,7 @@ namespace API.Testes
             Assert.True(diferencas.Count == 0, $"{string.Join("\n", diferencas)}\nobtido: {obtido.ToJsonString()}");
         }
 
-        // Campos da resposta que os casos não olham (o executor não os traz), e que a tela vai exibir no M03d.
+        // Campos da resposta que os casos não olham (o executor não os traz), e que a tela exibe e exporta (M03-05).
 
         [Fact(DisplayName = "COM-07, COM-09, COM-19 · M03-01 · a resposta traz nomes, projeto, título, descrição e data de conclusão")]
         public void CamposDeExibicao()

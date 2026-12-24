@@ -1,6 +1,7 @@
 using API.DB;
 using API.DB.DAOs;
 using API.Models;
+using API.Regras;
 using API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -159,6 +160,7 @@ builder.Services
 
 DBContext dbContext = new DBContext();
 builder.Services.AddSingleton(dbContext);
+builder.Services.AddSingleton<IRelogio, RelogioDoSistema>();
 
 builder.Services.AddScoped<EtapasDAO>();
 builder.Services.AddScoped<PrioridadesDAO>();

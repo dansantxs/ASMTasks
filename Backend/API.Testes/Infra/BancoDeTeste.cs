@@ -66,9 +66,10 @@ namespace API.Testes.Infra
                 await _container.DisposeAsync();
         }
 
-        /// <summary>Apaga os dados deixados pelo caso anterior (M01-04). Chamado antes de cada teste de banco.</summary>
+        /// <summary>Apaga os dados e solta o relógio do caso anterior (M01-04). Chamado antes de cada teste de banco.</summary>
         public async Task ZerarAsync()
         {
+            Api.Relogio.Fixar(null);
             await using var con = await AbrirConexaoAsync();
             await _respawner!.ResetAsync(con);
         }

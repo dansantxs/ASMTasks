@@ -24,6 +24,12 @@ namespace API.Regras
         private const int PrimeiroAno = 1753;
 
         /// <summary>
+        /// O limite exclusivo da consulta: um segundo depois de <c>DataFim</c>, para o último segundo do período
+        /// entrar inteiro (COM-02; M03-11, decisão P5 do M03). Null = sem limite, também no fim do calendário.
+        /// </summary>
+        public DateTime? AntesDe => DataFim is { } fim && fim < DateTime.MaxValue.AddSeconds(-1) ? fim.AddSeconds(1) : null;
+
+        /// <summary>
         /// Lê os parâmetros da URL. Em branco vale o padrão da tela; valor inválido lança
         /// ValidationException com a mensagem que o controller devolve com 400.
         /// </summary>

@@ -6,7 +6,7 @@ namespace API.Regras
     /// <summary>
     /// O que o relatório lê do banco. <c>Eventos</c>: o histórico completo das tarefas com movimento no período,
     /// até o fim dele, do mais recente para o mais antigo (COM-02). <c>EventosDeAtendimento</c>: as conclusões
-    /// do período, na mesma ordem. <c>Atendimentos</c> e <c>Colaboradores</c>: todos, sem filtro.
+    /// do período, na mesma ordem. <c>Atendimentos</c>: os dessas conclusões. <c>Colaboradores</c>: todos.
     /// </summary>
     public sealed record DadosDoRelatorio(
         IEnumerable<TarefaHistoricoRelatorioResponse> Eventos,
@@ -68,8 +68,9 @@ namespace API.Regras
     /// passagens por etapa e quem recebe o crédito. Função pura (ADR 0003, item 1; design do M03, D1). Aparecem
     /// linhas que não existem no banco: o lançamento ("Atendimento"), o "Reservado" e a elaboração deduzida.
     ///
-    /// É a tradução de montarItensAgrupados (Frontend/src/app/relatorios/useItensAgrupados.js), que as telas
-    /// ainda usam: até ela sair (M03f), mudou uma, mude a outra. As ordenações são estáveis (OrderBy) porque o
+    /// É a tradução de montarItensAgrupados (Frontend/src/app/relatorios/useItensAgrupados.js), que os Históricos
+    /// ainda usam: até ela sair (M03f), mudou uma, mude a outra. A diferença é a volta ao Atendimento, que lá
+    /// ainda dá crédito (M03-09, decisão P4 do M03). As ordenações são estáveis (OrderBy) porque o
     /// empate de horário é comum, e a ordem dos eventos recebidos decide.
     /// </summary>
     public static class MontagemDeItens
@@ -225,11 +226,10 @@ namespace API.Regras
             var elaboracao = passagens.LastOrDefault(l => EhEtapaElaboracao(l.EtapaNome) && l.ColaboradorId != null);
 
             // COM-11: sem elaboração, quem fez a passagem mais recente que não é a final e, por último, a mais
-            // recente de todas. Hoje a volta ao Atendimento com responsável (EtapaId null) também credita, como
-            // na tela; a decisão P4 a tira desta escolha no M03d (M03-09), e a linha continua no item.
+            // recente de todas. COM-13: quem só testou ou concluiu só recebe por aqui.
             var referencia = elaboracao
-                ?? passagens.LastOrDefault(l => l.EtapaId != fluxo.EtapaFinalId && l.ColaboradorId != null)
-                ?? passagens.LastOrDefault(l => l.ColaboradorId != null);
+                ?? passagens.LastOrDefault(l => l.EtapaId != fluxo.EtapaFinalId && PodeDarCredito(l))
+                ?? passagens.LastOrDefault(PodeDarCredito);
 
             // COM-14: quem fez a última passagem pelo teste (flag do cadastro).
             var teste = passagens.LastOrDefault(l => fluxo.EhEtapaTeste(l.EtapaId));
@@ -268,6 +268,14 @@ namespace API.Regras
                 TesteRealizadoMin = tarefa.MinutosTeste ?? 0
             };
         }
+
+        /// <summary>
+        /// COM-11: a passagem tem colaborador e é por uma etapa. A volta ao Atendimento (EtapaId null) não é: não
+        /// dá crédito, e a linha dela continua no item (M03-09, decisão P4 do M03). O Reservado também não tem
+        /// EtapaId, mas é a passagem pela elaboração.
+        /// </summary>
+        private static bool PodeDarCredito(LinhaDoItem linha) =>
+            linha.ColaboradorId != null && (linha.EtapaId != null || linha.EtapaNome == EtapaReservado);
 
         private static Credito? CreditoDaLinha(LinhaDoItem? linha) =>
             linha?.ColaboradorId is { } id ? new Credito(id, linha.ColaboradorNome) : null;

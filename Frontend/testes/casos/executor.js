@@ -38,16 +38,8 @@ import {
 } from '@/app/projetos/kanban/utils/resumoKanban';
 import { faixasDaColuna } from '@/utils/situacaoTarefa';
 import { montarItensAgrupados } from '@/app/relatorios/useItensAgrupados';
-import {
-  filtrarPorColaborador,
-  montarResumo,
-  montarSecoes,
-  periodoPadrao,
-  temposDoItem,
-  toIsoEndOfDay,
-  toIsoStartOfDay,
-  totaisDoResumo,
-} from '@/app/relatorios/comissao/regrasComissao';
+import { planilhaDoExcel, tabelaDoPdf, todasColunas } from '@/app/relatorios/comissao/apresentacaoComissao';
+import { toIsoEndOfDay, toIsoStartOfDay } from '@/app/relatorios/comissao/regrasComissao';
 import { montarCadastro } from './montador';
 import { expandirRecorte, montarEntradasDoRelatorio } from './montadorDoRelatorio';
 import { serializarGrupos } from '../referencias/serializar';
@@ -86,21 +78,19 @@ export const REGRAS_DO_FRONTEND = {
   painelResumoInicial,
   gravarPainelResumo,
   montarItensAgrupados,
-  periodoPadrao,
   toIsoStartOfDay,
   toIsoEndOfDay,
-  filtrarPorColaborador,
-  montarSecoes,
-  montarResumo,
-  totaisDoResumo,
-  temposDoItem,
+  tabelaDoPdf,
+  planilhaDoExcel,
 };
 
 // Partes conferidas por igualdade completa, e não por subconjunto: a saída de referência dos
-// Históricos (M01-103, M01-104), que tem de sair igual à guardada antes da extração.
+// Históricos (M01-103, M01-104), que tem de sair igual à guardada antes da extração, e a das
+// exportações da Comissão (M03-05), guardada com o cálculo antigo da tela.
 const PARTES_POR_IGUALDADE = {
   montarHistoricoTarefas: ['saida'],
   montarHistoricoAtendimentos: ['saida'],
+  exportarComissao: ['exportacoes'],
 };
 
 const exigirColaborador = (cadastro, chave) => {
@@ -462,50 +452,6 @@ function linhaDoTempoDoCaso(caso, cadastro, regras) {
   );
 }
 
-/** Data local sem fuso ('2026-11-05T10:00:00'), como o caso a escreve; null fica null. */
-const dataLocal = (valor) => {
-  if (valor == null) return null;
-  const d = valor instanceof Date ? valor : new Date(valor);
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-};
-
-/** Chave do item do relatório: a da tarefa ou a do atendimento ('atendimento-<id>'). */
-function chaveDoItem(cadastro, grupo) {
-  if (grupo.itemTipo === 'atendimento') {
-    const id = Number(String(grupo.tarefaId).replace('atendimento-', ''));
-    return Object.keys(cadastro.ids.atendimentos).find((chave) => cadastro.ids.atendimentos[chave] === id) ?? `#${grupo.tarefaId}`;
-  }
-  return cadastro.chaveDaTarefa[grupo.tarefaId] ?? `#${grupo.tarefaId}`;
-}
-
-/**
- * Um item do relatório com as chaves do caso (formato da parte 'itens' em caso.schema.json). 'tempos'
- * é a linha de tempos que a visão Detalhada mostra (regrasComissao.temposDoItem, COM-09).
- */
-function itemDoCaso(cadastro, grupo, regras) {
-  const colaborador = (id) => chaveDoColaborador(cadastro, id);
-  return {
-    tipo: grupo.itemTipo,
-    // O nome do cliente como a tela o mostra, conforme a configuração "Exibição do nome do cliente".
-    cliente: grupo.clienteNome,
-    desenvolvedor: colaborador(grupo.desenvolvedorId),
-    aprovador: colaborador(grupo.aprovadorId),
-    linhas: grupo.itens.map((linha) => ({
-      etapa: linha.etapaNome,
-      colaborador: colaborador(linha.colaboradorId),
-      data: dataLocal(linha.rawDataHoraAcao),
-      observacao: linha.observacao?.trim() ? linha.observacao : null,
-    })),
-    previsto: { execucao: grupo.execucaoPrevistaMin, teste: grupo.testePrevistoMin },
-    realizado: { execucao: grupo.execucaoRealizadaMin, teste: grupo.testeRealizadoMin },
-    duracaoAgendada: grupo.duracaoAgendadaMin ?? 0,
-    tempos: regras.temposDoItem(grupo),
-  };
-}
-
-const TIPOS_DO_RELATORIO = ['todos', 'tarefa', 'atendimento', 'teste'];
-
 /** O Histórico (de Tarefas ou de Atendimentos) montado com as opções da tela; a saída serializada. */
 function montarHistorico(caso, cadastro, regras, opcoesDaTela) {
   const recorte = expandirRecorte(cadastro.efetivo, caso.quando.servidor ?? {});
@@ -516,88 +462,6 @@ function montarHistorico(caso, cadastro, regras, opcoesDaTela) {
     somenteConcluidas: false,
   });
   return { saida: serializarGrupos(grupos) };
-}
-
-// Opções da tela que quando.variacoes pode trocar (gerarComissao). Nenhuma muda o que o servidor
-// devolve (COM-02: tipo e colaborador não restringem a busca), então o recorte é o mesmo em todas.
-const OPCOES_DA_VARIACAO = ['tipo', 'colaborador', 'ordem', 'direcao', 'totalizarPor', 'exibicaoNomeCliente'];
-
-/**
- * COM-02 a COM-21: o Relatório de Comissão gerado com as opções de `quando`, como comissao/page.js o
- * monta: os limites do período enviados ao servidor (toIsoStartOfDay/toIsoEndOfDay), os itens de
- * montarItensAgrupados com o recorte da comissão (só o que chegou na etapa final), o filtro de
- * colaborador, as seções e o Resumo de regrasComissao.js. O que o servidor devolve (quais tarefas e
- * eventos, se a elaboração já tinha começado em cada evento, os tempos realizados, quais conclusões de
- * atendimento) vem de entao.servidor (D8), conferido pelo backend; sem ele, o recorte implícito.
- */
-function relatorioDaComissao(caso, quando, cadastro, regras) {
-  const {
-    periodo,
-    tipo = 'todos',
-    colaborador = null,
-    ordem = 'cliente',
-    direcao = 'asc',
-    totalizarPor = 'elaboracao',
-    exibicaoNomeCliente = 'razaoSocial',
-  } = quando;
-  if (!periodo?.inicio || !periodo?.fim) throw new Error('quando.periodo { inicio, fim } é obrigatório em gerarComissao.');
-  if (!TIPOS_DO_RELATORIO.includes(tipo)) throw new Error(`quando.tipo "${tipo}" não é um dos tipos do relatório.`);
-
-  const pedido = { dataInicio: regras.toIsoStartOfDay(periodo.inicio), dataFim: regras.toIsoEndOfDay(periodo.fim) };
-  const recorte = expandirRecorte(cadastro.efetivo, caso.entao?.servidor ?? {});
-  const entradas = montarEntradasDoRelatorio(cadastro, recorte, { tiposDeAtendimento: ['C'] });
-
-  const base = regras.montarItensAgrupados({
-    ...entradas,
-    exibicaoNomeCliente,
-    somenteConcluidas: true,
-    inicioPeriodo: pedido.dataInicio,
-    tipoItem: tipo,
-  });
-  const colaboradorIdFiltro = idDoColaborador(cadastro, colaborador, 'quando.colaborador');
-  const gruposVisiveis = regras.filtrarPorColaborador(base.grupos, colaboradorIdFiltro);
-  const secoes = regras.montarSecoes({
-    gruposVisiveis,
-    creditoDoGrupo: base.creditoDoGrupo,
-    colaboradorNomePorId: base.colaboradorNomePorId,
-    sortConfig: { ordem, direction: direcao },
-  });
-  const resumo = regras.montarResumo({
-    grupos: base.grupos,
-    gruposVisiveis,
-    tipoItemBase: base.tipoItemBase,
-    creditoPorTeste: base.creditoPorTeste,
-    colaboradorIdFiltro,
-    totalizarPor,
-  });
-  const totais = regras.totaisDoResumo(resumo);
-
-  const itens = {};
-  for (const grupo of gruposVisiveis) {
-    const chave = chaveDoItem(cadastro, grupo);
-    itens[chave] = itemDoCaso(cadastro, grupo, regras);
-  }
-  return {
-    // COM-02 (issue #52): o texto exatamente como vai ao servidor, sem reinterpretar. Passá-lo por
-    // dataLocal converteria um valor em UTC ('...Z') de volta à hora local e esconderia o desvio.
-    pedido: { dataInicio: pedido.dataInicio, dataFim: pedido.dataFim },
-    entram: gruposVisiveis.map((grupo) => chaveDoItem(cadastro, grupo)).sort(),
-    itens,
-    // COM-19: as chaves na ordem da seção e o número que a tela mostra antes de cada item.
-    secoes: secoes.map((secao) => ({
-      colaborador: chaveDoColaborador(cadastro, secao.colaboradorId),
-      itens: secao.grupos.map((grupo) => chaveDoItem(cadastro, grupo)),
-      numeros: secao.grupos.map((grupo) => grupo.numero),
-    })),
-    resumo: {
-      linhas: resumo.map((linha) => ({
-        colaborador: chaveDoColaborador(cadastro, linha.colaboradorId),
-        total: linha.total,
-        minutos: linha.minutos,
-      })),
-      total: totais,
-    },
-  };
 }
 
 /** Um localStorage falso, em memória, com getItem e setItem (o executor roda em `node`). */
@@ -723,33 +587,32 @@ const ACOES = {
     };
   },
 
-  // COM-01: o relatório aberto em quando.hoje ('AAAA-MM-DD'): o período com que os campos de data
-  // começam, pela mesma função que comissao/page.js chama (regrasComissao.periodoPadrao).
-  abrirComissao(caso, _cadastro, regras) {
-    const { hoje } = caso.quando;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(hoje ?? '')) throw new Error('quando.hoje é obrigatório em abrirComissao (AAAA-MM-DD).');
-    return { periodo: regras.periodoPadrao(new Date(`${hoje}T12:00:00`)) };
+  // COM-02: os limites do período que a tela envia ao servidor, que gera o relatório e confere as outras
+  // partes. O texto vai como sai, sem reinterpretar: convertê-lo para hora local esconderia um valor em
+  // UTC (issue #52).
+  gerarComissao(caso, _cadastro, regras) {
+    const { periodo } = caso.quando;
+    if (!periodo?.inicio || !periodo?.fim) throw new Error('quando.periodo { inicio, fim } é obrigatório em gerarComissao.');
+    return { pedido: { dataInicio: regras.toIsoStartOfDay(periodo.inicio), dataFim: regras.toIsoEndOfDay(periodo.fim) } };
   },
 
-  // COM-02 a COM-21: o Relatório de Comissão gerado (relatorioDaComissao) e, com quando.variacoes,
-  // gerado de novo com cada troca de opção; a parte 'variacoes' traz um resultado por troca, na ordem.
-  gerarComissao(caso, cadastro, regras) {
-    const resultado = relatorioDaComissao(caso, caso.quando, cadastro, regras);
-    const { variacoes } = caso.quando;
-    if (variacoes === undefined) return resultado;
-    if (!Array.isArray(variacoes) || variacoes.length === 0) {
-      throw new Error('quando.variacoes, quando existe, é uma lista com as opções trocadas de cada nova geração.');
-    }
-    // O mesmo relatório gerado de novo com as opções da tela trocadas (ordem, direção, totalizar por,
-    // exibição do nome do cliente, tipo, colaborador). O período não muda: o recorte do servidor é um só.
+  // M03-05: as linhas do PDF e do Excel das duas visões, por geração (o `quando` e cada troca de
+  // quando.variacoes), a partir da resposta do servidor (entao.relatorios, conferida pelo backend).
+  exportarComissao(caso, _cadastro, regras) {
+    const { variacoes = [], ...quando } = caso.quando;
+    const geracoes = [quando, ...variacoes.map((variacao) => ({ ...quando, ...variacao }))];
+    const relatorios = caso.entao.relatorios ?? [];
+    if (relatorios.length !== geracoes.length) throw new Error('entao.relatorios precisa de uma resposta por geração.');
     return {
-      ...resultado,
-      variacoes: variacoes.map((variacao, i) => {
-        const invalidas = Object.keys(variacao ?? {}).filter((chave) => !OPCOES_DA_VARIACAO.includes(chave));
-        if (invalidas.length) {
-          throw new Error(`quando.variacoes[${i}] troca ${invalidas.join(', ')}; só valem ${OPCOES_DA_VARIACAO.join(', ')}.`);
-        }
-        return relatorioDaComissao(caso, { ...caso.quando, ...variacao }, cadastro, regras);
+      exportacoes: geracoes.map(({ tipo = 'todos', totalizarPor = 'elaboracao', colunas = todasColunas.map((c) => c.id) }, i) => {
+        const exportar = (visao) => {
+          const entrada = { relatorio: relatorios[i], opcoes: { tipo, totalizarPor }, visao, colunas };
+          return {
+            pdf: regras.tabelaDoPdf(entrada),
+            excel: regras.planilhaDoExcel({ ...entrada, filtros: 'FILTROS', emissao: 'EMISSAO', rodape: ['Rodapé 1', 'Rodapé 2'] }),
+          };
+        };
+        return { detalhada: exportar('detalhado'), resumo: exportar('resumo') };
       }),
     };
   },

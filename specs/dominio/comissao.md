@@ -153,19 +153,21 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 
 ## Onde está no código
 
-- Tela, filtros e visões: `Frontend/src/app/relatorios/comissao/page.js`, que chama as funções de
-  `Frontend/src/app/relatorios/comissao/regrasComissao.js`: `periodoPadrao` (COM-01),
-  `toIsoStartOfDay` e `toIsoEndOfDay` (os limites de COM-02), `temposDoItem` (a linha de tempos
-  do item, COM-09), `filtrarPorColaborador` (COM-17),
-  `montarSecoes` (COM-19), `montarResumo` e `totaisDoResumo` (COM-20, COM-21)
-- Montagem dos itens e crédito (compartilhado com os relatórios de histórico): a função pura
-  `montarItensAgrupados` em `Frontend/src/app/relatorios/useItensAgrupados.js`; o hook
-  `useItensAgrupados` é um `useMemo` dela
-- Casos de teste: `Testes/casos/comissao/` (um por cenário do M01; o recorte que o servidor devolve
-  vai em `entao.servidor` e é conferido pelo backend) e, para a não regressão dos Históricos que
-  usam a mesma montagem, `Testes/casos/historico/` (saída guardada antes da extração, em
-  `entao.saida`)
-- Busca dos eventos: `GET /projetos/tarefas/relatorio-historico?historicoCompleto=true` →
-  `ProjetosDAO.ObterRelatorioHistoricoAsync`; atendimentos em `AtendimentosDAO`.
+- Cálculo, no servidor, em funções puras de `Backend/API/Regras/` (ADR 0003): `MontagemDeItens` (os
+  itens e o crédito, COM-03 a COM-15), `RelatorioDeComissao` (COM-09 e COM-17 a COM-21),
+  `OpcoesDaComissao` (os parâmetros e o período, COM-02) e `PeriodoPadrao` (COM-01)
+- API: `RelatoriosController`, em `GET api/relatorios/comissao` e
+  `GET api/relatorios/comissao/periodo-padrao`
+- Tela: `Frontend/src/app/relatorios/comissao/`. `page.js` tem os filtros e as visões;
+  `apresentacaoComissao.js`, os textos e as linhas do PDF e do Excel; `regrasComissao.js`, os
+  limites do período no pedido (COM-02)
+- Busca dos eventos: `ProjetosDAO.ObterRelatorioHistoricoAsync` (com `historicoCompleto`) e, nos
+  atendimentos, `AtendimentosDAO.ObterHistoricoStatusRelatorioAsync` e `ObterDasConclusoesAsync`,
+  depois de `ConcluirVencidosAsync`
+- Os relatórios de histórico ainda montam os itens na tela, com `montarItensAgrupados`
+  (`Frontend/src/app/relatorios/useItensAgrupados.js`). Mudou a montagem num lado, mude no outro
+- Casos de teste: `Testes/casos/comissao/` (um por cenário; os eventos que entram na conta vão em
+  `entao.servidor`) e, para a não regressão dos Históricos, `Testes/casos/historico/` (saída
+  guardada antes da extração, em `entao.saida`)
 - A mesma regra de crédito em SQL, para o ranking do Dashboard: `TarefaSql.CreditoElaboracao`.
   Mudou a regra num lado, mude no outro.

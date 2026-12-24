@@ -1,13 +1,11 @@
-// Montador das entradas dos relatórios (Comissão e Históricos) no frontend: a partir do `dado` do
-// caso e do recorte que o servidor devolve (D8, ADR 0002, item 8), monta o que as telas recebem da
-// API: os eventos de GET api/projetos/tarefas/relatorio-historico, os de GET
-// api/atendimentos/historico-acoes, a lista de GET api/atendimentos e os cadastros. O backend grava
-// o mesmo `dado` no banco (Backend/API.Testes/Infra/MontadorDeCadastro.cs) e confere o recorte
-// contra a resposta real (ExecutorDoBackend.RecorteDaComissaoAsync).
+// Montador das entradas dos relatórios de Histórico no frontend: a partir do `dado` do caso e
+// do recorte que o servidor devolve (D8, ADR 0002, item 8), monta o que as telas recebem da API: os
+// eventos de GET api/projetos/tarefas/relatorio-historico, os de GET api/atendimentos/historico-acoes, a
+// lista de GET api/atendimentos e os cadastros. Sai com montarItensAgrupados, no M03f.
 //
-// O recorte NÃO é deduzido aqui: quais tarefas e eventos vêm (COM-02), se a elaboração já tinha
-// sido iniciada em cada evento e os tempos realizados (COM-09) são do servidor e vêm declarados no
-// caso (entao.servidor); sem a declaração vale o recorte implícito de caso.schema.json.
+// O recorte NÃO é deduzido aqui: se a elaboração já tinha sido iniciada em cada evento e os tempos
+// realizados são do servidor e vêm declarados no caso (quando.servidor); sem a declaração vale o recorte
+// implícito de caso.schema.json.
 
 const exigir = (mapa, chave, oQue) => {
   if (!(chave in mapa)) throw new Error(`O caso cita ${oQue} "${chave}", que não está no cadastro.`);
@@ -104,7 +102,7 @@ const ordemDaApi = (a, b) => (a.dataHoraAcao < b.dataHoraAcao ? 1 : a.dataHoraAc
  * Entradas de montarItensAgrupados como as telas as recebem da API, para o recorte já expandido.
  * Ids dos eventos em sequência, na ordem do `dado` (tarefa a tarefa, como o montador do backend grava).
  */
-export function montarEntradasDoRelatorio(cadastro, recorte, { tiposDeAtendimento = null } = {}) {
+export function montarEntradasDoRelatorio(cadastro, recorte) {
   const { efetivo } = cadastro;
 
   // Eventos de tarefa (TarefaHistoricoRelatorioResponse).
@@ -187,13 +185,8 @@ export function montarEntradasDoRelatorio(cadastro, recorte, { tiposDeAtendiment
         .sort((a, b) => a - b),
     });
 
-    const conclusoes = recorte.atendimentos[chave]?.conclusoes;
     (atendimento.historico ?? []).forEach((evento) => {
       idEvento += 1;
-      const vem = tiposDeAtendimento === null
-        ? true
-        : tiposDeAtendimento.includes(evento.tipo) && (conclusoes ?? []).includes(evento.dataHora);
-      if (!vem) return;
       const colaborador = colaboradorOuNulo(cadastro, evento.colaborador, `O histórico de "${chave}"`);
       eventosAtendimento.push({
         id: idEvento,

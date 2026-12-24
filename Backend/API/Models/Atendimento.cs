@@ -177,6 +177,17 @@ namespace API.Models
             return await _atendimentosDAO.ObterTodosAsync(dbContext, dataInicio, dataFim);
         }
 
+        public static async Task ConcluirVencidosAsync(DBContext dbContext)
+        {
+            await _atendimentosDAO.ConcluirVencidosAsync(dbContext);
+        }
+
+        public static async Task<IEnumerable<Atendimento>> ObterDasConclusoesAsync(
+            DBContext dbContext, DateTime? dataInicio, DateTime? antesDe, int? clienteId)
+        {
+            return await _atendimentosDAO.ObterDasConclusoesAsync(dbContext, dataInicio, antesDe, clienteId);
+        }
+
         public static async Task<Atendimento?> ObterPorIdAsync(DBContext dbContext, int id, bool aplicarAutoFinalizacao = true)
         {
             return await _atendimentosDAO.ObterPorIdAsync(dbContext, id, aplicarAutoFinalizacao);
@@ -189,7 +200,8 @@ namespace API.Models
             char? tipo = null,
             int? colaboradorId = null,
             int? clienteId = null,
-            int? atendimentoId = null)
+            int? atendimentoId = null,
+            DateTime? antesDe = null)
         {
             return await _atendimentosDAO.ObterHistoricoStatusRelatorioAsync(
                 dbContext,
@@ -198,7 +210,8 @@ namespace API.Models
                 tipo,
                 colaboradorId,
                 clienteId,
-                atendimentoId);
+                atendimentoId,
+                antesDe);
         }
     }
 }

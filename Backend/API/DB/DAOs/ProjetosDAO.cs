@@ -711,7 +711,8 @@ namespace API.DB.DAOs
             DateTime? dataInicio,
             DateTime? dataFim,
             bool ultimaOcorrencia = false,
-            bool historicoCompleto = false)
+            bool historicoCompleto = false,
+            DateTime? antesDe = null)
         {
             var lista = new List<TarefaHistoricoRelatorioResponse>();
 
@@ -768,6 +769,12 @@ namespace API.DB.DAOs
             {
                 filtros.Append(" AND h.DataHoraAcao <= @DataFim");
                 cmd.Parameters.AddWithValue("@DataFim", dataFim.Value);
+            }
+            // Limite exclusivo, no lugar de dataFim, para o último segundo entrar inteiro (COM-02, M03-11).
+            if (antesDe.HasValue)
+            {
+                filtros.Append(" AND h.DataHoraAcao < @AntesDe");
+                cmd.Parameters.AddWithValue("@AntesDe", antesDe.Value);
             }
 
             // Tempo REALIZADO por tarefa: minutos de elaboração (de um 'I' até o evento que a
@@ -953,7 +960,8 @@ namespace API.DB.DAOs
             {
                 // Eventos depois do fim do período ficam de fora: o que aconteceu depois (uma
                 // reabertura, por exemplo) não muda o retrato do período consultado.
-                string ateOFim = dataFim.HasValue ? " AND h.DataHoraAcao <= @DataFim" : "";
+                string ateOFim = (dataFim.HasValue ? " AND h.DataHoraAcao <= @DataFim" : "")
+                    + (antesDe.HasValue ? " AND h.DataHoraAcao < @AntesDe" : "");
                 sqlQuery = $@"
                     WITH Selecionados AS (
                         SELECT h.Id, h.TarefaId

@@ -1,6 +1,7 @@
 using API.DB;
 using API.Erros;
 using API.DB.DAOs;
+using API.Regras;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -12,7 +13,7 @@ namespace API.Controllers
     [Route("api/[controller]")]
     [Produces("application/json")]
     [Authorize]
-    public class DashboardController(DBContext dbContext, ILogger<DashboardController> logger) : ControllerBase
+    public class DashboardController(DBContext dbContext, IRelogio relogio, ILogger<DashboardController> logger) : ControllerBase
     {
 
         [HttpGet]
@@ -31,7 +32,7 @@ namespace API.Controllers
 
                 var config = await new ConfiguracoesSistemaDAO().ObterAsync(dbContext);
                 var dao = new DashboardDAO();
-                var dashboard = await dao.ObterDashboardAsync(dbContext, colaboradorIdLogado, ehAdministrador, colaboradorId, periodo, config.ExibicaoNomeCliente, ordem);
+                var dashboard = await dao.ObterDashboardAsync(dbContext, colaboradorIdLogado, ehAdministrador, colaboradorId, relogio.Hoje, periodo, config.ExibicaoNomeCliente, ordem);
 
                 return Ok(dashboard);
             }
