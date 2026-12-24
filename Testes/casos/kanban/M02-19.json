@@ -1,0 +1,109 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-19",
+  "regras": [
+    "ETP-18",
+    "ETP-20"
+  ],
+  "descricao": "Com os clientes Alfa e Beta no filtro o resumo conta as tarefas dos dois e Duda do terceiro cliente não aparece",
+  "dado": {
+    "setores": {
+      "comercial": {
+        "nome": "Comercial"
+      }
+    },
+    "colaboradores": {
+      "duda": {
+        "nome": "Duda",
+        "setor": "comercial"
+      }
+    },
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      },
+      "gama": {
+        "nome": "Gama"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      },
+      "projetoGama": {
+        "titulo": "Projeto Gama",
+        "cliente": "gama"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "projetoAlfa"
+      },
+      "tarefaCaio": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "projeto": "projetoBeta"
+      },
+      "tarefaDuda": {
+        "etapa": "analise",
+        "responsavel": "duda",
+        "setor": "comercial",
+        "projeto": "projetoGama"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm",
+    "filtros": {
+      "clientes": [
+        "alfa",
+        "beta"
+      ]
+    }
+  },
+  "entao": {
+    "pedido": {
+      "parametros": [
+        "clienteIds"
+      ],
+      "colaboradores": [],
+      "clientes": [
+        "alfa",
+        "beta"
+      ]
+    },
+    "quadro": [
+      "tarefaAna",
+      "tarefaCaio"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana"
+      },
+      {
+        "colaborador": "caio",
+        "nome": "Caio"
+      }
+    ],
+    "totais": {
+      "total": {
+        "quantidade": 2,
+        "texto": "2"
+      }
+    }
+  }
+}

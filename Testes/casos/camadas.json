@@ -17,7 +17,10 @@
     },
     "carregarKanban": {
       "reservadas": "frontend",
-      "servidor": "backend"
+      "cartoes": "frontend",
+      "pedido": "frontend",
+      "servidor": "backend",
+      "quadro": "backend"
     },
     "iniciar": {
       "erro": "backend",
@@ -60,6 +63,8 @@
       "filtros": "frontend",
       "limparVisivel": "frontend",
       "pedido": "frontend",
+      "painelResumoAberto": "frontend",
+      "variacoes": "frontend",
       "servidor": "backend",
       "quadro": "backend"
     },
@@ -76,12 +81,17 @@
       "quadro": "backend"
     },
     "abrirResumo": {
+      "pedido": "frontend",
       "colunas": "frontend",
       "linhas": "frontend",
       "totais": "frontend",
       "mensagem": "frontend",
       "servidor": "backend",
       "quadro": "backend"
+    },
+    "escolherNoResumo": {
+      "filtros": "frontend",
+      "painelAberto": "frontend"
     },
     "abrirComissao": {
       "periodo": "frontend"

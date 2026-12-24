@@ -27,7 +27,13 @@ import {
   temFiltroAtivo,
 } from '@/app/projetos/kanban/utils/filtrosKanban';
 import { etapasDoQuadro, tarefasPorColuna } from '@/app/projetos/kanban/utils/colunasDoQuadro';
-import { montarResumoDoKanban } from '@/app/projetos/kanban/utils/resumoKanban';
+import {
+  escolherNoResumo,
+  filtrosDoResumo,
+  gravarPainelResumo,
+  montarResumoDoKanban,
+  painelResumoInicial,
+} from '@/app/projetos/kanban/utils/resumoKanban';
 import { faixasDaColuna } from '@/utils/situacaoTarefa';
 import { montarItensAgrupados } from '@/app/relatorios/useItensAgrupados';
 import {
@@ -70,6 +76,10 @@ export const REGRAS_DO_FRONTEND = {
   etapasDoQuadro,
   tarefasPorColuna,
   montarResumoDoKanban,
+  filtrosDoResumo,
+  escolherNoResumo,
+  painelResumoInicial,
+  gravarPainelResumo,
   montarItensAgrupados,
   periodoPadrao,
   toIsoStartOfDay,
@@ -177,6 +187,41 @@ function tarefasDoQuadro(caso, cadastro, params) {
     if (colaboradorIds.length && !colaboradorIds.includes(tarefa.colaboradorResponsavelId ?? ID_SEM_RESPONSAVEL)) return false;
     return true;
   });
+}
+
+/**
+ * ETP-20: os filtros do quadro no caso: os com que o Kanban abre para `pessoa` (filtrosIniciais) com
+ * quando.filtros por cima (o que não está escrito fica como ao abrir), como no filtrarQuadro.
+ */
+function filtrosDoQuadroNoCaso(caso, cadastro, pessoa, regras) {
+  const { filtros } = caso.quando;
+  const iniciais = regras.filtrosIniciais(pessoa.id);
+  return filtros === undefined ? iniciais : regras.alterarFiltros(iniciais, filtrosDoCaso(cadastro, filtros, 'quando.filtros'));
+}
+
+/** Com quando.filtros, o backend lê o Kanban com entao.pedido; sem ele, o caso não diz o que o servidor recebe. */
+function exigirPedidoComFiltros(caso) {
+  if (caso.quando.filtros !== undefined && caso.entao?.pedido === undefined) {
+    throw new Error(`entao.pedido é obrigatório em ${caso.quando.acao} com quando.filtros: é com ele que o backend lê o Kanban.`);
+  }
+}
+
+/** A chave do caso de uma etapa do cadastro, pelo id. */
+const chaveDaEtapa = (cadastro, id) => Object.keys(cadastro.etapas).find((chave) => cadastro.etapas[chave].id === id) ?? `#${id}`;
+
+/**
+ * ETP-18: o resumo como kanban/page.js o monta: os filtros do quadro (filtrosDoQuadroNoCaso) passam
+ * por filtrosDoResumo, que dá o pedido de GET api/projetos/kanban; as tarefas que vêm com ele (as de
+ * entao.servidor, ou o recorte implícito com esse pedido) vão, com as etapas do cadastro, para
+ * montarResumoDoKanban. Devolve os filtros do quadro, o pedido e o resumo como a função o devolve.
+ */
+function resumoDoCaso(caso, cadastro, regras) {
+  const pessoa = exigirColaborador(cadastro, caso.quando.por ?? 'adm');
+  const filtrosDoQuadro = filtrosDoQuadroNoCaso(caso, cadastro, pessoa, regras);
+  const params = regras.parametrosDoKanban(regras.filtrosDoResumo(filtrosDoQuadro));
+  const tarefas = tarefasDoQuadro(caso, cadastro, params).map((tarefa) => comElaboracaoIniciada(caso, cadastro, tarefa));
+  const resumo = regras.montarResumoDoKanban({ tarefas, etapas: Object.values(cadastro.etapas) });
+  return { pessoa, filtrosDoQuadro, params, resumo };
 }
 
 /**
@@ -435,6 +480,47 @@ function relatorioDaComissao(caso, quando, cadastro, regras) {
   };
 }
 
+/** Um localStorage falso, em memória, com getItem e setItem (o executor roda em `node`). */
+function armazenamentoFalso() {
+  const itens = new Map();
+  return {
+    getItem: (chave) => (itens.has(chave) ? itens.get(chave) : null),
+    setItem: (chave, valor) => itens.set(chave, String(valor)),
+  };
+}
+
+/**
+ * ETP-18: o navegador antes de voltar ao Kanban: um armazenamento falso em que o painel foi aberto
+ * ('abrir') e fechado ('fechar') na ordem de quando.painelAntes, por gravarPainelResumo, como a página
+ * grava a cada clique. Sem quando.painelAntes, o navegador nunca guardou nada.
+ */
+function armazenamentoDoPainel(caso, regras) {
+  const { painelAntes = [] } = caso.quando;
+  if (!Array.isArray(painelAntes) || painelAntes.some((passo) => passo !== 'abrir' && passo !== 'fechar')) {
+    throw new Error('quando.painelAntes é uma lista de "abrir" e "fechar".');
+  }
+  const armazenamento = armazenamentoFalso();
+  for (const passo of painelAntes) regras.gravarPainelResumo(armazenamento, passo === 'abrir');
+  return armazenamento;
+}
+
+/**
+ * ETP-18: quando.variacoes do abrirKanban: cada uma é { painelGuardado }, o texto que o navegador tem
+ * guardado, tal qual (sem passar por gravarPainelResumo), para conferir o valor inválido.
+ */
+function painelComValorGuardado(caso, regras) {
+  return caso.quando.variacoes.map((variacao) => {
+    const { painelGuardado, ...resto } = variacao;
+    if (typeof painelGuardado !== 'string' || Object.keys(resto).length) {
+      throw new Error('No abrirKanban, cada item de quando.variacoes é { painelGuardado: "<texto>" }.');
+    }
+    return { painelResumoAberto: regras.painelResumoInicial({ getItem: () => painelGuardado }) };
+  });
+}
+
+/** ETP-01: a chave de cada coluna do quadro na parte 'cartoes': a da etapa, ou 'atendimento'. */
+const ATENDIMENTO = 'atendimento';
+
 const ACOES = {
   // ETP-20: o Kanban aberto por quando.por: os filtros com que a página começa (filtrosIniciais), o
   // "Limpar filtros" visível ou não e o pedido de GET api/projetos/kanban (parametrosDoKanban, que
@@ -448,6 +534,8 @@ const ACOES = {
       filtros: filtrosComChaves(cadastro, filtros),
       limparVisivel: regras.temFiltroAtivo(filtros, { ehAdmin: pessoa.ehAdministrador, colaboradorLogadoId: pessoa.id }),
       pedido: pedidoComChaves(cadastro, regras.parametrosDoKanban(filtros)),
+      painelResumoAberto: regras.painelResumoInicial(armazenamentoDoPainel(caso, regras)),
+      ...(caso.quando.variacoes ? { variacoes: painelComValorGuardado(caso, regras) } : {}),
     };
   },
 
@@ -568,25 +656,19 @@ const ACOES = {
     }));
   },
 
-  // ETP-18: o resumo aberto, como kanban/page.js o monta: as tarefas que GET api/projetos/kanban
-  // devolve sem o filtro de colaborador (e, no M02b, sem o de cliente), com as etapas do cadastro, em
-  // montarResumoDoKanban (resumoKanban.js). As tarefas vêm de entao.servidor ou do recorte implícito;
-  // o backend confere as duas coisas (`servidor`, `quadro`).
+  // ETP-18: o resumo aberto por quando.por (ausente = adm), com o quadro filtrado por quando.filtros
+  // (ausente = como o quadro abre): resumoDoCaso, com filtrosDoResumo (segue o filtro de cliente e
+  // ignora o de colaborador) e montarResumoDoKanban. 'pedido' é o que a leitura do resumo envia; as
+  // tarefas vêm de entao.servidor ou do recorte implícito com esse pedido, e o backend confere as duas
+  // coisas (`servidor`, `quadro`), lendo com entao.pedido, obrigatório com quando.filtros.
   abrirResumo(caso, cadastro, regras) {
-    if (caso.quando.filtros !== undefined) {
-      throw new Error('abrirResumo ainda não segue o filtro de cliente (M02c): o resumo lê o Kanban sem filtros.');
-    }
-    const params = regras.parametrosDoKanban({ colaboradorIds: [], clienteIds: [] });
-    const tarefas = tarefasDoQuadro(caso, cadastro, params).map((tarefa) => comElaboracaoIniciada(caso, cadastro, tarefa));
-    const { colunas, linhas, totais, mensagem } = regras.montarResumoDoKanban({
-      tarefas,
-      etapas: Object.values(cadastro.etapas),
-    });
-    const chaveDaEtapa = (id) => Object.keys(cadastro.etapas).find((chave) => cadastro.etapas[chave].id === id) ?? `#${id}`;
+    exigirPedidoComFiltros(caso);
+    const { params, resumo } = resumoDoCaso(caso, cadastro, regras);
+    const { colunas, linhas, totais, mensagem } = resumo;
     const celulasComChaves = (celulas) =>
       Object.fromEntries(
         celulas.map((celula, i) => [
-          chaveDaEtapa(colunas[i].id),
+          chaveDaEtapa(cadastro, colunas[i].id),
           {
             quantidade: celula.quantidade,
             texto: celula.texto,
@@ -595,7 +677,8 @@ const ACOES = {
         ]),
       );
     return {
-      colunas: colunas.map((coluna) => chaveDaEtapa(coluna.id)),
+      pedido: pedidoComChaves(cadastro, params),
+      colunas: colunas.map((coluna) => chaveDaEtapa(cadastro, coluna.id)),
       linhas: linhas.map((linha) => ({
         colaborador: chaveNoFiltroDeColaborador(cadastro, linha.colaboradorId),
         nome: linha.nome,
@@ -604,6 +687,26 @@ const ACOES = {
       })),
       totais: totais ? { celulas: celulasComChaves(totais.celulas), total: totais.total } : null,
       mensagem,
+    };
+  },
+
+  // ETP-18 (decisão P4): com o resumo aberto (o mesmo do abrirResumo), a pessoa clica no nome de
+  // quando.escolher (chave do colaborador, ou 'semResponsavel'), que precisa ser uma linha do resumo.
+  // escolherNoResumo (resumoKanban.js) dá os filtros do quadro depois do clique, que a página aplica
+  // por alterarFiltros (handleAlterarFiltros), e o painel depois do clique.
+  escolherNoResumo(caso, cadastro, regras) {
+    const { escolher } = caso.quando;
+    if (escolher === undefined) throw new Error('quando.escolher (a chave do colaborador clicado, ou semResponsavel) é obrigatório em escolherNoResumo.');
+    const id = escolher === SEM_RESPONSAVEL ? ID_SEM_RESPONSAVEL : idDoColaborador(cadastro, escolher, 'quando.escolher');
+    const { filtrosDoQuadro, resumo } = resumoDoCaso(caso, cadastro, regras);
+    if (!resumo.linhas.some((linha) => linha.colaboradorId === id)) {
+      throw new Error(`quando.escolher cita "${escolher}", que não tem linha no resumo: não há em que clicar.`);
+    }
+    const escolha = regras.escolherNoResumo(filtrosDoQuadro, id);
+    const depois = regras.alterarFiltros(filtrosDoQuadro, escolha.filtros);
+    return {
+      filtros: filtrosComChaves(cadastro, depois),
+      painelAberto: escolha.painelAberto,
     };
   },
 
@@ -646,8 +749,23 @@ const ACOES = {
   // (situacaoTarefa.js), a mesma função que este executor chama. 'reservadas' são as tarefas da
   // faixa "Reservado", na ordem das chaves do cadastro e das tarefas. O `elaboracaoJaIniciada` vem de
   // entao.servidor (D8), conferido pelo backend contra GET api/projetos/kanban.
+  //
+  // Com quando.filtros (M02-23), o quadro é lido com os filtros que a página monta (filtrosDoQuadroNoCaso
+  // e parametrosDoKanban, parte 'pedido'), as tarefas vêm como no abrirResumo (entao.servidor ou o
+  // recorte implícito com o pedido) e 'cartoes' conta os cartões de cada coluna. Sem quando.filtros,
+  // como no M01: todas as tarefas do `dado`, com o `elaboracaoJaIniciada` declarado.
   carregarKanban(caso, cadastro, regras) {
-    const tarefas = tarefasDoServidor(caso, cadastro, ['elaboracaoJaIniciada']);
+    const comFiltros = caso.quando.filtros !== undefined;
+    exigirPedidoComFiltros(caso);
+    let tarefas;
+    let params = null;
+    if (comFiltros) {
+      const pessoa = exigirColaborador(cadastro, caso.quando.por ?? 'adm');
+      params = regras.parametrosDoKanban(filtrosDoQuadroNoCaso(caso, cadastro, pessoa, regras));
+      tarefas = tarefasDoQuadro(caso, cadastro, params).map((tarefa) => comElaboracaoIniciada(caso, cadastro, tarefa));
+    } else {
+      tarefas = tarefasDoServidor(caso, cadastro, ['elaboracaoJaIniciada']);
+    }
     const chave = (tarefa) => cadastro.chaveDaTarefa[tarefa.id];
     // Como o QuadroKanban: Atendimento e as etapas do quadro, com as tarefas de cada coluna
     // (colunasDoQuadro.js).
@@ -658,7 +776,10 @@ const ACOES = {
       const faixas = regras.faixasDaColuna({ titulo: coluna.nome, tarefas: daColuna, isAtendimento: coluna.id === null });
       return (faixas?.find((faixa) => faixa.chave === 'reservado')?.tarefas ?? []).map(chave);
     });
-    return { reservadas };
+    const cartoes = Object.fromEntries(
+      colunas.map((coluna) => [coluna.id === null ? ATENDIMENTO : chaveDaEtapa(cadastro, coluna.id), (porColuna.get(coluna.id) ?? []).length]),
+    );
+    return { reservadas, cartoes, ...(params ? { pedido: pedidoComChaves(cadastro, params) } : {}) };
   },
 
   // ETP-06, ETP-07 (e ETP-16 com várias): o diálogo de mover ao abrir com quando.tarefas para

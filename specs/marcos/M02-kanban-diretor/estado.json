@@ -2,15 +2,16 @@
   "marco": "M02",
   "issue": 63,
   "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M02b-resumo",
-  "pr": {
-    "id": null,
-    "numero": null
-  },
+  "branch": "feat/M02c-resumo-filtros",
+  "pr": 68,
   "feitos": [
     {
       "pr": "M02a",
       "numero": 66
+    },
+    {
+      "pr": "M02b",
+      "numero": 67
     }
   ],
   "contadores": {
@@ -24,12 +25,13 @@
     "G1": "\"Marco 2\" (Daniel, 2026-12-23)",
     "G2": "PR #64 mesclado (2026-12-23)",
     "G3": [
-      "PR #66 mesclado (2026-12-23)"
+      "PR #66 mesclado (2026-12-23)",
+      "PR #67 mesclado (2026-12-24)"
     ]
   },
   "ressalvas": [
-    "M02-59, M02-64, M02-01 e M02-02 conferidos só por leitura do código (desvio da D4 (a)); conferir na tela antes da spec virar Concluída"
+    "M02-59, M02-64, M02-01, M02-02, M02-21, M02-22, M02-24, M02-25 e M02-26 conferidos só por leitura do código (desvio da D4 (a)); conferir na tela antes da spec virar Concluída"
   ],
   "bloqueios": [],
-  "atualizadoEm": "2026-12-23"
+  "atualizadoEm": "2026-12-24"
 }

@@ -1,0 +1,73 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-17",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Com o quadro filtrado por Ana e Beto o resumo mostra também os colaboradores fora do filtro",
+  "dado": {
+    "tarefas": {
+      "tarefaAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaBeto": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "suporte"
+      },
+      "tarefaBia": {
+        "etapa": "aprovacao",
+        "responsavel": "bia",
+        "setor": "suporte"
+      },
+      "tarefaCaio": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm",
+    "filtros": {
+      "colaboradores": [
+        "ana",
+        "beto"
+      ]
+    }
+  },
+  "entao": {
+    "pedido": {
+      "parametros": [],
+      "colaboradores": [],
+      "clientes": []
+    },
+    "quadro": [
+      "tarefaAna",
+      "tarefaBeto",
+      "tarefaBia",
+      "tarefaCaio"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana"
+      },
+      {
+        "colaborador": "beto",
+        "nome": "Beto"
+      },
+      {
+        "colaborador": "bia",
+        "nome": "Bia"
+      },
+      {
+        "colaborador": "caio",
+        "nome": "Caio"
+      }
+    ]
+  }
+}

@@ -41,9 +41,11 @@ function NumeroDaCelula({ celula }) {
 
 /**
  * ETP-18: painel do resumo por colaborador e etapa, acima do quadro. Só mostra o que
- * utils/resumoKanban.js (montarResumoDoKanban) monta; a regra fica lá.
+ * utils/resumoKanban.js (montarResumoDoKanban) monta; a regra fica lá. Clicar no nome de uma linha
+ * (inclusive "Sem responsável", decisão P4) chama `aoEscolher` com o id da linha; quem filtra o quadro
+ * e fecha o painel é kanban/page.js (escolherNoResumo).
  */
-export default function ResumoKanban({ resumo, carregando = false, erro = false }) {
+export default function ResumoKanban({ resumo, carregando = false, erro = false, aoEscolher }) {
   return (
     <div id="tour-kanban-resumo" className="mb-4 p-4 bg-white border border-gray-200 rounded-xl">
       <div className="flex items-center gap-1.5 mb-3 text-sm font-medium text-gray-600">
@@ -74,7 +76,18 @@ export default function ResumoKanban({ resumo, carregando = false, erro = false 
             {resumo.linhas.map((linha) => (
               <TableRow key={linha.colaboradorId}>
                 <TableCell className={cn('font-medium', linha.colaboradorId === 0 && 'italic text-gray-500')}>
-                  {linha.nome}
+                  {aoEscolher ? (
+                    <button
+                      type="button"
+                      onClick={() => aoEscolher(linha.colaboradorId)}
+                      title={`Filtrar o quadro por ${linha.nome}`}
+                      className="text-left hover:text-brand-blue hover:underline underline-offset-2"
+                    >
+                      {linha.nome}
+                    </button>
+                  ) : (
+                    linha.nome
+                  )}
                 </TableCell>
                 {linha.celulas.map((celula, i) => (
                   <TableCell key={resumo.colunas[i].id} className="text-center">

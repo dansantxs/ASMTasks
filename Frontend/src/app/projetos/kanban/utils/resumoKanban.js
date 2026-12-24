@@ -3,7 +3,7 @@
 // (Frontend/testes/casos/executor.js), sem cópia da regra (ADR 0002, item 6; design do M02, D1 (a)).
 import { faixasDaColuna } from '../../../../utils/situacaoTarefa';
 import { etapasDoQuadro, tarefasPorColuna } from './colunasDoQuadro';
-import { ID_SEM_RESPONSAVEL } from './filtrosKanban';
+import { ID_SEM_RESPONSAVEL, alterarFiltros } from './filtrosKanban';
 
 /** ETP-18 (decisão P3): o que o painel mostra quando não há tarefa nas colunas do resumo. */
 export const MENSAGEM_SEM_TAREFAS = 'Nenhuma tarefa em aberto.';
@@ -95,4 +95,62 @@ export function montarResumoDoKanban({ tarefas, etapas }) {
     },
     mensagem: null,
   };
+}
+
+/**
+ * ETP-18 e ETP-20: os filtros com que o resumo lê GET api/projetos/kanban, a partir dos filtros do
+ * quadro: segue o de cliente (um ou mais clientes, todos contam) e ignora o de colaborador (M02-16 a
+ * M02-19). Chamada por kanban/page.js (a chave e o pedido da leitura do resumo) e pelo executor dos
+ * casos, sem cópia da regra. Tem a forma dos filtros do quadro ({ colaboradorIds, clienteIds }), para o
+ * React Query reaproveitar a leitura quando o quadro também está sem filtro de colaborador.
+ */
+export function filtrosDoResumo(filtros) {
+  return { colaboradorIds: [], clienteIds: [...(filtros?.clienteIds ?? [])] };
+}
+
+/**
+ * ETP-18 (decisão P4): os filtros do quadro depois de clicar no nome de um colaborador do resumo, ou
+ * em "Sem responsável" (`colaboradorId` 0, a mesma opção do filtro de colaborador): o de colaborador
+ * passa a ser só ele, e os outros continuam como estavam (M02-21, M02-22).
+ */
+export function filtrosAoEscolherNoResumo(filtros, colaboradorId) {
+  return alterarFiltros(filtros, { colaboradorIds: [colaboradorId ?? ID_SEM_RESPONSAVEL] });
+}
+
+/**
+ * ETP-18: o que acontece ao clicar num nome do resumo: o quadro passa a ser filtrado por ele
+ * (filtrosAoEscolherNoResumo) e o painel fecha (M02-21, M02-22). kanban/page.js aplica os dois.
+ */
+export function escolherNoResumo(filtros, colaboradorId) {
+  return { filtros: filtrosAoEscolherNoResumo(filtros, colaboradorId), painelAberto: false };
+}
+
+/** ETP-18: chave do localStorage em que o navegador lembra se o painel do resumo ficou aberto. */
+export const CHAVE_PAINEL_RESUMO = 'asm_kanban_resumo_aberto';
+
+/**
+ * ETP-18: o painel do resumo ao abrir o Kanban: aberto só se o navegador guardou que ele ficou aberto
+ * (M02-25); fechado sem valor guardado, com o valor de fechado (M02-26), com valor corrompido ou sem
+ * acesso ao armazenamento (M02-01; convenção de localStorage). `armazenamento` é o localStorage,
+ * injetado (o executor dos casos passa um falso).
+ */
+export function painelResumoInicial(armazenamento) {
+  try {
+    return JSON.parse(armazenamento?.getItem(CHAVE_PAINEL_RESUMO) ?? 'false') === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * ETP-18: guarda no navegador se o painel do resumo ficou aberto, a cada vez que ele abre ou fecha
+ * (pelo botão "Resumo" ou ao clicar num nome do resumo). Sem acesso ao armazenamento (navegação
+ * anônima, por exemplo), só não guarda.
+ */
+export function gravarPainelResumo(armazenamento, aberto) {
+  try {
+    armazenamento?.setItem(CHAVE_PAINEL_RESUMO, JSON.stringify(aberto === true));
+  } catch {
+    // armazenamento bloqueado: segue sem lembrar
+  }
 }

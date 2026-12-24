@@ -31,7 +31,13 @@ import {
   filtrosIniciais,
   projetosAtivosDoKanban,
 } from './utils/filtrosKanban';
-import { montarResumoDoKanban } from './utils/resumoKanban';
+import {
+  escolherNoResumo,
+  filtrosDoResumo as montarFiltrosDoResumo,
+  gravarPainelResumo,
+  montarResumoDoKanban,
+  painelResumoInicial,
+} from './utils/resumoKanban';
 import { configuracoesPadrao, useConfiguracoesSistema } from '../../../services/configuracoes/api';
 
 const CHAVE_ORDENACAO = 'asm_kanban_ordenacao';
@@ -49,8 +55,19 @@ export default function KanbanPage() {
   const [filtros, setFiltros] = useState(() => filtrosIniciais(colaboradorLogadoId));
 
 
-  // ETP-18: o painel do resumo começa fechado.
+  // ETP-18: o painel do resumo começa fechado e, depois da montagem (no SSR do Next não existe
+  // localStorage), abre se o navegador guardou que ele ficou aberto (utils/resumoKanban.js).
   const [resumoAberto, setResumoAberto] = useState(false);
+
+  useEffect(() => {
+    setResumoAberto(painelResumoInicial(globalThis.localStorage));
+  }, []);
+
+  // ETP-18: abrir ou fechar o painel, pelo botão ou ao clicar num nome, fica guardado no navegador.
+  const alterarResumoAberto = useCallback((aberto) => {
+    setResumoAberto(aberto);
+    gravarPainelResumo(globalThis.localStorage, aberto);
+  }, []);
 
   // Ordenacao dos cartoes dentro de cada coluna. Preferencia por usuario, lida so depois da
   // montagem: no SSR do Next nao existe localStorage.
@@ -101,11 +118,12 @@ export default function KanbanPage() {
     queryFn: () => getTarefasKanban(filtros),
     refetchInterval: 30_000,
   });
-  // ETP-18: o resumo ignora o filtro de colaborador, e por isso lê de novo o GET api/projetos/kanban,
-  // sem ele, só com o painel aberto (design do M02, D1 (a)). A chave fica sob ['kanban-tarefas'], que
-  // mover, trocar, iniciar e pausar já invalidam, e tem a forma dos filtros do quadro: quando o quadro
-  // também está sem filtro, o React Query reaproveita a mesma leitura. O filtro de cliente entra no M02c.
-  const filtrosDoResumo = useMemo(() => ({ colaboradorIds: [], clienteIds: [] }), []);
+  // ETP-18: o resumo segue o filtro de cliente e ignora o de colaborador (filtrosDoResumo), e por isso
+  // lê de novo o GET api/projetos/kanban, só com o painel aberto (design do M02, D1 (a)). A chave fica
+  // sob ['kanban-tarefas'], que mover, trocar, iniciar e pausar já invalidam (M02-24), e tem a forma dos
+  // filtros do quadro: quando o quadro também está sem filtro de colaborador, o React Query reaproveita
+  // a mesma leitura.
+  const filtrosDoResumo = useMemo(() => montarFiltrosDoResumo(filtros), [filtros]);
   const { data: tarefasDoResumo = [], isLoading: carregandoResumo, isLoadingError: erroNoResumo } = useQuery({
     queryKey: ['kanban-tarefas', filtrosDoResumo],
     queryFn: () => getTarefasKanban(filtrosDoResumo),
@@ -145,6 +163,17 @@ export default function KanbanPage() {
   const handleAlterarFiltros = useCallback((novos) => {
     setFiltros((prev) => alterarFiltros(prev, novos));
   }, []);
+
+  // ETP-18 (decisão P4): clicar num nome do resumo, ou em "Sem responsável", filtra o quadro por ele,
+  // mantém os outros filtros e fecha o painel (utils/resumoKanban.js, escolherNoResumo).
+  const handleEscolherNoResumo = useCallback(
+    (colaboradorId) => {
+      const escolha = escolherNoResumo(filtros, colaboradorId);
+      handleAlterarFiltros(escolha.filtros);
+      alterarResumoAberto(escolha.painelAberto);
+    },
+    [filtros, handleAlterarFiltros, alterarResumoAberto]
+  );
 
   const mover = useMutation({
     mutationFn: ({ tarefaId, etapaId, colaboradorResponsavelId }) =>
@@ -411,12 +440,19 @@ export default function KanbanPage() {
             ordenacao={ordenacao}
             aoAlterarOrdenacao={alterarOrdenacao}
             resumoAberto={resumoAberto}
-            aoAlternarResumo={() => setResumoAberto((aberto) => !aberto)}
+            aoAlternarResumo={() => alterarResumoAberto(!resumoAberto)}
           />
         </div>
 
         {/* ETP-18: o painel fica entre a barra de filtros e o quadro, e empurra as colunas para baixo. */}
-        {resumoAberto && <ResumoKanban resumo={resumo} carregando={carregandoResumo} erro={erroNoResumo} />}
+        {resumoAberto && (
+          <ResumoKanban
+            resumo={resumo}
+            carregando={carregandoResumo}
+            erro={erroNoResumo}
+            aoEscolher={handleEscolherNoResumo}
+          />
+        )}
 
         {isLoading ? (
           <div className="flex items-center justify-center h-48 text-muted-foreground">

@@ -1,0 +1,63 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Decisão P4. Caio, com o colaborador no padrão (só ele) e o cliente Alfa. A tarefa sem responsável na Análise dá a linha \"Sem responsável\" no resumo.",
+  "cenario": "M02-22",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Clicar em Sem responsável no resumo filtra o quadro por Sem responsável, mantém os outros filtros e fecha o painel",
+  "dado": {
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "projetoAlfa"
+      },
+      "tarefaSemResponsavel": {
+        "etapa": "analise",
+        "responsavel": null,
+        "projeto": "projetoAlfa"
+      }
+    }
+  },
+  "quando": {
+    "acao": "escolherNoResumo",
+    "por": "caio",
+    "filtros": {
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "escolher": "semResponsavel"
+  },
+  "entao": {
+    "filtros": {
+      "colaboradores": [
+        "semResponsavel"
+      ],
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "painelAberto": false
+  }
+}
