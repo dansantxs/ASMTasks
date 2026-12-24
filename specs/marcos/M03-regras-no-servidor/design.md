@@ -336,3 +336,7 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   P4 em `MontagemDeItens` e P5 com um limite exclusivo (`antesDe`) nas consultas de histórico. A Comissão passa a
   ler só os atendimentos das conclusões do período, numa consulta. Detalhes em `notas/desenvolvedor-M03d.md`;
   roteiro de M03-06 em `notas/roteiro-M03-06.md`.
+- 24/12 — **M03e** (depois do M03d, PR #79): o ranking de tarefas do Início sai de `Regras/RankingDeTarefas.cs`, sobre
+  `MontagemDeItens`, com a consulta da Comissão sem as somas de tempo; os pares vão ao SQL por `OPENJSON`. Homônimos em
+  linhas separadas (`ColaboradorId`), com o id no desempate depois do nome. Saiu `TarefaSql.CreditoElaboracao`. Tempo do
+  Início ainda não medido: roteiro em `notas/roteiro-medicao-M03e.md`. Detalhes em `notas/desenvolvedor-M03e.md`.

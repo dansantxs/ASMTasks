@@ -74,7 +74,7 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
 - **Regra do frontend em função pura**, sem React, chamada pelo hook ou componente; o executor
   chama a função. A extração vai no PR do teste e não muda comportamento.
 - **Regra de `Backend/API/Regras/` também sem banco:** o mesmo caso roda direto na função pura
-  (`RegrasDeMoverTestes.cs`, `RelatorioDeComissaoTestes.cs`), para dar resposta onde não há Docker. O teste que vale para o cenário
+  (`RegrasDeMoverTestes.cs`, `RelatorioDeComissaoTestes.cs`, `RankingDeTarefasTestes.cs`), para dar resposta onde não há Docker. O teste que vale para o cenário
   continua sendo o da API (ADR 0003, item 6).
 - **Regra copiada na tela para antecipar a recusa:** todo caso do quadro com tarefa riscada ou barrada
   vira também um pedido direto ao servidor, que tem de recusar (`Infra/BarradasNoQuadro.cs`, M03-54). O

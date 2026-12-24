@@ -169,5 +169,6 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 - Casos de teste: `Testes/casos/comissao/` (um por cenário; os eventos que entram na conta vão em
   `entao.servidor`) e, para a não regressão dos Históricos, `Testes/casos/historico/` (saída
   guardada antes da extração, em `entao.saida`)
-- A mesma regra de crédito em SQL, para o ranking do Dashboard: `TarefaSql.CreditoElaboracao`.
-  Mudou a regra num lado, mude no outro.
+- O ranking "Tarefas Concluídas por Colaborador" do Início usa o mesmo cálculo: `DashboardController` lê os
+  eventos do período com a mesma consulta, `RankingDeTarefas` (em `Regras/`) devolve quem recebe cada tarefa, e o
+  `DashboardDAO` só conta, ordena e limita. Casos em `Testes/casos/inicio/`
