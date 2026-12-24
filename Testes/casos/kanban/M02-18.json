@@ -1,0 +1,95 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Adm com o filtro de colaborador no padrão (só ele, ETP-20) e o de cliente Alfa: o resumo segue o filtro de cliente e ignora o de colaborador.",
+  "cenario": "M02-18",
+  "regras": [
+    "ETP-18",
+    "ETP-20"
+  ],
+  "descricao": "Com o quadro filtrado pelo cliente Alfa o resumo conta só as tarefas do Alfa e Caio não aparece",
+  "dado": {
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "projetoAlfa"
+      },
+      "tarefaCaio": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "projeto": "projetoBeta"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm",
+    "filtros": {
+      "clientes": [
+        "alfa"
+      ]
+    }
+  },
+  "entao": {
+    "pedido": {
+      "parametros": [
+        "clienteIds"
+      ],
+      "colaboradores": [],
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "quadro": [
+      "tarefaAna"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1"
+          }
+        },
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ],
+    "totais": {
+      "celulas": {
+        "analise": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      },
+      "total": {
+        "quantidade": 1,
+        "texto": "1"
+      }
+    }
+  }
+}

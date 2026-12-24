@@ -1,0 +1,26 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Só a parte do navegador do M02-01: o botão \"Resumo\" na barra é conferido na tela (coluna Teste).",
+  "cenario": "M02-01",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Sem nada guardado no navegador o painel do resumo começa fechado",
+  "dado": {},
+  "quando": {
+    "acao": "abrirKanban",
+    "por": "caio"
+  },
+  "entao": {
+    "painelResumoAberto": false,
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "caio"
+      ],
+      "clientes": []
+    }
+  }
+}

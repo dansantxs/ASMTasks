@@ -1,0 +1,28 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-25",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Quem deixou o painel do resumo aberto volta ao Kanban com o painel já aberto",
+  "dado": {},
+  "quando": {
+    "acao": "abrirKanban",
+    "por": "ana",
+    "painelAntes": [
+      "abrir"
+    ]
+  },
+  "entao": {
+    "painelResumoAberto": true,
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": []
+    }
+  }
+}

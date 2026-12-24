@@ -1,0 +1,82 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Ana tem uma tarefa num projeto concluído e Caio só tem tarefa num projeto inativo: nenhuma das duas entra, e Caio não tem linha.",
+  "cenario": "M02-20",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Tarefas de projeto concluído ou inativo não são contadas no resumo, como não aparecem no quadro",
+  "dado": {
+    "projetos": {
+      "projetoConcluido": {
+        "titulo": "Projeto concluído",
+        "cliente": "cliente",
+        "concluido": true
+      },
+      "projetoInativo": {
+        "titulo": "Projeto inativo",
+        "cliente": "cliente",
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "doConcluido": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "projetoConcluido"
+      },
+      "doInativo": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "projeto": "projetoInativo"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "adm"
+  },
+  "entao": {
+    "pedido": {
+      "parametros": [],
+      "colaboradores": [],
+      "clientes": []
+    },
+    "quadro": [
+      "tarefaAna"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana",
+        "celulas": {
+          "analise": {
+            "quantidade": 1,
+            "texto": "1"
+          },
+          "elaboracao": {
+            "quantidade": 0,
+            "texto": "—"
+          }
+        },
+        "total": {
+          "quantidade": 1,
+          "texto": "1"
+        }
+      }
+    ],
+    "totais": {
+      "total": {
+        "quantidade": 1,
+        "texto": "1"
+      }
+    }
+  }
+}

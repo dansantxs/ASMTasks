@@ -1,0 +1,58 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Sem quando.filtros, o quadro está como abre para Caio: o filtro de colaborador é só ele (ETP-20). O resumo lê o Kanban sem esse filtro: o pedido não leva colaboradorIds.",
+  "cenario": "M02-16",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Caio sem ser administrador abre o resumo com o quadro filtrado só por ele e vê todos os colaboradores com tarefas",
+  "dado": {
+    "tarefas": {
+      "tarefaAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaCaio": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "tarefaBeto": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "suporte"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirResumo",
+    "por": "caio"
+  },
+  "entao": {
+    "pedido": {
+      "parametros": [],
+      "colaboradores": [],
+      "clientes": []
+    },
+    "quadro": [
+      "tarefaAna",
+      "tarefaBeto",
+      "tarefaCaio"
+    ],
+    "linhas": [
+      {
+        "colaborador": "ana",
+        "nome": "Ana"
+      },
+      {
+        "colaborador": "beto",
+        "nome": "Beto"
+      },
+      {
+        "colaborador": "caio",
+        "nome": "Caio"
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-26",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Quem abriu e depois fechou o painel do resumo volta ao Kanban com o painel fechado",
+  "dado": {},
+  "quando": {
+    "acao": "abrirKanban",
+    "por": "ana",
+    "painelAntes": [
+      "abrir",
+      "fechar"
+    ]
+  },
+  "entao": {
+    "painelResumoAberto": false,
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": []
+    }
+  }
+}

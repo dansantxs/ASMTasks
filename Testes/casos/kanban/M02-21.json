@@ -1,0 +1,64 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O quadro está como abre para Adm (colaborador só ele) e com o cliente Alfa. Ana tem linha no resumo, que segue o cliente Alfa.",
+  "cenario": "M02-21",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Clicar no nome de Ana no resumo filtra o quadro só por Ana, mantém o cliente Alfa e fecha o painel",
+  "dado": {
+    "clientes": {
+      "alfa": {
+        "nome": "Alfa"
+      },
+      "beta": {
+        "nome": "Beta"
+      }
+    },
+    "projetos": {
+      "projetoAlfa": {
+        "titulo": "Projeto Alfa",
+        "cliente": "alfa"
+      },
+      "projetoBeta": {
+        "titulo": "Projeto Beta",
+        "cliente": "beta"
+      }
+    },
+    "tarefas": {
+      "tarefaAna": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "projeto": "projetoAlfa"
+      },
+      "tarefaCaio": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento",
+        "projeto": "projetoAlfa"
+      }
+    }
+  },
+  "quando": {
+    "acao": "escolherNoResumo",
+    "por": "adm",
+    "filtros": {
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "escolher": "ana"
+  },
+  "entao": {
+    "filtros": {
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": [
+        "alfa"
+      ]
+    },
+    "painelAberto": false
+  }
+}

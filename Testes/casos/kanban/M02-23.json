@@ -1,0 +1,94 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O resumo de Ana neste dado é o de M02-04: 2 na Análise e 5 na Elaboração (o resumo e o quadro leem o mesmo GET api/projetos/kanban e agrupam pela mesma tarefasPorColuna). As tarefas de Caio e de Beto não vêm com o filtro de Ana.",
+  "cenario": "M02-23",
+  "regras": [
+    "ETP-18"
+  ],
+  "descricao": "Com o quadro filtrado só por Ana a Análise tem 2 cartões e a Elaboração 5, os números de Ana no resumo",
+  "dado": {
+    "tarefas": {
+      "a1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "a2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e3": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e4": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "e5": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "tarefaCaio": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "tarefaBeto": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "suporte"
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "adm",
+    "filtros": {
+      "colaboradores": [
+        "ana"
+      ]
+    }
+  },
+  "entao": {
+    "pedido": {
+      "parametros": [
+        "colaboradorIds"
+      ],
+      "colaboradores": [
+        "ana"
+      ],
+      "clientes": []
+    },
+    "quadro": [
+      "a1",
+      "a2",
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+    ],
+    "cartoes": {
+      "atendimento": 0,
+      "analise": 2,
+      "elaboracao": 5,
+      "aprovacao": 0,
+      "concluido": 0
+    }
+  }
+}

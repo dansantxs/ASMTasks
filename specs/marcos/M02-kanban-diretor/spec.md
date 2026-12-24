@@ -47,7 +47,7 @@ Kanban mostra).
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M02-01 | O Kanban aberto | Qualquer pessoa olha o topo da tela | Há um botão "Resumo" ao lado dos filtros; o painel do resumo começa fechado (CA-10) | manual: conferido por leitura do código em 23/12; conferir na tela. Projetos › Kanban, como não administrador e como administrador: a barra de filtros mostra Colaborador, Cliente e o botão "Resumo"; ao abrir a tela não há painel do resumo entre a barra e o quadro. A parte do navegador (painel lembrado) tem caso no M02c |
+| M02-01 | O Kanban aberto | Qualquer pessoa olha o topo da tela | Há um botão "Resumo" ao lado dos filtros; o painel do resumo começa fechado (CA-10) | manual: conferido por leitura do código em 23/12; conferir na tela. Projetos › Kanban, como não administrador e como administrador: a barra de filtros mostra Colaborador, Cliente e o botão "Resumo"; ao abrir a tela não há painel do resumo entre a barra e o quadro. A parte do navegador (painel fechado sem nada guardado): backend + frontend · Testes/casos/kanban/M02-01.json |
 | M02-02 | O Kanban com o painel fechado | A pessoa clica em "Resumo" | Abre um painel acima do quadro, que empurra as colunas para baixo, com a tabela do resumo (decisão 3 da spec antiga) | manual: conferido por leitura do código em 23/12; conferir na tela. Projetos › Kanban: clicar em "Resumo" abre o painel "Resumo por colaborador e etapa" entre a barra de filtros e o quadro, com a tabela (Colaborador, etapas, Total e a linha de totais), e as colunas do quadro descem; passar o mouse num número da elaboração mostra "Reservado" e "Em elaboração"; clicar de novo em "Resumo" fecha o painel |
 | M02-03 | Etapas Análise, Elaboração, Aprovação e Concluído | O resumo abre | As colunas da tabela são Colaborador, Análise, Elaboração, Aprovação e Total, nessa ordem, que é a do quadro: não há coluna de Atendimento nem da etapa final (CA-1, decisão 2) | backend + frontend · Testes/casos/kanban/M02-03.json |
 | M02-04 | Ana com 2 tarefas na Análise e 5 na Elaboração; Beto com 1 na Aprovação | O resumo abre | A linha de Ana mostra 2, 5, "—" e total 7; a de Beto, "—", "—", 1 e total 1 (CA-1, CA-5) | backend + frontend · Testes/casos/kanban/M02-04.json |
@@ -67,17 +67,17 @@ Kanban mostra).
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M02-16 | Caio, que não é administrador, com o filtro de colaborador do quadro no padrão (só ele) | Caio abre o resumo | A tabela mostra todos os colaboradores com tarefas, e não só Caio: o resumo ignora o filtro de colaborador (CA-7, decisão 1) | — |
-| M02-17 | Adm com o quadro filtrado por Ana e Beto | Adm abre o resumo | A tabela mostra todos os colaboradores com tarefas, inclusive os que não estão no filtro (CA-7) | — |
-| M02-18 | Tarefas de Ana no cliente Alfa e de Caio no cliente Beta, e o quadro filtrado pelo cliente Alfa | O resumo abre | Só as tarefas do cliente Alfa são contadas: Caio não aparece (CA-7) | — |
-| M02-19 | Tarefas de Ana no cliente Alfa, de Caio no cliente Beta e de Duda num terceiro cliente, e o quadro filtrado pelos clientes Alfa e Beta | O resumo abre | Ana e Caio aparecem e Duda não: com mais de um cliente no filtro, contam as tarefas de todos eles (CA-7) | — |
-| M02-20 | Tarefas de projeto concluído ou inativo | O resumo abre | Elas não são contadas, como não aparecem no quadro (CA-9) | — |
-| M02-21 | O resumo aberto e o quadro filtrado pelo cliente Alfa | A pessoa clica no nome de Ana | O filtro de colaborador do quadro passa a ser só Ana, o filtro de cliente continua Alfa, e o painel fecha (CA-8) | — |
-| M02-22 | O resumo aberto, com a linha "Sem responsável" | A pessoa clica em "Sem responsável" | O filtro de colaborador do quadro passa a ser só "Sem responsável", os outros filtros continuam, e o painel fecha (CA-8, decisão P4) | — |
-| M02-23 | O resumo mostra Ana com 2 na Análise e 5 na Elaboração | O quadro é filtrado só por Ana | A coluna Análise tem 2 cartões e a Elaboração tem 5: os números do resumo batem com os do quadro (CA-9) | — |
-| M02-24 | O resumo aberto, com Ana com 2 na Análise | Uma tarefa de Ana é movida da Análise para a Elaboração (por ela ou por outra pessoa, e o quadro se atualiza) | O resumo passa a mostrar Ana com 1 na Análise e mais 1 na Elaboração, sem precisar fechar e abrir de novo (CA-9) | — |
-| M02-25 | A pessoa deixou o painel aberto e saiu do Kanban | Ela volta ao Kanban no mesmo navegador | O painel já abre aberto (CA-10) | — |
-| M02-26 | A pessoa deixou o painel aberto e depois o fechou | Ela volta ao Kanban no mesmo navegador | O painel abre fechado (CA-10) | — |
+| M02-16 | Caio, que não é administrador, com o filtro de colaborador do quadro no padrão (só ele) | Caio abre o resumo | A tabela mostra todos os colaboradores com tarefas, e não só Caio: o resumo ignora o filtro de colaborador (CA-7, decisão 1) | backend + frontend · Testes/casos/kanban/M02-16.json |
+| M02-17 | Adm com o quadro filtrado por Ana e Beto | Adm abre o resumo | A tabela mostra todos os colaboradores com tarefas, inclusive os que não estão no filtro (CA-7) | backend + frontend · Testes/casos/kanban/M02-17.json |
+| M02-18 | Tarefas de Ana no cliente Alfa e de Caio no cliente Beta, e o quadro filtrado pelo cliente Alfa | O resumo abre | Só as tarefas do cliente Alfa são contadas: Caio não aparece (CA-7) | backend + frontend · Testes/casos/kanban/M02-18.json |
+| M02-19 | Tarefas de Ana no cliente Alfa, de Caio no cliente Beta e de Duda num terceiro cliente, e o quadro filtrado pelos clientes Alfa e Beta | O resumo abre | Ana e Caio aparecem e Duda não: com mais de um cliente no filtro, contam as tarefas de todos eles (CA-7) | backend + frontend · Testes/casos/kanban/M02-19.json |
+| M02-20 | Tarefas de projeto concluído ou inativo | O resumo abre | Elas não são contadas, como não aparecem no quadro (CA-9) | backend + frontend · Testes/casos/kanban/M02-20.json |
+| M02-21 | O resumo aberto e o quadro filtrado pelo cliente Alfa | A pessoa clica no nome de Ana | O filtro de colaborador do quadro passa a ser só Ana, o filtro de cliente continua Alfa, e o painel fecha (CA-8) | frontend · Testes/casos/kanban/M02-21.json |
+| M02-22 | O resumo aberto, com a linha "Sem responsável" | A pessoa clica em "Sem responsável" | O filtro de colaborador do quadro passa a ser só "Sem responsável", os outros filtros continuam, e o painel fecha (CA-8, decisão P4) | frontend · Testes/casos/kanban/M02-22.json |
+| M02-23 | O resumo mostra Ana com 2 na Análise e 5 na Elaboração | O quadro é filtrado só por Ana | A coluna Análise tem 2 cartões e a Elaboração tem 5: os números do resumo batem com os do quadro (CA-9) | backend + frontend · Testes/casos/kanban/M02-23.json |
+| M02-24 | O resumo aberto, com Ana com 2 na Análise | Uma tarefa de Ana é movida da Análise para a Elaboração (por ela ou por outra pessoa, e o quadro se atualiza) | O resumo passa a mostrar Ana com 1 na Análise e mais 1 na Elaboração, sem precisar fechar e abrir de novo (CA-9) | manual, a conferir pelo testador |
+| M02-25 | A pessoa deixou o painel aberto e saiu do Kanban | Ela volta ao Kanban no mesmo navegador | O painel já abre aberto (CA-10) | backend + frontend · Testes/casos/kanban/M02-25.json |
+| M02-26 | A pessoa deixou o painel aberto e depois o fechou | Ela volta ao Kanban no mesmo navegador | O painel abre fechado (CA-10) | backend + frontend · Testes/casos/kanban/M02-26.json |
 
 **Casos de borda e dependências do cadastro (M02b)**
 
