@@ -23,6 +23,7 @@ import ResumoKanban from './components/ResumoKanban';
 import TourGuia from '../../../components/TourGuia';
 import DialogoVisualizarTarefa from './components/DialogoVisualizarTarefa';
 import { moverEmSequencia, avisoFinalDeMoverVarias } from './utils/moverVarias';
+import { avisoFinalDaTroca } from './utils/trocarVarias';
 import { colaboradoresAtivos as filtrarColaboradoresAtivos } from './utils/opcoesResponsavel';
 import {
   alterarFiltros,
@@ -237,15 +238,15 @@ export default function KanbanPage() {
   // Várias tarefas de uma vez: o mesmo endpoint de mover uma, chamado uma vez por tarefa e em
   // sequência, para cada uma passar pelas mesmas regras (permissão, histórico, conclusão do
   // projeto). Uma falha não interrompe as outras; o aviso no fim diz quais ficaram.
-  const [progressoLote, setProgressoLote] = useState(null); // { feitas, total }
+  const [progressoLote, setProgressoLote] = useState(null); // { verbo, feitas, total }
   // ETP-16: a sequência e o aviso final em utils/moverVarias.js.
   const handleMoverVarias = async (lista, etapaIdDestino) => {
     const nomeDestino = etapas.find((e) => e.id === etapaIdDestino)?.nome ?? 'Atendimento';
-    setProgressoLote({ feitas: 0, total: lista.length });
+    setProgressoLote({ verbo: 'Movendo', feitas: 0, total: lista.length });
     const { falhas } = await moverEmSequencia(
       lista,
       ({ tarefa, colaboradorResponsavelId }) => moverTarefaEtapa(tarefa.id, etapaIdDestino, colaboradorResponsavelId),
-      (feitas, total) => setProgressoLote({ feitas, total }),
+      (feitas, total) => setProgressoLote({ verbo: 'Movendo', feitas, total }),
     );
     setProgressoLote(null);
     queryClient.invalidateQueries({ queryKey: ['kanban-tarefas'] });
@@ -253,6 +254,32 @@ export default function KanbanPage() {
     const aviso = avisoFinalDeMoverVarias({ total: lista.length, falhas, nomeDestino });
     if (aviso.tipo === 'sucesso') toast.success(aviso.texto);
     else if (aviso.tipo === 'erro') toast.error(aviso.texto);
+    else toast.warning(aviso.texto, { duration: 10000 });
+  };
+
+  // ETP-19: trocar o responsável das marcadas. Como o mover várias (convenção "Ação em lote"): o mesmo
+  // PUT da troca de uma tarefa só (ETP-17), uma vez por tarefa e em sequência (moverEmSequencia), e cada
+  // uma passa pela permissão e pelo histórico de quando é trocada sozinha; uma recusa não interrompe as
+  // outras. `aEnviar` já vem sem as riscadas e sem as que estão com o escolhido (utils/trocarVarias.js);
+  // vazia (decisão P7), nenhum pedido sai e o aviso diz que nada precisou mudar.
+  const handleTrocarVarias = async (aEnviar, escolhido) => {
+    let falhas = [];
+    if (aEnviar.length > 0) {
+      setProgressoLote({ verbo: 'Trocando', feitas: 0, total: aEnviar.length });
+      ({ falhas } = await moverEmSequencia(
+        aEnviar,
+        (tarefa) => trocarColaboradorTarefa(tarefa.id, escolhido.id),
+        (feitas, total) => setProgressoLote({ verbo: 'Trocando', feitas, total }),
+      ));
+      setProgressoLote(null);
+      queryClient.invalidateQueries({ queryKey: ['kanban-tarefas'] });
+      queryClient.invalidateQueries({ queryKey: ['tarefa-historico'] });
+    }
+
+    const aviso = avisoFinalDaTroca({ total: aEnviar.length, falhas, nomeEscolhido: escolhido.nome });
+    if (aviso.tipo === 'sucesso') toast.success(aviso.texto);
+    else if (aviso.tipo === 'info') toast.info(aviso.texto);
+    else if (aviso.tipo === 'erro') toast.error(aviso.texto, { duration: 10000 });
     else toast.warning(aviso.texto, { duration: 10000 });
   };
 
@@ -462,7 +489,7 @@ export default function KanbanPage() {
           <div id="tour-kanban-quadro">
           {progressoLote && (
             <p className="mb-2 text-sm text-brand-blue">
-              Movendo {progressoLote.feitas} de {progressoLote.total}…
+              {progressoLote.verbo} {progressoLote.feitas} de {progressoLote.total}…
             </p>
           )}
           <QuadroKanban
@@ -472,7 +499,9 @@ export default function KanbanPage() {
             colaboradorLogadoId={colaboradorLogadoId}
             onMoverTarefa={handleMoverTarefa}
             onMoverVarias={handleMoverVarias}
+            onTrocarVarias={handleTrocarVarias}
             isMovendo={mover.isPending || !!progressoLote}
+            isTrocando={!!progressoLote}
             chaveFiltros={JSON.stringify(filtros)}
             ehAdmin={ehAdmin}
             onReordenarColunas={handleReordenarColunas}
