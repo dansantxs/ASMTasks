@@ -1,0 +1,18 @@
+{
+  "marco": "M03",
+  "issue": 43,
+  "etapa": "AGUARDANDO_G2",
+  "branch": "docs/M03-spec",
+  "pr": { "id": null, "numero": null },
+  "feitos": [],
+  "contadores": { "devolucoesNaEtapa": 0, "rodadasNoPr": 0 },
+  "verificacao": ["node <raiz do plugin>/scripts/conferir-specs.mjs"],
+  "portoes": {
+    "G1": "\"/fabrica:marco M03 43\" (Daniel, 2026-12-24)",
+    "G2": null
+  },
+  "ressalvas": [],
+  "bloqueios": [],
+  "bloqueadoEm": null,
+  "atualizadoEm": "2026-12-24"
+}
