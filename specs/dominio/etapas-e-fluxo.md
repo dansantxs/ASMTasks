@@ -146,7 +146,7 @@ o trabalho". Detalhes e exemplos em
 | Etapa final | flag | Seguro contra renomeação. |
 | Etapa de teste | flag | Seguro contra renomeação. |
 | Etapa de elaboração | nome contém "elabora" ou "desenvolv" | A faixa Reservado some, a sugestão de ETP-06 deixa de funcionar, o crédito da comissão muda e a divisão Reservado / Em elaboração do resumo do Kanban (ETP-18) some. Nenhum erro aparece. |
-| Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio e, no lote (ETP-19), o seletor fica vazio e as tarefas da etapa de teste ficam riscadas ("Na etapa de teste, só o Suporte") para qualquer escolhido. Nenhum outro erro aparece. |
+| Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio. No lote (ETP-19), com todas as marcadas no teste o seletor fica vazio; na seleção misturada, as do teste ficam riscadas ("Na etapa de teste, só o Suporte") para qualquer escolhido. Nenhum outro erro aparece. |
 
 ## Problemas conhecidos
 

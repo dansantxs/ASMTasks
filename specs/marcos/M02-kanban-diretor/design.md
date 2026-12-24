@@ -195,9 +195,12 @@ Decisões de implementação (sem portão):
     misturadas, todos (M02-47). Sem a opção "Sem responsável" (M02-35): reaproveita
     `montarOpcoesSuporte` e `montarOpcoesColaboradores` e tira a de valor `''`. Só os ativos, pela
     `colaboradoresAtivos` que a página já passa (M02-36).
-  - `podeConfirmarTroca({ escolhidoId, aEnviar, riscadas })`: desabilitado sem escolhido
-    (M02-33) ou com todas riscadas (M02-42, P5); habilitado quando há escolhido e nenhuma
-    riscada, mesmo com `aEnviar` vazio porque todas já estão com o escolhido (M02-66, P7).
+  - `podeConfirmarTroca({ escolhidoId, aEnviar, ignoradas })`: desabilitado sem escolhido
+    (M02-33) ou com todas riscadas (M02-42, P5); habilitado quando há escolhido e nem todas
+    estão riscadas (M02-37, M02-38, M02-48), mesmo com `aEnviar` vazio porque todas já estão
+    com o escolhido (M02-66, P7). `dialogoDaTroca` junta as regras do diálogo (riscadas,
+    opções, confirmar) para a página e os testes. Corrigido no M02d: o texto aprovado dizia
+    "nenhuma riscada", o que contradizia os cenários.
   - `avisoFinalDaTroca({ total, falhas, nomeEscolhido })`, no molde de `avisoFinalDeMoverVarias`:
     `"<n> tarefas passaram para <nome>."`, `"<n> de <total> passaram para <nome>. Não foi possível
     trocar: <título> (<motivo do servidor>)"` e `"Nenhuma tarefa foi trocada. <título> (<motivo>); …"`
@@ -371,3 +374,13 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   `quadro` em `carregarKanban`; `painelResumoAberto`, `painelAntes` e `variacoes.painelGuardado` em
   `abrirKanban`; `quando.escolher`. Desvio da D4 (a): M02-21, 22, 24, 25 e 26 conferidos só por
   leitura do código; falta a tela.
+- 24/12 — M02d (PR #69): `trocarVarias.js` (`dialogoDaTroca`, `podeConfirmarTroca`,
+  `avisoFinalDaTroca`) e `DialogoTrocarResponsavelVarias.js`; uma chamada por tarefa via
+  `moverEmSequencia` (D2), sem mudança no backend de produção. Nos casos: ações
+  `abrirDialogoTrocarVarias` e `trocarVarias`, parte `responsavel`, `quando.mostrarTodosSetores` e
+  `entao.enviadas`, que o backend usa como entrada (como o `entao.pedido`) e o frontend confere.
+  **Para o decisor decidir:** (1) quatro testes em código (`Frontend/testes/trocarVarias.test.js`),
+  fora do formato de caso (ADR 0002, item 7; D4 (c)); (2) cenários de tela conferidos só por
+  leitura do código (desvio da D4 (a)): M02-01, 02, 21, 22, 24, 25, 26, 31, 32, 57, 59 e 64,
+  a conferir na tela antes do merge. Fechamento do marco: ETP-18 a ETP-20 em `etapas-e-fluxo.md`,
+  as duas specs antigas marcadas como implementadas, changelog em `estado.md`; spec `Concluída`.

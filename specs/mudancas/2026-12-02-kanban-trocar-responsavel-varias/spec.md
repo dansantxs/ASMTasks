@@ -1,6 +1,6 @@
 # Kanban: trocar o responsável de várias tarefas sem mudar a etapa
 
-- **Status:** implementada no marco [M02](../../marcos/M02-kanban-diretor/spec.md) (issue #63, PR M02d), como ETP-19 de `dominio/etapas-e-fluxo.md`. Aprovada em 2026-12-02. Os critérios de aceite e as decisões daqui viraram cenários e decisões da spec do M02, que é a referência a partir de agora.
+- **Status:** implementada no marco [M02](../../marcos/M02-kanban-diretor/spec.md) (issue #63, PR M02d (#69)), como ETP-19 de `dominio/etapas-e-fluxo.md`. Aprovada em 2026-12-02. Os critérios de aceite e as decisões daqui viraram cenários e decisões da spec do M02, que é a referência a partir de agora.
 - **Pedido por:** Daniel, 2026-12-02
 - **Branch:** `feat/kanban-trocar-responsavel-varias`
 - **Versão:** a próxima depois da 1.14.0 (changelog acumulado em `specs/estado.md`)

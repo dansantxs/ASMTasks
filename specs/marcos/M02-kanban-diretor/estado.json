@@ -1,7 +1,7 @@
 {
   "marco": "M02",
   "issue": 63,
-  "etapa": "TESTANDO",
+  "etapa": "AGUARDANDO_MERGE",
   "branch": "feat/M02d-trocar-responsavel-varias",
   "feitos": [
     {
@@ -34,8 +34,10 @@
     ]
   },
   "ressalvas": [
-    "M02-59, M02-64, M02-01, M02-02, M02-21, M02-22, M02-24, M02-25 e M02-26 conferidos só por leitura do código (desvio da D4 (a)); conferir na tela antes da spec virar Concluída"
+    "M02-01, 02, 21, 22, 24, 25, 26, 31, 32, 57, 59 e 64 conferidos só por leitura do código (desvio da D4 (a)); conferir na tela antes do merge do M02d",
+    "Quatro testes em código em Frontend/testes/trocarVarias.test.js, fora do formato de caso"
   ],
   "bloqueios": [],
-  "atualizadoEm": "2026-12-24"
+  "atualizadoEm": "2026-12-24",
+  "pr": 69
 }

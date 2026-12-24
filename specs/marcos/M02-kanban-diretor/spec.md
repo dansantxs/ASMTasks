@@ -4,7 +4,7 @@ O **quê** o marco entrega. O **como** fica em [design.md](design.md). Processo:
 
 | | |
 |---|---|
-| **Status** | Aprovada |
+| **Status** | Concluída |
 | **Data** | 23/12/2026 |
 | **Requisitos** | ETP-03, ETP-04, ETP-07 a ETP-10, ETP-15 a ETP-17 ([etapas-e-fluxo.md](../../dominio/etapas-e-fluxo.md)); ETP-18 a ETP-20 são novas neste marco (proposta na seção 4; entram na spec de domínio no fechamento do marco) |
 | **ADRs** | 0001, 0002 |
