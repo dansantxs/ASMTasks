@@ -1010,10 +1010,16 @@ const ACOES = {
 
 export const ACOES_DO_FRONTEND = Object.keys(ACOES);
 
+/**
+ * As camadas de uma parte no camadas.json: um texto ou, enquanto a regra está nos dois lados, a lista das
+ * duas (ADR 0003, item 6). Vazia quando a parte não está lá. Igual a Casos.CamadasDaParte, no backend.
+ */
+export const camadasDaParte = (valor) => (valor === undefined ? [] : [valor].flat());
+
 /** Partes do `entao` do caso que a camada confere (camadas.json). */
 export function partesDaCamada(caso, camadas, camada) {
   const daAcao = camadas.acoes?.[caso.quando?.acao] ?? {};
-  return Object.keys(caso.entao ?? {}).filter((parte) => daAcao[parte] === camada);
+  return Object.keys(caso.entao ?? {}).filter((parte) => camadasDaParte(daAcao[parte]).includes(camada));
 }
 
 /**

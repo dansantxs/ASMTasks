@@ -59,11 +59,7 @@ namespace API.Testes.Infra
                 MoverVarias => await MoverVariasAsync(caso, cadastro, clientePara, cancelamento),
                 // ETP-19: várias tarefas com o responsável trocado, uma troca de cada vez (ETP-17).
                 TrocarVarias => await TrocarVariasAsync(caso, cadastro, clientePara, cancelamento),
-                // COM-02, COM-04, COM-09: o que o servidor devolve ao Relatório de Comissão (D8).
-                GerarComissao => new JsonObject
-                {
-                    ["servidor"] = await RecorteDaComissaoAsync(caso, cadastro, clientePara(LeitorDe(cadastro)), cancelamento)
-                },
+                GerarComissao => await GerarComissaoAsync(caso, cadastro, clientePara, cancelamento),
                 // ETP-06, ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
                 // Com quando.filtros, o carregarKanban lê o quadro com entao.pedido (M02-23).
                 CarregarKanban when caso.Quando.ContainsKey("filtros") => await QuadroFiltradoAsync(caso, cadastro, clientePara, cancelamento),
@@ -242,6 +238,19 @@ namespace API.Testes.Infra
                 .Where(e => e["tipo"]?.GetValue<string>() == "C")
                 .Select(e => e["dataHora"]!.GetValue<string>())
                 .ToList();
+
+        /// <summary>
+        /// COM-02 a COM-21: o relatório pronto (GET api/relatorios/comissao, M03-01) e o recorte dos endpoints que a
+        /// tela ainda usa (`servidor`). O relatório vem primeiro: ele tem de concluir sozinho os agendamentos vencidos.
+        /// </summary>
+        private static async Task<JsonObject> GerarComissaoAsync(Caso caso, CadastroMontado cadastro,
+            Func<string, HttpClient> clientePara, CancellationToken cancelamento)
+        {
+            var leitor = clientePara(LeitorDe(cadastro));
+            var resultado = await ExecutorDaComissao.PelaApiAsync(caso, cadastro, clientePara, leitor, cancelamento);
+            resultado["servidor"] = await RecorteDaComissaoAsync(caso, cadastro, leitor, cancelamento);
+            return resultado;
+        }
 
         /// <summary>
         /// COM-02, COM-04, COM-09 (D8): o que o servidor devolve ao Relatório de Comissão, nos pedidos que

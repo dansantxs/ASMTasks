@@ -3,10 +3,15 @@
 // Backend/API.Testes/VerificacaoDosCasosTestes.cs.
 import { describe, expect, it } from 'vitest';
 import { carregarCadastroPadrao, carregarCamadas, carregarCasos } from './casos/carregar';
-import { ACOES_DO_FRONTEND, partesDaCamada } from './casos/executor';
+import { ACOES_DO_FRONTEND, camadasDaParte, partesDaCamada } from './casos/executor';
 import { juntarCadastro, SECOES_DO_CADASTRO } from './casos/montador';
 
 const CAMADAS_VALIDAS = ['backend', 'frontend'];
+// Uma camada válida ou a lista das duas, sem repetição.
+const camadaValida = (valor) => {
+  const camadas = camadasDaParte(valor);
+  return camadas.length > 0 && new Set(camadas).size === camadas.length && camadas.every((c) => CAMADAS_VALIDAS.includes(c));
+};
 const CHAVES_DO_CASO = ['$schema', '$comentario', 'cenario', 'regras', 'descricao', 'dado', 'quando', 'entao'];
 
 function problemasDoCaso({ arquivo, caso }, camadas) {
@@ -32,7 +37,7 @@ function problemasDoCaso({ arquivo, caso }, camadas) {
     return problemas;
   }
   for (const parte of Object.keys(caso.entao ?? {})) {
-    if (!CAMADAS_VALIDAS.includes(daAcao[parte])) p(`a parte "${parte}" do entao não tem camada em camadas.json (ação ${acao})`);
+    if (!camadaValida(daAcao[parte])) p(`a parte "${parte}" do entao não tem camada em camadas.json (ação ${acao})`);
   }
   if (partesDaCamada(caso, camadas, 'frontend').length && !ACOES_DO_FRONTEND.includes(acao)) {
     p(`a ação "${acao}" tem parte do frontend, mas o executor do frontend não a implementa`);
@@ -54,10 +59,10 @@ describe('Testes/casos', () => {
     expect(casos.flatMap((item) => problemasDoCaso(item, camadas))).toEqual([]);
   });
 
-  it('M01-01 · cada ação de camadas.json dá a cada parte a camada backend ou frontend', () => {
+  it('M01-01 · cada ação de camadas.json dá a cada parte a camada backend, frontend ou as duas', () => {
     const problemas = Object.entries(camadas.acoes).flatMap(([acao, partes]) =>
       Object.entries(partes)
-        .filter(([, camada]) => !CAMADAS_VALIDAS.includes(camada))
+        .filter(([, camada]) => !camadaValida(camada))
         .map(([parte, camada]) => `${acao}.${parte}: camada "${camada}"`),
     );
     expect(problemas).toEqual([]);

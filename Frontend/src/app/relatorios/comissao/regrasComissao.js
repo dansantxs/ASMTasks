@@ -4,6 +4,9 @@
  * e o Resumo. Funções puras, sem React: a página (comissao/page.js) as chama nos useMemo dela e os
  * testes (Frontend/testes, ADR 0002, item 6) as chamam direto. Saíram da página no M01e sem mudar
  * comportamento. A montagem de cada item e o crédito estão em ../useItensAgrupados.js.
+ *
+ * O servidor já tem a mesma conta (Backend/API/Regras/RelatorioDeComissao.cs, M03c), que a tela passa a
+ * usar no M03d. Até lá os casos conferem as duas: mudou uma, mude a outra.
  */
 
 import { formatarTempoComPrevisto } from '../useItensAgrupados';
