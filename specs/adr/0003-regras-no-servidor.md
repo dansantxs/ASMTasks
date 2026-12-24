@@ -1,8 +1,8 @@
 # ADR 0003: Regras de negócio no servidor, em funções puras
 
-- **Status:** Proposto (passa a Aceito com o merge do PR de spec e design do M03, G2)
+- **Status:** Aceito (pelo merge do PR #75, de spec e design do M03, G2, em 24/12/2026)
 - **Data:** 2026-12-24
-- **Decisor:** Daniel
+- **Decisor:** Daniel (aceito no G2 do M03)
 - **Origem:** [design do M03](../marcos/M03-regras-no-servidor/design.md), D1, D2, D5, D6, D7 e D8
 
 ## Contexto

@@ -3,8 +3,8 @@
 Sistema de gestão de projetos, tarefas (Kanban por etapas) e atendimentos, com relatórios de
 histórico e de comissão.
 
-- **Backend:** ASP.NET (.NET 9), ADO.NET puro com DAOs — `Backend/API` (Controllers → DAOs em
-  `DB/DAOs`, DTOs, Models). Scripts SQL em `Backend/Database` (`schema.sql` + `migration_*.sql`).
+- **Backend:** ASP.NET (.NET 9), ADO.NET puro com DAOs — `Backend/API` (Controllers → regras em
+  `Regras/` e DAOs em `DB/DAOs`, DTOs, Models). Scripts SQL em `Backend/Database` (`schema.sql` + `migration_*.sql`).
 - **Frontend:** Next.js (App Router) + React Query — `Frontend/src/app/<tela>/` com `api/` por tela.
 - **Build (é o que o CI roda):** `dotnet build Backend/ASMTasks-Backend.sln` e, em `Frontend/`,
   `npm run build`. Testes (o CI roda os mesmos): `dotnet test Backend/ASMTasks-Backend.sln` e,

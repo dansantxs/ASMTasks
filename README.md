@@ -210,6 +210,7 @@ Troque a senha após o primeiro acesso.
 ASMTasks-MVC/
 ├── Backend/
 │   ├── API/                    # ASP.NET Core 9 — API REST
+│   │   └── Regras/             # Regras de negócio em funções puras (ADR 0003)
 │   ├── API.Testes/             # Testes do backend (xUnit, API em processo, SQL Server em container)
 │   ├── Database/
 │   │   ├── schema.sql          # Criação do banco e tabelas (fonte única da estrutura)
