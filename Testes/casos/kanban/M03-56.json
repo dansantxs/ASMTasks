@@ -1,0 +1,104 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O quadro foi lido antes de quando.antes: entao.servidor.tarefas é o que Adm vê. As mensagens de entao.servidor.recusas são as que o servidor dá, e o frontend as usa no aviso.",
+  "cenario": "M03-56",
+  "regras": [
+    "ETP-19",
+    "ETP-07"
+  ],
+  "descricao": "com o quadro desatualizado, a tarefa que foi para o teste é recusada e o aviso diz qual ficou",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "caio",
+    "antes": [
+      {
+        "acao": "mover",
+        "por": "ana",
+        "tarefa": "t2",
+        "para": "aprovacao",
+        "responsavel": "beto"
+      }
+    ]
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "setor": "desenvolvimento"
+        },
+        "t2": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "setor": "desenvolvimento"
+        }
+      },
+      "recusas": {
+        "t2": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte."
+      }
+    },
+    "dialogo": {
+      "riscadas": [],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "caio"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "caio"
+      }
+    ],
+    "trocadas": [
+      "t1"
+    ],
+    "aviso": {
+      "tipo": "aviso",
+      "texto": "1 de 2 passaram para Caio. Não foi possível trocar: t2 (Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.)"
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "cronometroAberto": false
+      },
+      "t2": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "cronometroAberto": false
+      }
+    },
+    "historicos": {
+      "t1": [
+        {
+          "tipo": "A",
+          "colaborador": "caio",
+          "realizadoPor": "adm"
+        }
+      ],
+      "t2": []
+    }
+  }
+}

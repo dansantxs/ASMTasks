@@ -1,0 +1,33 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-46",
+  "regras": [
+    "ETP-04"
+  ],
+  "descricao": "Adm não põe responsável na tarefa que está no Atendimento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "adm",
+    "tarefa": "t1",
+    "responsavel": "ana"
+  },
+  "entao": {
+    "erro": "Em Atendimento a tarefa não tem responsável.",
+    "codigo": 400,
+    "tarefa": {
+      "etapa": null,
+      "responsavel": null,
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

@@ -20,6 +20,18 @@ namespace API.Testes.Infra
 
         public string Acao => Quando["acao"]?.GetValue<string>() ?? string.Empty;
 
+        /// <summary>quando.antes: os pedidos que outra pessoa fez com o quadro já lido (M03-55, M03-56).</summary>
+        public IEnumerable<JsonObject> Antes => (Quando["antes"] as JsonArray ?? []).OfType<JsonObject>();
+
+        /// <summary>O mesmo cadastro e as mesmas tarefas com outro `quando`, e sem `entao`: o pedido direto ao servidor.</summary>
+        public Caso ComQuando(JsonObject quando)
+        {
+            var conteudo = (JsonObject)Conteudo.DeepClone();
+            conteudo["quando"] = quando;
+            conteudo["entao"] = new JsonObject();
+            return this with { Conteudo = conteudo };
+        }
+
         public JsonObject Entao => Conteudo["entao"] as JsonObject ?? new JsonObject();
 
         /// <summary>Nome do teste (ADR 0002, item 9).</summary>

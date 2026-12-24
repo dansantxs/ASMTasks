@@ -1,0 +1,38 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-51",
+  "regras": [
+    "ETP-07"
+  ],
+  "descricao": "com o setor Suporte renomeado, a troca no teste não aceita ninguém",
+  "dado": {
+    "setores": {
+      "suporte": {
+        "nome": "Atendimento ao Cliente"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "beto",
+    "tarefa": "t1",
+    "responsavel": "bia"
+  },
+  "entao": {
+    "erro": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.",
+    "codigo": 400,
+    "tarefa": {
+      "etapa": "aprovacao",
+      "responsavel": "beto",
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

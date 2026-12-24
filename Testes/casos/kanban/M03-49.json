@@ -1,0 +1,40 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-49",
+  "regras": [
+    "ETP-07",
+    "ETP-17"
+  ],
+  "descricao": "Beto passa a tarefa do teste para Bia, também do Suporte",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "beto",
+    "tarefa": "t1",
+    "responsavel": "bia"
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": "aprovacao",
+      "responsavel": "bia",
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": "bia",
+        "realizadoPor": "beto"
+      }
+    ]
+  }
+}

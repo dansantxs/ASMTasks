@@ -1,0 +1,112 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O quadro foi lido antes de quando.antes: entao.servidor.tarefas é o que Caio vê. As mensagens de entao.servidor.recusas são as que o servidor dá, e o frontend as usa no aviso.",
+  "cenario": "M03-55",
+  "regras": [
+    "ETP-16",
+    "ETP-15"
+  ],
+  "descricao": "com o quadro desatualizado, a tarefa que voltou ao Atendimento é recusada e o aviso diz qual ficou",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "moverVarias",
+    "por": "caio",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "para": "elaboracao",
+    "antes": [
+      {
+        "acao": "mover",
+        "por": "adm",
+        "tarefa": "t2",
+        "para": null,
+        "responsavel": null
+      }
+    ]
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "caio",
+          "setor": "desenvolvimento",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        },
+        "t2": {
+          "etapa": "analise",
+          "responsavel": "caio",
+          "setor": "desenvolvimento",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      },
+      "recusas": {
+        "t2": "Apenas um administrador pode tirar uma tarefa do Atendimento."
+      }
+    },
+    "dialogo": {
+      "tarefas": [
+        "t1",
+        "t2"
+      ],
+      "bloqueadas": []
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "caio"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "caio"
+      }
+    ],
+    "movidas": [
+      "t1"
+    ],
+    "aviso": {
+      "tipo": "aviso",
+      "texto": "1 de 2 movidas para Elaboração. Não foi possível mover: t2 (Apenas um administrador pode tirar uma tarefa do Atendimento.)"
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "cronometroAberto": false
+      },
+      "t2": {
+        "etapa": null,
+        "responsavel": null,
+        "cronometroAberto": false
+      }
+    },
+    "historicos": {
+      "t1": [
+        {
+          "tipo": "E",
+          "colaborador": "caio",
+          "etapa": "elaboracao",
+          "realizadoPor": "caio"
+        }
+      ],
+      "t2": []
+    }
+  }
+}

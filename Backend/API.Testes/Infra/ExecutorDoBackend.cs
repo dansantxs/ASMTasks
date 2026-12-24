@@ -50,6 +50,9 @@ namespace API.Testes.Infra
         public static async Task<JsonObject> ExecutarAsync(Caso caso, CadastroMontado cadastro,
             Func<string, HttpClient> clientePara, CancellationToken cancelamento)
         {
+            if (caso.Quando.ContainsKey("antes") && caso.Acao is not (MoverVarias or TrocarVarias))
+                throw new InvalidOperationException($"quando.antes só vale em {MoverVarias} e {TrocarVarias}; veio em {caso.Acao}.");
+
             return caso.Acao switch
             {
                 Mover or TrocarResponsavel or Iniciar or Pausar => await AlterarTarefaAsync(caso, cadastro, clientePara, cancelamento),
@@ -64,6 +67,10 @@ namespace API.Testes.Infra
                 // ETP-06, ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
                 // Com quando.filtros, o carregarKanban lê o quadro com entao.pedido (M02-23).
                 CarregarKanban when caso.Quando.ContainsKey("filtros") => await QuadroFiltradoAsync(caso, cadastro, clientePara, cancelamento),
+                // ETP-20 (M03-58): o pedido de uma tela antiga, ainda com projetoIds, que o servidor ignora.
+                CarregarKanban when caso.Quando.ContainsKey("projetosDoPedidoAntigo") => ComQuadro(await RecorteDoKanbanAsync(cadastro,
+                    clientePara(Texto(caso.Quando, "por") ?? LeitorDe(cadastro)), cancelamento,
+                    string.Join("&", ChavesNaOrdem(caso.Quando["projetosDoPedidoAntigo"]).Select(chave => $"projetoIds={cadastro.Projetos[chave]}")))),
                 Arrastar or CarregarKanban or AbrirDialogoMover or AbrirDialogoTrocarVarias => new JsonObject
                 {
                     ["servidor"] = await RecorteDoKanbanAsync(cadastro,
@@ -343,19 +350,9 @@ namespace API.Testes.Infra
             var historicoProjetoAntes = IdsDe(await LerListaAsync(leitor, $"/api/projetos/{projetoId}/historico", cancelamento));
 
             HttpResponseMessage resposta;
-            if (caso.Acao == Mover)
+            if (caso.Acao is Mover or TrocarResponsavel)
             {
-                if (!quando.ContainsKey("para"))
-                    throw new InvalidOperationException("quando.para é obrigatório em mover (null = Atendimento).");
-                var para = Texto(quando, "para");
-                int? etapaId = para == null ? null : cadastro.IdDaEtapa(para);
-                resposta = await clientePara(por).PutAsJsonAsync($"/api/projetos/tarefas/{tarefaId}/etapa",
-                    new { etapaId, colaboradorResponsavelId = ResponsavelPedido(caso, cadastro, chaveTarefa) }, cancelamento);
-            }
-            else if (caso.Acao == TrocarResponsavel)
-            {
-                resposta = await clientePara(por).PutAsJsonAsync($"/api/projetos/tarefas/{tarefaId}/colaborador",
-                    new { colaboradorResponsavelId = ResponsavelPedido(caso, cadastro, chaveTarefa) }, cancelamento);
+                resposta = await EnviarAlteracaoAsync(quando, caso.Dado, cadastro, clientePara, cancelamento);
             }
             else if (caso.Acao == Iniciar)
             {
@@ -405,21 +402,22 @@ namespace API.Testes.Infra
         /// <summary>
         /// ETP-16 (e ETP-05 em cada tarefa): várias tarefas movidas juntas. Primeiro o recorte do Kanban
         /// que o diálogo usa (D8), lido por quem move. Os pedidos só são enviados quando o caso tem parte do
-        /// backend além do `servidor` (`tarefas`, `historicos`): sem ela, quem decide o que é enviado é o
+        /// backend além do `servidor` (`tarefas`, `historicos`) ou declara entao.servidor.recusas: sem isso, quem decide o que é enviado é o
         /// quadro (separarPorPermissao, responsaveisEscolhidos), e o frontend confere. Como
         /// moverEmSequencia (kanban/utils/moverVarias.js): um PUT api/projetos/tarefas/{id}/etapa por
         /// tarefa de quando.tarefas, na ordem, cada um com quando.responsavel (o "Responsável para todas";
-        /// ausente = o responsável atual de cada uma); uma recusa não interrompe as outras.
+        /// ausente = o responsável atual de cada uma); uma recusa não interrompe as outras. Antes dos pedidos
+        /// vai o de quando.antes, e as mensagens das recusas ficam em `servidor.recusas` (M03-55).
         /// </summary>
         private static async Task<JsonObject> MoverVariasAsync(Caso caso, CadastroMontado cadastro,
             Func<string, HttpClient> clientePara, CancellationToken cancelamento)
         {
             var quando = caso.Quando;
             var por = Texto(quando, "por") ?? throw new InvalidOperationException("quando.por é obrigatório em moverVarias.");
-            var resultado = new JsonObject { ["servidor"] = await RecorteDoKanbanAsync(cadastro, clientePara(por), cancelamento) };
+            var servidor = await RecorteDoKanbanAsync(cadastro, clientePara(por), cancelamento);
+            var resultado = new JsonObject { ["servidor"] = servidor };
 
-            var partes = Casos.PartesDaCamada(caso, Casos.Camadas(), Casos.Backend);
-            if (!partes.Any(p => p != "servidor")) return resultado;
+            if (!EnviaOLote(caso)) return resultado;
 
             if (quando.ContainsKey("recusadas"))
                 throw new InvalidOperationException("quando.recusadas simula a recusa só no frontend; com parte do backend os pedidos vão de verdade.");
@@ -431,6 +429,8 @@ namespace API.Testes.Infra
                 .Select(n => n!.GetValue<string>())
                 .ToList();
 
+            // Depois da leitura do quadro e antes da foto do histórico, que assim só mostra o que o lote gravou.
+            await FazerOQueVeioAntesAsync(caso, cadastro, clientePara, cancelamento);
             var leitor = clientePara(LeitorDe(cadastro));
             var antes = new Dictionary<string, HashSet<int>>();
             foreach (var chave in chaves)
@@ -440,11 +440,12 @@ namespace API.Testes.Infra
             foreach (var chave in chaves)
             {
                 var resposta = await clientePara(por).PutAsJsonAsync($"/api/projetos/tarefas/{cadastro.IdDaTarefa(chave)}/etapa",
-                    new { etapaId, colaboradorResponsavelId = ResponsavelPedido(caso, cadastro, chave) }, cancelamento);
+                    new { etapaId, colaboradorResponsavelId = ResponsavelPedido(quando, caso.Dado, cadastro, chave) }, cancelamento);
                 erros[chave] = await ErroDaRespostaAsync(resposta, cancelamento);
             }
             // Fica no resultado para a mensagem do teste; nenhuma parte do `entao` o confere.
             resultado["erros"] = erros;
+            servidor["recusas"] = Recusas(erros);
 
             resultado["tarefas"] = await EstadoDasTarefasAsync(cadastro, leitor, null, cancelamento);
             var historicos = new JsonObject();
@@ -458,13 +459,14 @@ namespace API.Testes.Infra
         /// ETP-19 (e ETP-17 em cada tarefa): o responsável de várias tarefas trocado de uma vez. Primeiro o
         /// recorte do Kanban que o diálogo usa (D8), lido por quem troca. Os pedidos só são enviados quando o
         /// caso tem parte do backend além do `servidor` (`tarefas`, `historicos`) ou declara
-        /// entao.servidor.historicos. Quem decide o que é enviado é o diálogo (trocarVarias.js: sem as
+        /// entao.servidor.historicos ou entao.servidor.recusas. Quem decide o que é enviado é o diálogo (trocarVarias.js: sem as
         /// riscadas e sem as que já estão com o escolhido), e o frontend confere que ele envia entao.enviadas;
         /// o backend envia exatamente essa lista, como lê o Kanban com o entao.pedido do abrirKanban. Como
         /// moverEmSequencia (kanban/utils/moverVarias.js): um PUT api/projetos/tarefas/{id}/colaborador por
         /// item, na ordem; uma recusa não interrompe as outras. Depois, o estado das tarefas e os eventos
         /// novos do histórico de cada tarefa de quando.tarefas, em `historicos` e em `servidor.historicos`
-        /// (o que o frontend usa na linha do tempo, M02-58).
+        /// (o que o frontend usa na linha do tempo, M02-58). quando.antes e `servidor.recusas`, como no
+        /// moverVarias (M03-56).
         /// </summary>
         private static async Task<JsonObject> TrocarVariasAsync(Caso caso, CadastroMontado cadastro,
             Func<string, HttpClient> clientePara, CancellationToken cancelamento)
@@ -474,9 +476,7 @@ namespace API.Testes.Infra
             var servidor = await RecorteDoKanbanAsync(cadastro, clientePara(por), cancelamento);
             var resultado = new JsonObject { ["servidor"] = servidor };
 
-            var partes = Casos.PartesDaCamada(caso, Casos.Camadas(), Casos.Backend);
-            var declaraHistoricos = (caso.Entao["servidor"] as JsonObject)?.ContainsKey("historicos") == true;
-            if (!partes.Any(p => p != "servidor") && !declaraHistoricos) return resultado;
+            if (!EnviaOLote(caso)) return resultado;
 
             if (quando.ContainsKey("recusadas"))
                 throw new InvalidOperationException("quando.recusadas simula a recusa só no frontend; com parte do backend os pedidos vão de verdade.");
@@ -486,6 +486,8 @@ namespace API.Testes.Infra
                 .Select(n => n!.GetValue<string>())
                 .ToList();
 
+            // Depois da leitura do quadro e antes da foto do histórico, que assim só mostra o que o lote gravou.
+            await FazerOQueVeioAntesAsync(caso, cadastro, clientePara, cancelamento);
             var leitor = clientePara(LeitorDe(cadastro));
             var antes = new Dictionary<string, HashSet<int>>();
             foreach (var chave in chaves)
@@ -505,6 +507,7 @@ namespace API.Testes.Infra
             }
             // Fica no resultado para a mensagem do teste; nenhuma parte do `entao` o confere.
             resultado["erros"] = erros;
+            servidor["recusas"] = Recusas(erros);
 
             resultado["tarefas"] = await EstadoDasTarefasAsync(cadastro, leitor, null, cancelamento);
             var historicos = new JsonObject();
@@ -516,15 +519,69 @@ namespace API.Testes.Infra
         }
 
         /// <summary>
-        /// O responsável que vai no pedido de mover a tarefa: quando.responsavel ou, sem ele, o responsável
-        /// atual do `dado` (o que o diálogo sugere nas demais etapas, ETP-06). `inexistente` vira um id que
-        /// não está no cadastro.
+        /// O pedido de `mover` ou `trocarResponsavel` descrito por `pedido` ({ acao, por, tarefa, para,
+        /// responsavel }, o próprio `quando` ou um item de quando.antes), como a tela o envia.
         /// </summary>
-        private static int? ResponsavelPedido(Caso caso, CadastroMontado cadastro, string chaveTarefa)
+        private static async Task<HttpResponseMessage> EnviarAlteracaoAsync(JsonObject pedido, JsonObject dado,
+            CadastroMontado cadastro, Func<string, HttpClient> clientePara, CancellationToken cancelamento)
         {
-            var chaveResponsavel = caso.Quando.ContainsKey("responsavel")
-                ? Texto(caso.Quando, "responsavel")
-                : (caso.Dado["tarefas"]?[chaveTarefa] as JsonObject)?["responsavel"]?.GetValue<string>();
+            var acao = Texto(pedido, "acao");
+            var por = Texto(pedido, "por") ?? throw new InvalidOperationException($"'por' é obrigatório em {acao}.");
+            var tarefa = Texto(pedido, "tarefa") ?? throw new InvalidOperationException($"'tarefa' é obrigatório em {acao}.");
+            var rota = $"/api/projetos/tarefas/{cadastro.IdDaTarefa(tarefa)}";
+            var colaboradorResponsavelId = ResponsavelPedido(pedido, dado, cadastro, tarefa);
+
+            switch (acao)
+            {
+                case Mover:
+                    if (!pedido.ContainsKey("para"))
+                        throw new InvalidOperationException("'para' é obrigatório em mover (null = Atendimento).");
+                    var para = Texto(pedido, "para");
+                    int? etapaId = para == null ? null : cadastro.IdDaEtapa(para);
+                    return await clientePara(por).PutAsJsonAsync($"{rota}/etapa", new { etapaId, colaboradorResponsavelId }, cancelamento);
+                case TrocarResponsavel:
+                    return await clientePara(por).PutAsJsonAsync($"{rota}/colaborador", new { colaboradorResponsavelId }, cancelamento);
+                default:
+                    throw new InvalidOperationException($"\"{acao}\" não é um pedido de mover nem de trocar o responsável.");
+            }
+        }
+
+        /// <summary>
+        /// quando.antes (M03-55, M03-56): o que outra pessoa fez depois que o quadro foi lido e antes do lote.
+        /// Cada pedido tem de ser aceito; senão o caso não monta o quadro desatualizado que descreve.
+        /// </summary>
+        private static async Task FazerOQueVeioAntesAsync(Caso caso, CadastroMontado cadastro,
+            Func<string, HttpClient> clientePara, CancellationToken cancelamento)
+        {
+            foreach (var pedido in caso.Antes)
+            {
+                var resposta = await EnviarAlteracaoAsync(pedido, caso.Dado, cadastro, clientePara, cancelamento);
+                if (await ErroDaRespostaAsync(resposta, cancelamento) is { } erro)
+                    throw new InvalidOperationException($"O servidor recusou {pedido.ToJsonString()}, de quando.antes: {erro}");
+            }
+        }
+
+        /// <summary>
+        /// O lote sai de verdade no backend: o caso tem parte do backend além do `servidor`, ou declara em
+        /// `servidor` o que só existe depois dele (`historicos`, `recusas`).
+        /// </summary>
+        private static bool EnviaOLote(Caso caso) =>
+            Casos.PartesDaCamada(caso, Casos.Camadas(), Casos.Backend).Any(p => p != "servidor")
+            || (caso.Entao["servidor"] is JsonObject servidor && (servidor.ContainsKey("historicos") || servidor.ContainsKey("recusas")));
+
+        /// <summary>As mensagens das tarefas que o servidor recusou no lote: { tarefa: mensagem } (entao.servidor.recusas).</summary>
+        private static JsonObject Recusas(JsonObject erros) =>
+            new(erros.Where(e => e.Value != null).Select(e => KeyValuePair.Create(e.Key, e.Value?.DeepClone())));
+
+        /// <summary>
+        /// O responsável que vai no pedido: `responsavel` ou, sem ele, o responsável atual do `dado` (o que o
+        /// diálogo sugere nas demais etapas, ETP-06). `inexistente` vira um id que não está no cadastro.
+        /// </summary>
+        private static int? ResponsavelPedido(JsonObject pedido, JsonObject dado, CadastroMontado cadastro, string chaveTarefa)
+        {
+            var chaveResponsavel = pedido.ContainsKey("responsavel")
+                ? Texto(pedido, "responsavel")
+                : (dado["tarefas"]?[chaveTarefa] as JsonObject)?["responsavel"]?.GetValue<string>();
             if (chaveResponsavel == ColaboradorInexistente) return IdInexistente;
             return chaveResponsavel == null ? null : cadastro.Colaborador(chaveResponsavel).Id;
         }

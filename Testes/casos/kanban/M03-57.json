@@ -1,0 +1,35 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "A parte do servidor do M03-57: o arraste que sai do quadro desatualizado, com a tarefa já no Atendimento. O aviso na tela é conferido à mão.",
+  "cenario": "M03-57",
+  "regras": [
+    "ETP-15"
+  ],
+  "descricao": "Caio arrasta para a Elaboração a tarefa que já voltou ao Atendimento, e ela continua lá",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "mover",
+    "por": "caio",
+    "tarefa": "t1",
+    "para": "elaboracao",
+    "responsavel": "caio"
+  },
+  "entao": {
+    "erro": "Apenas um administrador pode tirar uma tarefa do Atendimento.",
+    "codigo": 403,
+    "tarefa": {
+      "etapa": null,
+      "responsavel": null,
+      "cronometroAberto": false
+    },
+    "historico": []
+  }
+}

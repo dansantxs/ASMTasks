@@ -1,0 +1,41 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Dado gravado antes do M03: a tarefa está no Atendimento com responsável.",
+  "cenario": "M03-47",
+  "regras": [
+    "ETP-04",
+    "ETP-17"
+  ],
+  "descricao": "Adm tira o responsável que ficou numa tarefa do Atendimento",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarResponsavel",
+    "por": "adm",
+    "tarefa": "t1",
+    "responsavel": null
+  },
+  "entao": {
+    "erro": null,
+    "codigo": 204,
+    "tarefa": {
+      "etapa": null,
+      "responsavel": null,
+      "cronometroAberto": false
+    },
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": null,
+        "realizadoPor": "adm"
+      }
+    ]
+  }
+}
