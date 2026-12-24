@@ -454,7 +454,7 @@ function RankingColaboradores({ titulo, descricao, itens, corBadge, visiveisPadr
       <ol className="space-y-2">
         {exibidos.map((item, idx) => (
           <LinhaRanking
-            key={item.nome}
+            key={item.colaboradorId ?? item.nome}
             item={item}
             posicao={idx + 1}
             corBadge={corBadge}

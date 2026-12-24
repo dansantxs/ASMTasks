@@ -176,6 +176,11 @@ namespace API.DTOs.Dashboard
 
     public class TopColaboradorDTO
     {
+        /// <summary>
+        /// Só no ranking de tarefas, em que dois colaboradores com o mesmo nome são duas linhas (COM-22). O de
+        /// atendimentos junta por nome e vem com null.
+        /// </summary>
+        public int? ColaboradorId { get; set; }
         public string Nome { get; set; } = "";
         public int Total { get; set; }
         public List<DashboardLinhaDTO> Itens { get; set; } = new();
