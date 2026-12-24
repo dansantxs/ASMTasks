@@ -1,0 +1,66 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-48",
+  "regras": [
+    "ETP-19",
+    "ETP-07"
+  ],
+  "descricao": "Escolhendo Caio a tarefa da Aprovação fica riscada e só a da Análise passa para ele",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "caio"
+  },
+  "entao": {
+    "dialogo": {
+      "riscadas": [
+        {
+          "tarefa": "t1",
+          "motivo": "Na etapa de teste, só o Suporte"
+        }
+      ],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t2",
+        "responsavel": "caio"
+      }
+    ],
+    "trocadas": [
+      "t2"
+    ],
+    "aviso": {
+      "tipo": "sucesso",
+      "texto": "1 tarefa passou para Caio."
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio"
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "A recusa do servidor é simulada no frontend, como em M01-83: Ana pegou a Tarefa 2 antes de o quadro de Caio se atualizar.",
+  "cenario": "M02-55",
+  "regras": [
+    "ETP-19"
+  ],
+  "descricao": "Com o servidor recusando a segunda de três tarefas as outras são trocadas e o aviso diz qual ficou",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "titulo": "Tarefa 1",
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "titulo": "Tarefa 2",
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "titulo": "Tarefa 3",
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    },
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "caio",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "responsavel": "bruno",
+    "recusadas": {
+      "t2": "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa."
+    }
+  },
+  "entao": {
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "bruno"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "bruno"
+      },
+      {
+        "tarefa": "t3",
+        "responsavel": "bruno"
+      }
+    ],
+    "trocadas": [
+      "t1",
+      "t3"
+    ],
+    "aviso": {
+      "tipo": "aviso",
+      "texto": "2 de 3 passaram para Bruno. Não foi possível trocar: Tarefa 2 (Apenas o responsável ou um administrador pode alterar o responsável desta tarefa.)"
+    }
+  }
+}

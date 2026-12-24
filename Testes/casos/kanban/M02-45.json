@@ -1,0 +1,47 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-45",
+  "regras": [
+    "ETP-19",
+    "ETP-08"
+  ],
+  "descricao": "Sem tarefa na Aprovação e todas do Desenvolvimento o seletor mostra o setor com a opção de todos",
+  "dado": {
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "elaboracao",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ]
+  },
+  "entao": {
+    "opcoes": [
+      "ana",
+      "bruno",
+      "caio"
+    ],
+    "mostrarTodosSetores": false,
+    "podeMostrarTodosSetores": true,
+    "aviso": null
+  }
+}

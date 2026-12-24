@@ -1,0 +1,56 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-39",
+  "regras": [
+    "ETP-19",
+    "ETP-03"
+  ],
+  "descricao": "Caio passa para Ana uma tarefa sem responsável",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "caio",
+    "tarefas": [
+      "t1"
+    ],
+    "responsavel": "ana"
+  },
+  "entao": {
+    "dialogo": {
+      "riscadas": [],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "ana"
+      }
+    ],
+    "trocadas": [
+      "t1"
+    ],
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana"
+      }
+    },
+    "historicos": {
+      "t1": [
+        {
+          "tipo": "A",
+          "colaborador": "ana",
+          "realizadoPor": "caio"
+        }
+      ]
+    }
+  }
+}

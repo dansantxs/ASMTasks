@@ -1,0 +1,61 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Recusas simuladas no frontend, como em M01-83.",
+  "cenario": "M02-56",
+  "regras": [
+    "ETP-19"
+  ],
+  "descricao": "Com o servidor recusando todas as enviadas nenhuma muda e o aviso diz o motivo de cada uma",
+  "dado": {
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "titulo": "Tarefa 1",
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "titulo": "Tarefa 2",
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "caio",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "bruno",
+    "recusadas": {
+      "t1": "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa.",
+      "t2": "Tarefa não encontrada."
+    }
+  },
+  "entao": {
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "bruno"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "bruno"
+      }
+    ],
+    "trocadas": [],
+    "aviso": {
+      "tipo": "erro",
+      "texto": "Nenhuma tarefa foi trocada. Tarefa 1 (Apenas o responsável ou um administrador pode alterar o responsável desta tarefa.); Tarefa 2 (Tarefa não encontrada.)"
+    }
+  }
+}

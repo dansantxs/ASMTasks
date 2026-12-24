@@ -1,0 +1,42 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-34",
+  "regras": [
+    "ETP-19"
+  ],
+  "descricao": "Escolher Caio no seletor habilita o confirmar",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "responsavel": "caio"
+  },
+  "entao": {
+    "riscadas": [],
+    "responsavel": "caio",
+    "confirmarHabilitado": true
+  }
+}

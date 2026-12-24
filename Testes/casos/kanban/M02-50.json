@@ -1,0 +1,43 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Dependência do cadastro (etapas-e-fluxo.md): o Suporte é reconhecido pelo nome do setor (\"suporte\"). A chave do setor continua suporte; o nome passa a ser \"Atendimento ao cliente\", e Beto e Bia deixam de ser reconhecidos.",
+  "cenario": "M02-50",
+  "regras": [
+    "ETP-19",
+    "ETP-07"
+  ],
+  "descricao": "Com o setor Suporte renomeado e tarefas só na Aprovação o seletor fica vazio e o aviso aparece",
+  "dado": {
+    "setores": {
+      "suporte": {
+        "nome": "Atendimento ao cliente"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ]
+  },
+  "entao": {
+    "riscadas": [],
+    "opcoes": [],
+    "aviso": "Nenhum colaborador ativo no setor Suporte.",
+    "confirmarHabilitado": false
+  }
+}

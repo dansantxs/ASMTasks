@@ -1,0 +1,66 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-49",
+  "regras": [
+    "ETP-19",
+    "ETP-07"
+  ],
+  "descricao": "Escolhendo Bia do Suporte as tarefas da Aprovação e da Análise passam para ela",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "bia"
+  },
+  "entao": {
+    "dialogo": {
+      "riscadas": [],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "bia"
+      },
+      {
+        "tarefa": "t2",
+        "responsavel": "bia"
+      }
+    ],
+    "trocadas": [
+      "t1",
+      "t2"
+    ],
+    "aviso": {
+      "tipo": "sucesso",
+      "texto": "2 tarefas passaram para Bia."
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "bia"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "bia"
+      }
+    }
+  }
+}

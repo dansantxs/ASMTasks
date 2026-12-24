@@ -29,9 +29,11 @@ namespace API.Testes.Infra
         public const string AbrirKanban = "abrirKanban";
         public const string FiltrarQuadro = "filtrarQuadro";
         public const string AbrirResumo = "abrirResumo";
+        public const string AbrirDialogoTrocarVarias = "abrirDialogoTrocarVarias";
+        public const string TrocarVarias = "trocarVarias";
 
         public static readonly IReadOnlySet<string> Acoes =
-            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao, AbrirKanban, FiltrarQuadro, AbrirResumo };
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, GerarComissao, AbrirKanban, FiltrarQuadro, AbrirResumo, AbrirDialogoTrocarVarias, TrocarVarias };
 
         /// <summary>ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0 na API).</summary>
         public const string SemResponsavel = "semResponsavel";
@@ -48,6 +50,8 @@ namespace API.Testes.Infra
             {
                 Mover or TrocarResponsavel or Iniciar or Pausar => await AlterarTarefaAsync(caso, cadastro, clientePara, cancelamento),
                 MoverVarias => await MoverVariasAsync(caso, cadastro, clientePara, cancelamento),
+                // ETP-19: várias tarefas com o responsável trocado, uma troca de cada vez (ETP-17).
+                TrocarVarias => await TrocarVariasAsync(caso, cadastro, clientePara, cancelamento),
                 // COM-02, COM-04, COM-09: o que o servidor devolve ao Relatório de Comissão (D8).
                 GerarComissao => new JsonObject
                 {
@@ -56,7 +60,7 @@ namespace API.Testes.Infra
                 // ETP-06, ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
                 // Com quando.filtros, o carregarKanban lê o quadro com entao.pedido (M02-23).
                 CarregarKanban when caso.Quando.ContainsKey("filtros") => await QuadroFiltradoAsync(caso, cadastro, clientePara, cancelamento),
-                Arrastar or CarregarKanban or AbrirDialogoMover => new JsonObject
+                Arrastar or CarregarKanban or AbrirDialogoMover or AbrirDialogoTrocarVarias => new JsonObject
                 {
                     ["servidor"] = await RecorteDoKanbanAsync(cadastro,
                         clientePara(Texto(caso.Quando, "por") ?? LeitorDe(cadastro)), cancelamento)
@@ -71,7 +75,7 @@ namespace API.Testes.Infra
 
         /// <summary>
         /// Recorte implícito do servidor (ADR 0002, item 8) para as ações que partem do Kanban
-        /// (`arrastar`, `carregarKanban`, `abrirDialogoMover`, `moverVarias`, `abrirKanban`, `filtrarQuadro`, `abrirResumo`): as tarefas do `dado` de projetos ativos e não concluídos, com etapa, responsável e setor
+        /// (`arrastar`, `carregarKanban`, `abrirDialogoMover`, `moverVarias`, `abrirKanban`, `filtrarQuadro`, `abrirResumo`, `abrirDialogoTrocarVarias`, `trocarVarias`): as tarefas do `dado` de projetos ativos e não concluídos, com etapa, responsável e setor
         /// do próprio `dado`. Em `abrirKanban` e `filtrarQuadro`, e em `abrirResumo` e `carregarKanban` quando o
         /// caso declara entao.pedido, só as que passam pelos filtros do pedido
         /// (cliente do projeto e responsável; `semResponsavel` = sem responsável), como o servidor filtra (ETP-18, ETP-20).
@@ -439,6 +443,67 @@ namespace API.Testes.Infra
             foreach (var chave in chaves)
                 historicos[chave] = EventosDoCaso(await EventosNovosAsync(leitor, cadastro.IdDaTarefa(chave), antes[chave], cancelamento), cadastro);
             resultado["historicos"] = historicos;
+            return resultado;
+        }
+
+        /// <summary>
+        /// ETP-19 (e ETP-17 em cada tarefa): o responsável de várias tarefas trocado de uma vez. Primeiro o
+        /// recorte do Kanban que o diálogo usa (D8), lido por quem troca. Os pedidos só são enviados quando o
+        /// caso tem parte do backend além do `servidor` (`tarefas`, `historicos`) ou declara
+        /// entao.servidor.historicos. Quem decide o que é enviado é o diálogo (trocarVarias.js: sem as
+        /// riscadas e sem as que já estão com o escolhido), e o frontend confere que ele envia entao.enviadas;
+        /// o backend envia exatamente essa lista, como lê o Kanban com o entao.pedido do abrirKanban. Como
+        /// moverEmSequencia (kanban/utils/moverVarias.js): um PUT api/projetos/tarefas/{id}/colaborador por
+        /// item, na ordem; uma recusa não interrompe as outras. Depois, o estado das tarefas e os eventos
+        /// novos do histórico de cada tarefa de quando.tarefas, em `historicos` e em `servidor.historicos`
+        /// (o que o frontend usa na linha do tempo, M02-58).
+        /// </summary>
+        private static async Task<JsonObject> TrocarVariasAsync(Caso caso, CadastroMontado cadastro,
+            Func<string, HttpClient> clientePara, CancellationToken cancelamento)
+        {
+            var quando = caso.Quando;
+            var por = Texto(quando, "por") ?? throw new InvalidOperationException("quando.por é obrigatório em trocarVarias.");
+            var servidor = await RecorteDoKanbanAsync(cadastro, clientePara(por), cancelamento);
+            var resultado = new JsonObject { ["servidor"] = servidor };
+
+            var partes = Casos.PartesDaCamada(caso, Casos.Camadas(), Casos.Backend);
+            var declaraHistoricos = (caso.Entao["servidor"] as JsonObject)?.ContainsKey("historicos") == true;
+            if (!partes.Any(p => p != "servidor") && !declaraHistoricos) return resultado;
+
+            if (quando.ContainsKey("recusadas"))
+                throw new InvalidOperationException("quando.recusadas simula a recusa só no frontend; com parte do backend os pedidos vão de verdade.");
+            var enviadas = caso.Entao["enviadas"] as JsonArray
+                           ?? throw new InvalidOperationException("entao.enviadas é obrigatório em trocarVarias com parte do backend: é a lista que o backend envia.");
+            var chaves = (quando["tarefas"] as JsonArray ?? throw new InvalidOperationException("quando.tarefas é obrigatório em trocarVarias."))
+                .Select(n => n!.GetValue<string>())
+                .ToList();
+
+            var leitor = clientePara(LeitorDe(cadastro));
+            var antes = new Dictionary<string, HashSet<int>>();
+            foreach (var chave in chaves)
+                antes[chave] = IdsDe(await LerListaAsync(leitor, $"/api/projetos/tarefas/{cadastro.IdDaTarefa(chave)}/historico", cancelamento));
+
+            var erros = new JsonObject();
+            foreach (var item in enviadas.OfType<JsonObject>())
+            {
+                var chave = Texto(item, "tarefa") ?? throw new InvalidOperationException("Cada item de entao.enviadas tem 'tarefa'.");
+                if (!chaves.Contains(chave))
+                    throw new InvalidOperationException($"entao.enviadas cita a tarefa \"{chave}\", que não está em quando.tarefas.");
+                var responsavel = Texto(item, "responsavel")
+                                  ?? throw new InvalidOperationException("Cada item de entao.enviadas tem 'responsavel': no lote não há \"Sem responsável\".");
+                var resposta = await clientePara(por).PutAsJsonAsync($"/api/projetos/tarefas/{cadastro.IdDaTarefa(chave)}/colaborador",
+                    new { colaboradorResponsavelId = cadastro.Colaborador(responsavel).Id }, cancelamento);
+                erros[chave] = await ErroDaRespostaAsync(resposta, cancelamento);
+            }
+            // Fica no resultado para a mensagem do teste; nenhuma parte do `entao` o confere.
+            resultado["erros"] = erros;
+
+            resultado["tarefas"] = await EstadoDasTarefasAsync(cadastro, leitor, null, cancelamento);
+            var historicos = new JsonObject();
+            foreach (var chave in chaves)
+                historicos[chave] = EventosDoCaso(await EventosNovosAsync(leitor, cadastro.IdDaTarefa(chave), antes[chave], cancelamento), cadastro);
+            resultado["historicos"] = historicos;
+            servidor["historicos"] = historicos.DeepClone();
             return resultado;
         }
 

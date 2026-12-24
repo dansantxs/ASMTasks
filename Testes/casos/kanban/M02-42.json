@@ -1,0 +1,57 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Mesmo com Bruno escolhido no seletor, o confirmar continua desabilitado (decisão P5): nada é enviado.",
+  "cenario": "M02-42",
+  "regras": [
+    "ETP-19",
+    "ETP-03"
+  ],
+  "descricao": "Caio marca só tarefas de Ana e o diálogo abre com todas riscadas e o confirmar desabilitado",
+  "dado": {
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "caio",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "bruno"
+  },
+  "entao": {
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "riscadas": [
+      {
+        "tarefa": "t1",
+        "motivo": "está com Ana"
+      },
+      {
+        "tarefa": "t2",
+        "motivo": "está com Ana"
+      }
+    ],
+    "responsavel": "bruno",
+    "confirmarHabilitado": false
+  }
+}

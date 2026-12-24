@@ -93,6 +93,28 @@
       "filtros": "frontend",
       "painelAberto": "frontend"
     },
+    "abrirDialogoTrocarVarias": {
+      "tarefas": "frontend",
+      "riscadas": "frontend",
+      "responsavel": "frontend",
+      "opcoes": "frontend",
+      "semResponsavel": "frontend",
+      "mostrarTodosSetores": "frontend",
+      "podeMostrarTodosSetores": "frontend",
+      "aviso": "frontend",
+      "confirmarHabilitado": "frontend",
+      "servidor": "backend"
+    },
+    "trocarVarias": {
+      "dialogo": "frontend",
+      "enviadas": "frontend",
+      "trocadas": "frontend",
+      "aviso": "frontend",
+      "linhaDoTempo": "frontend",
+      "tarefas": "backend",
+      "historicos": "backend",
+      "servidor": "backend"
+    },
     "abrirComissao": {
       "periodo": "frontend"
     },

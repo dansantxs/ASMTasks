@@ -1,0 +1,87 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O backend envia só as tarefas de entao.enviadas, que o frontend confere: a do Atendimento não sai, e continua no Atendimento sem responsável.",
+  "cenario": "M02-37",
+  "regras": [
+    "ETP-19",
+    "ETP-04"
+  ],
+  "descricao": "Adm troca três marcadas e a do Atendimento fica riscada e não é alterada",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": null,
+        "setor": null
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "responsavel": "caio"
+  },
+  "entao": {
+    "dialogo": {
+      "tarefas": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "riscadas": [
+        {
+          "tarefa": "t1",
+          "motivo": "Em Atendimento a tarefa não tem responsável"
+        }
+      ],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t2",
+        "responsavel": "caio"
+      },
+      {
+        "tarefa": "t3",
+        "responsavel": "caio"
+      }
+    ],
+    "trocadas": [
+      "t2",
+      "t3"
+    ],
+    "aviso": {
+      "tipo": "sucesso",
+      "texto": "2 tarefas passaram para Caio."
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": null,
+        "responsavel": null
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio"
+      },
+      "t3": {
+        "etapa": "analise",
+        "responsavel": "caio"
+      }
+    }
+  }
+}

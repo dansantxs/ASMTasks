@@ -1,0 +1,80 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-38",
+  "regras": [
+    "ETP-19",
+    "ETP-03"
+  ],
+  "descricao": "Caio troca para Bruno a tarefa dele e a de Ana fica riscada e continua com Ana",
+  "dado": {
+    "colaboradores": {
+      "bruno": {
+        "nome": "Bruno",
+        "setor": "desenvolvimento"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "caio",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "bruno"
+  },
+  "entao": {
+    "dialogo": {
+      "riscadas": [
+        {
+          "tarefa": "t2",
+          "motivo": "está com Ana"
+        }
+      ],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [
+      {
+        "tarefa": "t1",
+        "responsavel": "bruno"
+      }
+    ],
+    "trocadas": [
+      "t1"
+    ],
+    "aviso": {
+      "tipo": "sucesso",
+      "texto": "1 tarefa passou para Bruno."
+    },
+    "tarefas": {
+      "t1": {
+        "responsavel": "bruno"
+      },
+      "t2": {
+        "responsavel": "ana"
+      }
+    },
+    "historicos": {
+      "t1": [
+        {
+          "tipo": "A",
+          "colaborador": "bruno",
+          "realizadoPor": "caio"
+        }
+      ],
+      "t2": []
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Decisão P7.",
+  "cenario": "M02-66",
+  "regras": [
+    "ETP-19"
+  ],
+  "descricao": "Adm confirma com Ana duas tarefas que já são dela e nada é enviado nem gravado",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "trocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "ana"
+  },
+  "entao": {
+    "dialogo": {
+      "riscadas": [],
+      "confirmarHabilitado": true
+    },
+    "enviadas": [],
+    "trocadas": [],
+    "aviso": {
+      "tipo": "info",
+      "texto": "Nenhuma tarefa precisou mudar: todas já estavam com Ana."
+    },
+    "tarefas": {
+      "t1": {
+        "responsavel": "ana"
+      },
+      "t2": {
+        "responsavel": "ana"
+      }
+    },
+    "historicos": {
+      "t1": [],
+      "t2": []
+    }
+  }
+}

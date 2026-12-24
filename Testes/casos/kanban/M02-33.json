@@ -1,0 +1,46 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M02-33",
+  "regras": [
+    "ETP-19"
+  ],
+  "descricao": "Com três tarefas marcadas o diálogo lista as três com o seletor vazio e o confirmar desabilitado",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t3": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ]
+  },
+  "entao": {
+    "tarefas": [
+      "t1",
+      "t2",
+      "t3"
+    ],
+    "riscadas": [],
+    "responsavel": null,
+    "confirmarHabilitado": false
+  }
+}

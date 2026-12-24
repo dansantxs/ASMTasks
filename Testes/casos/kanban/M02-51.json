@@ -1,0 +1,48 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Dependência do cadastro: com o nome do setor sem \"suporte\", ninguém é do Suporte, e Beto (antes do Suporte) não pode ficar com a tarefa da etapa de teste.",
+  "cenario": "M02-51",
+  "regras": [
+    "ETP-19",
+    "ETP-07"
+  ],
+  "descricao": "Com o setor Suporte renomeado escolher Beto deixa riscada a tarefa da Aprovação",
+  "dado": {
+    "setores": {
+      "suporte": {
+        "nome": "Atendimento ao cliente"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": null,
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoTrocarVarias",
+    "por": "adm",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "responsavel": "beto"
+  },
+  "entao": {
+    "riscadas": [
+      {
+        "tarefa": "t1",
+        "motivo": "Na etapa de teste, só o Suporte"
+      }
+    ],
+    "responsavel": "beto",
+    "confirmarHabilitado": true
+  }
+}
