@@ -204,7 +204,7 @@ namespace API.Testes.Infra
                 // Cronômetro aberto = DataHoraInicio preenchida (ETP-10, ETP-11). Só abre o cronômetro:
                 // o `I` do histórico não é gravado; o caso que precisa dele o escreve em `historico`.
                 var cronometroAberto = Logico(item, "cronometroAberto", false);
-                // Relatórios (COM-07, COM-09): quem lançou e quando (sem eles, o adm e a hora da montagem),
+                // Relatórios (COM-07, COM-09): quem lançou e quando (sem eles, o adm e DataDeCadastro),
                 // a descrição e o tempo previsto ({ valor, unidade } com unidade D, H ou M).
                 var lancadoPor = Texto(item, "cadastradoPor", null);
                 var tempoExecucao = item["tempoExecucao"] as JsonObject;
@@ -226,7 +226,7 @@ namespace API.Testes.Infra
                     ("@Inicio", cronometroAberto ? agora.AddHours(-1) : null),
                     ("@SetorId", setor == null ? null : Id(montado.Setores, setor, "o setor")),
                     ("@CadastradoPor", lancadoPor == null ? cadastradoPor : montado.Colaborador(lancadoPor).Id),
-                    ("@DataCadastro", Data(item, "dataCadastro") ?? agora),
+                    ("@DataCadastro", DataDeCadastro(item, agora)),
                     ("@ExecucaoValor", tempoExecucao?["valor"]?.GetValue<int>()),
                     ("@ExecucaoUnidade", tempoExecucao == null ? null : Texto(tempoExecucao, "unidade", null)),
                     ("@TesteValor", tempoTeste?["valor"]?.GetValue<int>()),
@@ -328,6 +328,16 @@ namespace API.Testes.Infra
                     ("@Observacao", Texto(evento, "observacao", null)));
             }
         }
+
+        /// <summary>
+        /// Quando a tarefa foi lançada, se o caso não diz: a data do primeiro evento do histórico ou, sem ele, a hora
+        /// da montagem. Uma data depois dos eventos passaria a ser a de conclusão do item, que desempata a ordem da
+        /// Comissão (COM-19).
+        /// </summary>
+        public static DateTime DataDeCadastro(JsonObject tarefa, DateTime agora) =>
+            Data(tarefa, "dataCadastro")
+            ?? ((tarefa["historico"] as JsonArray)?.FirstOrDefault() is JsonObject primeiro ? Data(primeiro, "dataHora") : null)
+            ?? agora;
 
         private static IEnumerable<(string Chave, JsonObject Item)> Itens(JsonObject cadastro, string secao) =>
             (cadastro[secao] as JsonObject ?? new JsonObject())

@@ -86,13 +86,24 @@ namespace API.Testes.Infra
 
         public static JsonObject CadastroPadrao() => LerJson(Path.Combine(Caminhos.Casos, "cadastro-padrao.json"));
 
+        /// <summary>
+        /// As camadas de uma parte no camadas.json: um texto ou, enquanto a regra está nos dois lados, a lista
+        /// das duas (ADR 0003, item 6). Vazia quando a parte não está lá. Igual a camadasDaParte, no frontend.
+        /// </summary>
+        public static IReadOnlyList<string> CamadasDaParte(JsonNode? valor) => valor switch
+        {
+            null => [],
+            JsonArray lista => lista.Select(n => n!.GetValue<string>()).ToList(),
+            _ => [valor.GetValue<string>()]
+        };
+
         /// <summary>Partes do `entao` do caso que a camada confere, segundo o camadas.json.</summary>
         public static IReadOnlyList<string> PartesDaCamada(Caso caso, JsonObject camadas, string camada)
         {
             var daAcao = camadas["acoes"]?[caso.Acao] as JsonObject;
             if (daAcao == null) return [];
             return caso.Entao
-                .Where(p => daAcao[p.Key]?.GetValue<string>() == camada)
+                .Where(p => CamadasDaParte(daAcao[p.Key]).Contains(camada))
                 .Select(p => p.Key)
                 .ToList();
         }
@@ -103,7 +114,7 @@ namespace API.Testes.Infra
         /// roda no backend ainda que as outras partes sejam só do frontend.
         /// </summary>
         public static bool ServidorDoBackend(Caso caso, JsonObject camadas) =>
-            (camadas["acoes"]?[caso.Acao] as JsonObject)?["servidor"]?.GetValue<string>() == Backend;
+            CamadasDaParte((camadas["acoes"]?[caso.Acao] as JsonObject)?["servidor"]).Contains(Backend);
 
         /// <summary>O executor do backend roda o caso: tem parte do backend ou recorte do servidor a conferir.</summary>
         public static bool ConferidoPeloBackend(Caso caso, JsonObject camadas) =>

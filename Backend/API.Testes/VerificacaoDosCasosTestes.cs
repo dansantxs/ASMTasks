@@ -35,6 +35,16 @@ namespace API.Testes
             Assert.Empty(semExecutor);
         }
 
+        [Fact(DisplayName = "M03-01 · os dois lados conferem o relatório da Comissão enquanto a tela não usa o endpoint")]
+        public void ComissaoTemAsDuasCamadas()
+        {
+            var daAcao = Casos.Camadas()["acoes"]![ExecutorDoBackend.GerarComissao]!;
+            foreach (var parte in ExecutorDaComissao.Partes)
+                Assert.Equal([Casos.Backend, Casos.Frontend], Casos.CamadasDaParte(daAcao[parte]));
+            Assert.Equal([Casos.Frontend], Casos.CamadasDaParte(daAcao["pedido"]));
+            Assert.Empty(Casos.CamadasDaParte(daAcao["parteQueNaoExiste"]));
+        }
+
         [Fact(DisplayName = "M01-04 · o dado do caso altera, acrescenta e remove itens do cadastro padrão sem mudar o padrão")]
         public void DadoAlteraOCadastroPadrao()
         {
@@ -90,8 +100,8 @@ namespace API.Testes
             }
             foreach (var (parte, _) in caso.Entao)
             {
-                var camada = daAcao[parte]?.GetValue<string>();
-                if (camada == null || !_camadasValidas.Contains(camada))
+                var camadasDaParte = Casos.CamadasDaParte(daAcao[parte]);
+                if (camadasDaParte.Count == 0 || camadasDaParte.Except(_camadasValidas).Any())
                     yield return P($"a parte \"{parte}\" do entao não tem camada em camadas.json (ação {caso.Acao})");
             }
         }

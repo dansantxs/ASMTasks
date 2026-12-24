@@ -1,5 +1,5 @@
 {
-  "$comentario": "Qual camada confere cada parte do 'entao' de cada ação (ADR 0002, item 7). 'backend' = executor de Backend/API.Testes (pela API HTTP); 'frontend' = executor de Frontend/testes (função pura). Levar uma regra ao servidor (issues #41 e #43) é trocar a camada aqui e implementar a ação no executor do backend; os casos não mudam. A parte 'servidor' (D8) é sempre do backend: quando a ação a tem, o backend confere o recorte da API mesmo sem o caso declará-lo (recorte implícito, ver caso.schema.json). O que cada parte quer dizer está em caso.schema.json, 'entao.$comment'.",
+  "$comentario": "Qual camada confere cada parte do 'entao' de cada ação (ADR 0002, item 7). 'backend' = executor de Backend/API.Testes (pela API HTTP); 'frontend' = executor de Frontend/testes (função pura). Enquanto a regra está nos dois lados, a parte tem a lista das duas camadas, e as duas a conferem (ADR 0003, item 6). Levar uma regra ao servidor (issues #41 e #43) é trocar a camada aqui e implementar a ação no executor do backend; os casos não mudam. A parte 'servidor' (D8) é sempre do backend: quando a ação a tem, o backend confere o recorte da API mesmo sem o caso declará-lo (recorte implícito, ver caso.schema.json). O que cada parte quer dizer está em caso.schema.json, 'entao.$comment'.",
   "acoes": {
     "arrastar": {
       "liberadas": "frontend",
@@ -122,11 +122,11 @@
     },
     "gerarComissao": {
       "pedido": "frontend",
-      "entram": "frontend",
-      "itens": "frontend",
-      "secoes": "frontend",
-      "resumo": "frontend",
-      "variacoes": "frontend",
+      "entram": ["backend", "frontend"],
+      "itens": ["backend", "frontend"],
+      "secoes": ["backend", "frontend"],
+      "resumo": ["backend", "frontend"],
+      "variacoes": ["backend", "frontend"],
       "servidor": "backend"
     },
     "montarHistoricoTarefas": {
