@@ -2,9 +2,9 @@
   "marco": "M03",
   "issue": 43,
   "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M03c-calculo-da-comissao",
+  "branch": "feat/M03d-tela-da-comissao",
   "pr": {
-    "id": "M03c",
+    "id": "M03d",
     "numero": null
   },
   "feitos": [
@@ -15,11 +15,15 @@
     {
       "pr": "M03b",
       "numero": 77
+    },
+    {
+      "pr": "M03c",
+      "numero": 78
     }
   ],
   "contadores": {
-    "devolucoesNaEtapa": 0,
-    "rodadasNoPr": 0
+    "devolucoesNaEtapa": 1,
+    "rodadasNoPr": 1
   },
   "verificacao": [
     "node <raiz do plugin>/scripts/conferir-specs.mjs"
@@ -29,7 +33,8 @@
     "G2": "PR #75 mesclado (2026-12-24)",
     "G3": [
       "PR #76 mesclado (2026-12-24)",
-      "PR #77 mesclado (2026-12-24)"
+      "PR #77 mesclado (2026-12-24)",
+      "PR #78 mesclado (2026-12-24)"
     ]
   },
   "ressalvas": [
@@ -37,7 +42,12 @@
     "M03a e M03b: até o M03f, etapas-e-fluxo.md (\"Perguntas em aberto\" e \"Dependências do cadastro\") ainda diz que o servidor só confere ETP-03 ao mover e ao trocar",
     "M03b: o aviso de M03-57 falta conferir na tela",
     "M03c: a leitura de atendimentos faz três consultas por atendimento, de todos os períodos; no M03d ela passaria a rodar a cada troca de filtro (medir ou enxugar lá)",
-    "M03c: sem teste de 401 em api/relatorios/comissao e COM-13 sem citação em MontagemDeItens.cs (fazer no M03d)"
+    "M03c: sem teste de 401 em api/relatorios/comissao e COM-13 sem citação em MontagemDeItens.cs (fazer no M03d)",
+    "M03d: M03-06 (decisor compara três meses fechados, notas/roteiro-M03-06.md) é condição do G3",
+    "M03d: COM-02 em comissao.md (M03f) deve dizer que a data do atendimento é datetime2(0) e arredonda; P5 só tem efeito nas tarefas",
+    "M03d: GUIA-POWERSHELL.md não avisa que o backup de produção traz o servidor de e-mail (abrir issue)",
+    "M03d: código sem uso em useItensAgrupados.js (somenteConcluidas, crédito por teste) sai no M03f",
+    "M03e: ranking credita quem só teve o Atendimento; a Comissão não (some ao usar a mesma função)"
   ],
   "bloqueios": [],
   "bloqueadoEm": null,

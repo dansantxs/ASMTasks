@@ -55,10 +55,11 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
   Ação com a parte `servidor` no backend (ADR 0002, item 8) roda também no backend, que confere
   o recorte da API (o declarado no caso ou, sem ele, o implícito), mesmo quando as outras partes
   são do frontend.
-  Duas exceções ao subconjunto: o recorte do Relatório de Comissão (`gerarComissao`) é conferido
-  por igualdade, com os padrões de `caso.schema.json`, porque uma tarefa a mais muda o relatório; e
+  Três exceções ao subconjunto: o recorte do Relatório de Comissão (`gerarComissao`) é conferido
+  por igualdade, com os padrões de `caso.schema.json`, porque uma tarefa a mais muda o relatório;
   a `saida` dos Históricos (M01-103, M01-104) é comparada por igualdade completa com a saída guardada
-  antes da extração (`Frontend/testes/referencias/`), que não se regera.
+  antes da extração (`Frontend/testes/referencias/`), que não se regera; e as `exportacoes` da
+  Comissão (M03-05), com as linhas guardadas do cálculo antigo da tela, que também não se regeram.
 - **Variações do mesmo resultado:** quando o cenário pede o mesmo relatório com outra opção da
   tela (ordem, nome do cliente, tipo do Resumo), o caso usa `quando.variacoes` e confere cada
   resultado na parte `variacoes`, num arquivo só. Trocar o período numa variação é recusado, porque
@@ -78,6 +79,8 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
 - **Regra copiada na tela para antecipar a recusa:** todo caso do quadro com tarefa riscada ou barrada
   vira também um pedido direto ao servidor, que tem de recusar (`Infra/BarradasNoQuadro.cs`, M03-54). O
   caso novo entra sozinho.
+- **Regra que depende do dia:** o controller lê `IRelogio` e passa o dia à regra; o caso o fixa em
+  `quando.hoje` (`Infra/RelogioDeTeste.cs`, M03-02).
 - **Quadro desatualizado:** `quando.antes` traz o que outra pessoa fez depois da leitura do quadro, e
   `entao.servidor.recusas`, as mensagens do servidor, que o backend confere e o frontend usa no aviso
   final (M03-55, M03-56).

@@ -330,3 +330,9 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   o JavaScript em 37.500 relatórios aleatórios, sem diferença. `somenteConcluidas` não foi traduzido: entra no
   M03f. Para o M03d: medir ou enxugar a leitura de todos os atendimentos, que passa a rodar a cada filtro.
   Detalhes em `notas/desenvolvedor-M03c.md`.
+- 24/12 — **M03d** (depois do M03c, PR #78): a tela da Comissão mostra e exporta o que vem de
+  `GET api/relatorios/comissao`; `apresentacaoComissao.js` tem as linhas do PDF e do Excel, iguais às do cálculo
+  antigo. Período padrão em `GET api/relatorios/comissao/periodo-padrao`, com `IRelogio`, que o Início também usa.
+  P4 em `MontagemDeItens` e P5 com um limite exclusivo (`antesDe`) nas consultas de histórico. A Comissão passa a
+  ler só os atendimentos das conclusões do período, numa consulta. Detalhes em `notas/desenvolvedor-M03d.md`;
+  roteiro de M03-06 em `notas/roteiro-M03-06.md`.
