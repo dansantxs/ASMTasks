@@ -14,6 +14,9 @@ import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../utils/situacaoTarefa'
  * Ficava dentro do Relatório de Comissão. Saiu para cá quando os relatórios de histórico passaram
  * a mostrar a mesma coisa: duas cópias desta lógica divergiriam, e foi assim que nasceram bugs
  * como o "Reservado" saindo no nome errado num relatório e certo no outro.
+ *
+ * O servidor já tem a tradução dela (Backend/API/Regras/MontagemDeItens.cs, M03c); esta sai quando as
+ * telas passarem a receber os itens prontos (M03d e M03f). Até lá, mudou uma, mude a outra.
  */
 
 // A etapa "de desenvolvimento" de uma tarefa é identificada pelo NOME da etapa cadastrada. Ela
