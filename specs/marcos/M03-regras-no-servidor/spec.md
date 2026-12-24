@@ -38,7 +38,7 @@ cenários de mover e trocar falam do pedido feito direto ao servidor, sem passar
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M03-01 | Os dados dos casos M01-07 a M01-37 e M01-39 a M01-54 | O Relatório de Comissão é pedido ao servidor, com o período, o tipo, o colaborador e a ordem de cada caso | O servidor devolve os mesmos itens, linhas, créditos, seções e Resumo que cada caso já espera; o esperado dos casos não muda (COM-02 a COM-17, COM-19 a COM-21) | — |
+| M03-01 | Os dados dos casos M01-07 a M01-37 e M01-39 a M01-54 | O Relatório de Comissão é pedido ao servidor, com o período, o tipo, o colaborador e a ordem de cada caso | O servidor devolve os mesmos itens, linhas, créditos, seções e Resumo que cada caso já espera; o esperado dos casos não muda (COM-02 a COM-17, COM-19 a COM-21) | backend + frontend · Testes/casos/comissao/, os casos que o cenário cita, com o `entao` sem mudança. No backend, pela API com banco (Backend/API.Testes/CasosDaComissaoTestes.cs › CasoDaComissao) e na função pura (Backend/API.Testes/RelatorioDeComissaoTestes.cs › CasoDaComissao). Os ramos que os casos não alcançam: Backend/API.Testes/RamosDaComissaoTestes.cs › RamoDaTraducao e CamposDeExibicao |
 | M03-02 | Hoje é 15/12/2026 | O relatório abre | O período é 01/11/2026 a 30/11/2026, como em M01-06 (COM-01) | — |
 | M03-03 | Hoje é 10/01/2027 | O relatório abre | O período é 01/12/2026 a 31/12/2026 (COM-01) | — |
 | M03-04 | Os eventos dos casos M01-103 e M01-104 | O Histórico de Tarefas (visão Agrupada) e o Histórico de Atendimentos são montados | A saída é a mesma já guardada nesses casos: os Históricos usam a mesma montagem e não mudam | — |

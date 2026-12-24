@@ -2,15 +2,19 @@
   "marco": "M03",
   "issue": 43,
   "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M03b-trocar-no-servidor",
+  "branch": "feat/M03c-calculo-da-comissao",
   "pr": {
-    "id": "M03b",
+    "id": "M03c",
     "numero": null
   },
   "feitos": [
     {
       "pr": "M03a",
       "numero": 76
+    },
+    {
+      "pr": "M03b",
+      "numero": 77
     }
   ],
   "contadores": {
@@ -24,13 +28,16 @@
     "G1": "\"/fabrica:marco M03 43\" (Daniel, 2026-12-24)",
     "G2": "PR #75 mesclado (2026-12-24)",
     "G3": [
-      "PR #76 mesclado (2026-12-24)"
+      "PR #76 mesclado (2026-12-24)",
+      "PR #77 mesclado (2026-12-24)"
     ]
   },
   "ressalvas": [
     "M03a e M03b: a trava com dois pedidos ao mesmo tempo (D6) não tem teste automatizado",
     "M03a e M03b: até o M03f, etapas-e-fluxo.md (\"Perguntas em aberto\" e \"Dependências do cadastro\") ainda diz que o servidor só confere ETP-03 ao mover e ao trocar",
-    "M03b: o aviso de M03-57 falta conferir na tela"
+    "M03b: o aviso de M03-57 falta conferir na tela",
+    "M03c: a leitura de atendimentos faz três consultas por atendimento, de todos os períodos; no M03d ela passaria a rodar a cada troca de filtro (medir ou enxugar lá)",
+    "M03c: sem teste de 401 em api/relatorios/comissao e COM-13 sem citação em MontagemDeItens.cs (fazer no M03d)"
   ],
   "bloqueios": [],
   "bloqueadoEm": null,

@@ -325,3 +325,8 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   nos lotes; `projetoIds` fora da API; M03-54 tira do `entao` dos casos do quadro as tarefas barradas (nove
   casos) e as pede direto ao servidor. O `P` da troca segue sem colaborador e sem etapa (#42). Detalhes em
   `notas/desenvolvedor-M03b.md`.
+- 24/12 — **M03c** (depois do M03b, PR #77): `Regras/MontagemDeItens.cs`, `RelatorioDeComissao.cs` e
+  `OpcoesDaComissao.cs`, com `GET api/relatorios/comissao`, ainda sem uso na tela e sem P4 e P5. Comparado com
+  o JavaScript em 37.500 relatórios aleatórios, sem diferença. `somenteConcluidas` não foi traduzido: entra no
+  M03f. Para o M03d: medir ou enxugar a leitura de todos os atendimentos, que passa a rodar a cada filtro.
+  Detalhes em `notas/desenvolvedor-M03c.md`.

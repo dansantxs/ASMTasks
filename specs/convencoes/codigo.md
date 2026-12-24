@@ -49,7 +49,8 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
   `regras`, `descricao`, `dado` (chaves legíveis; o `Testes/casos/cadastro-padrao.json` vale antes
   dele), `quando` (a ação) e `entao`, conferido por subconjunto. Formato em
   `Testes/casos/caso.schema.json`. Cada parte do `entao` tem a camada que a confere em
-  `Testes/casos/camadas.json`; ação nova entra lá e no executor da camada
+  `Testes/casos/camadas.json` (a lista das duas, `["backend", "frontend"]`, enquanto a regra está nos
+  dois lados; ADR 0003, item 6); ação nova entra lá e no executor da camada
   (`Backend/API.Testes/Infra/ExecutorDoBackend.cs` ou `Frontend/testes/casos/executor.js`).
   Ação com a parte `servidor` no backend (ADR 0002, item 8) roda também no backend, que confere
   o recorte da API (o declarado no caso ou, sem ele, o implícito), mesmo quando as outras partes
@@ -72,7 +73,7 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
 - **Regra do frontend em função pura**, sem React, chamada pelo hook ou componente; o executor
   chama a função. A extração vai no PR do teste e não muda comportamento.
 - **Regra de `Backend/API/Regras/` também sem banco:** o mesmo caso roda direto na função pura
-  (`RegrasDeMoverTestes.cs`), para dar resposta onde não há Docker. O teste que vale para o cenário
+  (`RegrasDeMoverTestes.cs`, `RelatorioDeComissaoTestes.cs`), para dar resposta onde não há Docker. O teste que vale para o cenário
   continua sendo o da API (ADR 0003, item 6).
 - **Regra copiada na tela para antecipar a recusa:** todo caso do quadro com tarefa riscada ou barrada
   vira também um pedido direto ao servidor, que tem de recusar (`Infra/BarradasNoQuadro.cs`, M03-54). O
