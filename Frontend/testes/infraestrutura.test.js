@@ -8,13 +8,16 @@ import { RAIZ_REPOSITORIO } from './casos/caminhos';
 const ler = (...partes) => fs.readFileSync(path.join(RAIZ_REPOSITORIO, ...partes), 'utf8');
 
 describe('infraestrutura dos testes', () => {
-  it('M01-02 · o CI do frontend roda npm test depois do build e dispara com Testes/**', () => {
+  it('M01-02 · o CI do frontend roda npm test depois do build e dispara em todo PR', () => {
     const workflow = ler('.github', 'workflows', 'frontend-ci.yml');
     expect(workflow).toMatch(/run: npm test/);
     expect(workflow.indexOf('run: npm run build')).toBeLessThan(workflow.indexOf('run: npm test'));
-    expect(workflow.match(/- 'Testes\/\*\*'/g)?.length).toBe(2);
-    // PR que muda código das regras dispara o check, e a falha de um teste o deixa vermelho.
-    expect(workflow.match(/- 'Frontend\/\*\*'/g)?.length).toBe(2);
+    // Todo PR dispara o check (o ruleset da main o exige): o pull_request não tem filtro de pastas.
+    // O push continua filtrado por Frontend/** e Testes/**.
+    expect(workflow).toMatch(/^ {2}pull_request:\s*$/m);
+    expect(workflow).not.toMatch(/pull_request:\s*\n\s+paths:/);
+    expect(workflow.match(/- 'Testes\/\*\*'/g)?.length).toBe(1);
+    expect(workflow.match(/- 'Frontend\/\*\*'/g)?.length).toBe(1);
     expect(workflow).not.toContain('continue-on-error');
   });
 
