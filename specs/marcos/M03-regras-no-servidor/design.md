@@ -321,3 +321,7 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   ETP-05; `MoverEtapa` lê com trava, confere e grava numa transação. Decisões da implementação: o pedido de
   Atendimento para Atendimento não cai em ETP-15; fora do teste, responsável que não existe continua dando o
   erro inesperado de hoje. Detalhes em `notas/desenvolvedor-M03a.md`.
+- 24/12 — **M03b** (depois do M03a, PR #76): `RegrasDeMover.Trocar` e a troca em transação; recusas do servidor
+  nos lotes; `projetoIds` fora da API; M03-54 tira do `entao` dos casos do quadro as tarefas barradas (nove
+  casos) e as pede direto ao servidor. O `P` da troca segue sem colaborador e sem etapa (#42). Detalhes em
+  `notas/desenvolvedor-M03b.md`.

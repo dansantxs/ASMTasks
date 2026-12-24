@@ -4,14 +4,15 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M03a: mover conferido no servidor (branch `feat/M03a-mover-no-servidor`; ETP-04, ETP-07, ETP-15).
+- M03b: trocar o responsável conferido no servidor, recusas no lote e saída de `projetoIds` da API (branch
+  `feat/M03b-trocar-no-servidor`; ETP-04, ETP-07, ETP-17, ETP-19, ETP-20).
 
 ## Marco atual
 
 **M03 — Regras de negócio no servidor** (#43, que absorve a #41): crédito da Comissão com um cálculo
 só, no servidor, usado também pelo ranking do Início, e regras de mover e trocar conferidas no
 servidor. Em `specs/marcos/M03-regras-no-servidor/`, seis PRs (M03a a M03f).
-Spec e design aprovados (PR #75); M03a em revisão.
+Spec e design aprovados (PR #75); M03a mesclado (PR #76); M03b em revisão.
 
 Concluídos: **M01 — Testes automatizados** (#28), PRs #45 a #61; **M02 — Kanban do diretor** (#63),
 PRs #64 a #69.

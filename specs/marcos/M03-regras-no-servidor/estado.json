@@ -2,12 +2,17 @@
   "marco": "M03",
   "issue": 43,
   "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M03a-mover-no-servidor",
+  "branch": "feat/M03b-trocar-no-servidor",
   "pr": {
-    "id": "M03a",
+    "id": "M03b",
     "numero": null
   },
-  "feitos": [],
+  "feitos": [
+    {
+      "pr": "M03a",
+      "numero": 76
+    }
+  ],
   "contadores": {
     "devolucoesNaEtapa": 0,
     "rodadasNoPr": 0
@@ -17,11 +22,15 @@
   ],
   "portoes": {
     "G1": "\"/fabrica:marco M03 43\" (Daniel, 2026-12-24)",
-    "G2": "PR #75 mesclado (2026-12-24)"
+    "G2": "PR #75 mesclado (2026-12-24)",
+    "G3": [
+      "PR #76 mesclado (2026-12-24)"
+    ]
   },
   "ressalvas": [
-    "M03a: a trava com dois pedidos ao mesmo tempo (D6) e o 404 pela API não têm teste automatizado",
-    "M03a: até o M03f, etapas-e-fluxo.md (\"Perguntas em aberto\" e \"Dependências do cadastro\") ainda diz que o servidor só confere ETP-03 ao mover"
+    "M03a e M03b: a trava com dois pedidos ao mesmo tempo (D6) não tem teste automatizado",
+    "M03a e M03b: até o M03f, etapas-e-fluxo.md (\"Perguntas em aberto\" e \"Dependências do cadastro\") ainda diz que o servidor só confere ETP-03 ao mover e ao trocar",
+    "M03b: o aviso de M03-57 falta conferir na tela"
   ],
   "bloqueios": [],
   "bloqueadoEm": null,

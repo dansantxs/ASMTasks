@@ -33,10 +33,10 @@
 - **Ação em lote** (várias tarefas marcadas de uma vez): a tela chama o endpoint de uma tarefa
   só, uma vez por tarefa e em sequência (`moverEmSequencia`, `kanban/utils/moverVarias.js`), sem
   endpoint de lote. Cada tarefa passa pelas mesmas regras e pelo mesmo histórico de quando é
-  alterada sozinha, uma recusa não interrompe as outras, e o aviso final diz quais ficaram. As
-  regras que forem para o servidor (#43) passam a valer para o lote sem mudar nada nele. O que fica
-  de fora (riscado, com o motivo) e o aviso final são funções puras ao lado (`moverVarias.js`, ETP-16;
-  `trocarVarias.js`, ETP-19). Origem: [design do M02](../marcos/M02-kanban-diretor/design.md), D2.
+  alterada sozinha, uma recusa não interrompe as outras, e o aviso final diz quais ficaram, com a
+  mensagem do servidor. Quem confere cada tarefa é o servidor (`RegrasDeMover.cs`); o que fica de fora
+  antes de enviar (riscado, com o motivo) só antecipa a recusa dele (ADR 0003, item 3) e, como o aviso
+  final, é função pura ao lado (`moverVarias.js`, ETP-16; `trocarVarias.js`, ETP-19). Origem: [design do M02](../marcos/M02-kanban-diretor/design.md), D2.
 
 ## Testes
 
@@ -74,6 +74,12 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
 - **Regra de `Backend/API/Regras/` também sem banco:** o mesmo caso roda direto na função pura
   (`RegrasDeMoverTestes.cs`), para dar resposta onde não há Docker. O teste que vale para o cenário
   continua sendo o da API (ADR 0003, item 6).
+- **Regra copiada na tela para antecipar a recusa:** todo caso do quadro com tarefa riscada ou barrada
+  vira também um pedido direto ao servidor, que tem de recusar (`Infra/BarradasNoQuadro.cs`, M03-54). O
+  caso novo entra sozinho.
+- **Quadro desatualizado:** `quando.antes` traz o que outra pessoa fez depois da leitura do quadro, e
+  `entao.servidor.recusas`, as mensagens do servidor, que o backend confere e o frontend usa no aviso
+  final (M03-55, M03-56).
 - **Backend pela API HTTP** (`WebApplicationFactory`, token de `Infra/TokenDeTeste.cs`), com o
   cadastro gravado pelo `Infra/MontadorDeCadastro.cs` (ADO.NET, SQL parametrizado). Teste que usa
   o SQL Server herda de `TesteDeBanco`, leva `[Collection(ColecaoDoBanco.Nome)]` e
