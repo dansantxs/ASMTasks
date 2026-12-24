@@ -15,7 +15,12 @@
 - ASP.NET (.NET 9), sem ORM: Controller → DAO em `DB/DAOs` (ADO.NET, SQL sempre parametrizado)
   → DTO em `DTOs`. Modelos e validação de cadastro em `Models`.
 - Erro inesperado responde por `RespostaDeErro.Inesperado`, com a ação em português.
-- Permissão conferida no controller (responsável ou administrador), com 403 e mensagem que explica.
+- Regra de negócio em função pura em `Regras/`, sem banco nem HTTP; o DAO lê e grava, o controller
+  junta ([ADR 0003](../adr/0003-regras-no-servidor.md)). Vale para regra nova ou alterada; a que já
+  está num controller ou em SQL muda de lugar quando um marco mexe nela. O que pode ficar na tela está
+  no item 3 do ADR.
+- Permissão conferida antes das outras regras (responsável ou administrador), com 403 e mensagem que
+  explica. Dado que a regra não aceita: 400, com `{ erro }`.
 - Mudança de banco: script de migração em `Backend/Database` e `schema.sql` atualizado no mesmo PR.
 
 ## Frontend (`Frontend/src`)
