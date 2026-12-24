@@ -25,7 +25,4 @@ Concluído: **M01 — Testes automatizados** (#28), PRs #45 a #61.
 
 ## Próxima versão (changelog acumulado)
 
-- Comissão e Históricos: o período escolhido passa a valer do primeiro ao último segundo do dia; antes, o que acontecia entre meia-noite e 3h caía no mês errado (#52).
-- Kanban: botão "Resumo", que abre acima do quadro uma tabela com quantas tarefas em aberto cada colaborador tem em cada etapa, seguindo o filtro de cliente; clicar num nome filtra o quadro por ele, e o navegador lembra se o painel ficou aberto (M02, #17).
-- Kanban: com tarefas marcadas, o botão "Trocar responsável" passa todas para outra pessoa sem mudar a etapa; as que não podem ser alteradas aparecem riscadas, com o motivo (M02, #18).
-- Kanban: sai o filtro de Projeto; ficam os de Colaborador e Cliente (M02, #38).
+Nada ainda. A 1.15.0 (24/12) levou o M02 e a correção do período (#52).
