@@ -31,10 +31,10 @@ namespace API.Testes
             Casos.Carregar().Where(c => c.Acao is ExecutorDoBackend.ExportarComissao or ExecutorDoBackend.CompararCredito)
                 .Select(c => new TheoryDataRow<string>(c.Arquivo) { TestDisplayName = $"{c.Nome} (função pura)" });
 
-        /// <summary>M03-05, M03-09, M03-11 e M03-12. O ranking e a consulta do período só a API confere.</summary>
+        /// <summary>M03-05 e os casos de compararCredito, com o ranking. A consulta do período só a API confere.</summary>
         [Theory]
         [MemberData(nameof(CasosDasOutrasAcoes))]
-        public Task CasoDeOutraAcao(string arquivo) => ConferirAsync(arquivo, [.. ExecutorDaComissao.Partes, "relatorios"]);
+        public Task CasoDeOutraAcao(string arquivo) => ConferirAsync(arquivo, [.. ExecutorDaComissao.Partes, "relatorios", "ranking"]);
 
         private static async Task ConferirAsync(string arquivo, string[] partes)
         {
@@ -47,6 +47,7 @@ namespace API.Testes
 
             var diferencas = Conferencia.Diferencas(esperado, obtido)
                 .Concat(ExecutorDaComissao.CamposDesconhecidos(esperado, obtido)).ToList();
+            if (caso.Acao == ExecutorDoBackend.CompararCredito) diferencas.AddRange(ExecutorDoInicio.DiferencasDoResumo(obtido));
             Assert.True(diferencas.Count == 0,
                 $"{caso.Nome}\n{string.Join("\n", diferencas)}\nobtido: {obtido.ToJsonString()}");
         }

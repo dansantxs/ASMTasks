@@ -1,0 +1,57 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-16",
+  "regras": [
+    "COM-11",
+    "COM-22"
+  ],
+  "descricao": "a tarefa que foi da Análise direto para Concluído conta para quem a analisou",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirInicio",
+    "hoje": "2026-12-15",
+    "periodo": "mesAnterior"
+  },
+  "entao": {
+    "ranking": [
+      {
+        "colaborador": "caio",
+        "total": 1,
+        "tarefas": [
+          "t1"
+        ]
+      }
+    ]
+  }
+}

@@ -49,6 +49,7 @@ namespace API.Testes
 
             var diferencas = Conferencia.Diferencas(esperado, obtido).ToList();
             diferencas.AddRange(ExecutorDaComissao.CamposDesconhecidos(esperado, obtido));
+            if (caso.Acao == ExecutorDoBackend.CompararCredito) diferencas.AddRange(ExecutorDoInicio.DiferencasDoResumo(obtido));
             if (temRecorte)
                 diferencas.AddRange(Conferencia.Diferencas(obtido["servidor"], esperado["servidor"], "entao.servidor (veio a mais)"));
             Assert.True(diferencas.Count == 0,

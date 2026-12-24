@@ -141,6 +141,11 @@
       "resumo": "backend",
       "ranking": "backend"
     },
+    "abrirInicio": {
+      "ranking": "backend",
+      "concluidasPeriodo": "backend",
+      "atendimentos": "backend"
+    },
     "montarHistoricoTarefas": {
       "saida": "frontend"
     },

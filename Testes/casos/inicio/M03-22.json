@@ -1,0 +1,214 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-22",
+  "regras": [
+    "COM-22"
+  ],
+  "descricao": "dois colaboradores com o mesmo nome são duas linhas com as tarefas de cada um",
+  "dado": {
+    "colaboradores": {
+      "outraAna": {
+        "nome": "Ana",
+        "setor": "suporte"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "outraAna",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "outraAna",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-04T09:00:00"
+          }
+        ]
+      },
+      "t2": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-02T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-04T09:00:00"
+          }
+        ]
+      },
+      "t3": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-07T09:00:00"
+          }
+        ]
+      },
+      "t4": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "outraAna",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "outraAna",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-06T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-07T09:00:00"
+          }
+        ]
+      },
+      "t5": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-08T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-08T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-09T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-09T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-10T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirInicio",
+    "hoje": "2026-12-15",
+    "periodo": "mesAnterior"
+  },
+  "entao": {
+    "ranking": [
+      {
+        "colaborador": "ana",
+        "total": 3,
+        "tarefas": [
+          "t2",
+          "t3",
+          "t5"
+        ]
+      },
+      {
+        "colaborador": "outraAna",
+        "total": 2,
+        "tarefas": [
+          "t1",
+          "t4"
+        ]
+      }
+    ]
+  }
+}

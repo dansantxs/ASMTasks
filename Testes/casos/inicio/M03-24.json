@@ -1,0 +1,56 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-24",
+  "regras": [
+    "COM-22"
+  ],
+  "descricao": "com o filtro de colaborador o Início não traz o ranking",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-05T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirInicio",
+    "hoje": "2026-12-15",
+    "periodo": "mesAnterior",
+    "por": "adm",
+    "colaborador": "ana"
+  },
+  "entao": {
+    "ranking": null
+  }
+}

@@ -134,7 +134,8 @@ export function montarEntradasDoRelatorio(cadastro, recorte) {
         colaboradorId: colaborador?.id ?? null,
         colaboradorNome: colaborador?.nome ?? null,
         etapaId: etapa?.id ?? null,
-        etapaNome: etapa?.nome ?? null,
+        // O nome que a etapa tinha na passagem (M03-07) ou, sem ele, o do cadastro.
+        etapaNome: etapa ? (evento.etapaNome ?? etapa.nome) : null,
         observacao: evento.observacao ?? null,
         dataHoraAcao: evento.dataHora,
         realizadoPorColaboradorId: null,
