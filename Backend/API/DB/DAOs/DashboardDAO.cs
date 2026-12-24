@@ -1,4 +1,7 @@
+using System.Data;
+using System.Text.Json;
 using API.DTOs.Dashboard;
+using API.Regras;
 using Microsoft.Data.SqlClient;
 
 namespace API.DB.DAOs
@@ -133,13 +136,26 @@ namespace API.DB.DAOs
 
         private const string TotalGeral = ",\n                    COUNT(*) OVER () AS TotalGeral";
 
+        /// <summary>
+        /// Visão global = admin sem filtro de colaborador. Só aí faz sentido comparar pessoas
+        /// (rankings, carga) ou olhar o parque de projetos; com filtro, a tela é o painel de
+        /// UMA pessoa. Fora da visão global isso nem é consultado — a tela não mostraria.
+        /// </summary>
+        public static bool EhVisaoGlobal(bool ehAdministrador, int? filtroColaboradorId) =>
+            ehAdministrador && !filtroColaboradorId.HasValue;
+
+        /// <param name="creditos">
+        /// Os pares do ranking de tarefas concluídas no <paramref name="periodo"/> (COM-22), de
+        /// RankingDeTarefas.Creditos. Só são usados na visão global.
+        /// </param>
         public async Task<DashboardDTO> ObterDashboardAsync(
             DBContext dbContext,
             int colaboradorIdLogado,
             bool ehAdministrador,
             int? filtroColaboradorId,
             DateTime hoje,
-            string? periodoId = null,
+            DashboardPeriodoDTO periodo,
+            IReadOnlyCollection<CreditoDeTarefa> creditos,
             string exibicaoNomeCliente = "razaoSocial",
             string? ordem = null)
         {
@@ -151,12 +167,7 @@ namespace API.DB.DAOs
                 ? filtroColaboradorId.Value
                 : colaboradorIdLogado;
             bool usarNomeFantasia = exibicaoNomeCliente == "nomeFantasia";
-            var periodo = ResolverPeriodo(periodoId, hoje);
-
-            // Visão global = admin sem filtro de colaborador. Só aí faz sentido comparar pessoas
-            // (rankings, carga) ou olhar o parque de projetos; com filtro, a tela é o painel de
-            // UMA pessoa. Fora da visão global isso nem é consultado — a tela não mostraria.
-            bool visaoGlobal = ehAdministrador && !filtroColaboradorId.HasValue;
+            bool visaoGlobal = EhVisaoGlobal(ehAdministrador, filtroColaboradorId);
 
             var resultado = new DashboardDTO { EhAdministrador = ehAdministrador, Periodo = periodo };
 
@@ -166,7 +177,7 @@ namespace API.DB.DAOs
             if (visaoGlobal)
             {
                 resultado.Projetos = await ObterProjetosAsync(con, usarNomeFantasia, periodo);
-                resultado.Colaboradores = await ObterColaboradoresAsync(con, usarNomeFantasia, periodo);
+                resultado.Colaboradores = await ObterColaboradoresAsync(con, usarNomeFantasia, periodo, creditos);
                 resultado.ProjetosSemMovimentacao = await ObterProjetosSemMovimentacaoAsync(con, usarNomeFantasia);
             }
 
@@ -193,7 +204,7 @@ namespace API.DB.DAOs
         /// Janela dos indicadores de período. Fim é exclusivo, então nenhum registro do último
         /// dia se perde por causa da hora.
         /// </summary>
-        private static DashboardPeriodoDTO ResolverPeriodo(string? periodoId, DateTime hoje)
+        public static DashboardPeriodoDTO ResolverPeriodo(string? periodoId, DateTime hoje)
         {
             var primeiroDoMes = new DateTime(hoje.Year, hoje.Month, 1);
 
@@ -275,18 +286,21 @@ namespace API.DB.DAOs
 
         /// <summary>
         /// Lê um ranking já particionado por colaborador: cada colocado vira uma entrada com o
-        /// total e a lista do que ele fez no período.
+        /// total e a lista do que ele fez no período. <paramref name="porColaborador"/>: homônimos
+        /// ficam em linhas separadas (COM-22); sem ele, as linhas são juntadas pelo nome.
         /// </summary>
-        private static async Task LerRankingAsync(SqlCommand cmd, List<TopColaboradorDTO> destino, bool usarNomeFantasia)
+        private static async Task LerRankingAsync(SqlCommand cmd, List<TopColaboradorDTO> destino, bool usarNomeFantasia,
+            bool porColaborador = false)
         {
             await using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
                 var nome = Texto(reader, "RankNome") ?? "";
-                var colocado = destino.FirstOrDefault(x => x.Nome == nome);
+                int? id = porColaborador ? Convert.ToInt32(reader["RankId"]) : null;
+                var colocado = destino.FirstOrDefault(x => x.ColaboradorId == id && x.Nome == nome);
                 if (colocado == null)
                 {
-                    colocado = new TopColaboradorDTO { Nome = nome, Total = Convert.ToInt32(reader["TotalGeral"]) };
+                    colocado = new TopColaboradorDTO { ColaboradorId = id, Nome = nome, Total = Convert.ToInt32(reader["TotalGeral"]) };
                     destino.Add(colocado);
                 }
                 colocado.Itens.Add(MapearLinha(reader, usarNomeFantasia));
@@ -792,7 +806,7 @@ namespace API.DB.DAOs
         // --- Colaboradores ------------------------------------------------------------------
 
         private async Task<DashboardColaboradoresDTO> ObterColaboradoresAsync(
-            SqlConnection con, bool usarNomeFantasia, DashboardPeriodoDTO periodo)
+            SqlConnection con, bool usarNomeFantasia, DashboardPeriodoDTO periodo, IReadOnlyCollection<CreditoDeTarefa> creditos)
         {
             var dto = new DashboardColaboradoresDTO();
             await using var cmd = con.CreateCommand();
@@ -818,10 +832,11 @@ namespace API.DB.DAOs
             ";
             await LerRankingAsync(cmd, dto.AtendimentosPeriodo, usarNomeFantasia);
 
-            // Crédito por elaboração, o mesmo do Relatório de Comissão (COM-10 e COM-11), com o
-            // histórico até o fim do período. Antes ia para quem fechou a etapa anterior à final,
-            // que no fluxo normal é quem testou. DISTINCT por tarefa: reabrir e reconcluir não
-            // conta duas vezes.
+            // COM-22: quem recebe cada tarefa já vem calculado pela mesma função do Relatório de
+            // Comissão (RankingDeTarefas.Creditos), um par por tarefa. Aqui só se ordena, conta e
+            // limita. Os pares vão em JSON para não esbarrar no limite de parâmetros do SQL Server.
+            // No empate de total e de nome, o RankId dá a ordem entre homônimos.
+            cmd.Parameters.Add("@Creditos", SqlDbType.NVarChar, -1).Value = JsonSerializer.Serialize(creditos);
             cmd.CommandText = $@"
                 SELECT * FROM (
                     SELECT{ColunasTarefa},
@@ -830,23 +845,14 @@ namespace API.DB.DAOs
                         COUNT(*) OVER (PARTITION BY colRank.Id) AS TotalGeral,
                         ROW_NUMBER() OVER (PARTITION BY colRank.Id ORDER BY{OrdemTarefaEtapaColaborador}) AS Posicao
                     {DeTarefa}
-                    INNER JOIN (
-                        SELECT concl.TarefaId,
-                               {TarefaSql.CreditoElaboracao("concl.TarefaId", "< @Fim")} AS ColaboradorId
-                        FROM (
-                            SELECT DISTINCT h.TarefaId
-                            FROM ProjetoTarefaHistorico h
-                            INNER JOIN Etapa ef ON ef.Id = h.EtapaId AND ef.EhEtapaFinal = 1
-                            WHERE h.Tipo = 'E'
-                              AND h.DataHoraAcao >= @Inicio AND h.DataHoraAcao < @Fim
-                        ) concl
-                    ) credito ON credito.TarefaId = t.Id
+                    INNER JOIN OPENJSON(@Creditos)
+                        WITH (TarefaId int '$.TarefaId', ColaboradorId int '$.ColaboradorId') credito ON credito.TarefaId = t.Id
                     INNER JOIN Colaborador colRank ON colRank.Id = credito.ColaboradorId
                 ) rank
                 WHERE rank.Posicao <= @Limite
-                ORDER BY rank.TotalGeral DESC, rank.RankNome, rank.Posicao
+                ORDER BY rank.TotalGeral DESC, rank.RankNome, rank.RankId, rank.Posicao
             ";
-            await LerRankingAsync(cmd, dto.TarefasConcluidasPeriodo, usarNomeFantasia);
+            await LerRankingAsync(cmd, dto.TarefasConcluidasPeriodo, usarNomeFantasia, porColaborador: true);
 
             cmd.CommandText = @"
                 SELECT c.Id, c.Nome, ISNULL(s.Nome, '') AS SetorNome

@@ -1,0 +1,79 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Dependências do cadastro de comissao.md: sem a flag, o recorte de COM-03 não existe.",
+  "cenario": "M03-13",
+  "regras": [
+    "COM-22"
+  ],
+  "descricao": "sem etapa final no cadastro a tarefa com movimento no período conta para quem elaborou",
+  "dado": {
+    "etapas": {
+      "concluido": {
+        "final": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "compararCredito",
+    "hoje": "2026-12-15",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "t1"
+    ],
+    "resumo": {
+      "linhas": [
+        {
+          "colaborador": "ana",
+          "total": 1
+        }
+      ],
+      "total": {
+        "total": 1
+      }
+    },
+    "ranking": [
+      {
+        "colaborador": "ana",
+        "total": 1,
+        "tarefas": [
+          "t1"
+        ]
+      }
+    ]
+  }
+}

@@ -299,7 +299,7 @@ namespace API.Testes.Infra
 
         /// <summary>
         /// Histórico da tarefa escrito no caso (`dado.tarefas.&lt;chave&gt;.historico`), gravado como está, na
-        /// ordem do caso: { tipo, colaborador, etapa, observacao, dataHora }. O montador não confere se o
+        /// ordem do caso: { tipo, colaborador, etapa, etapaNome, observacao, dataHora }. O montador não confere se o
         /// histórico combina com a etapa e o responsável da tarefa; isso é do caso.
         /// </summary>
         private static async Task GravarHistoricoAsync(SqlConnection con, CadastroMontado montado, JsonObject efetivo,
@@ -323,7 +323,7 @@ namespace API.Testes.Infra
                     ("@ColaboradorId", colaborador == null ? null : montado.Colaborador(colaborador).Id),
                     ("@ColaboradorNome", colaborador == null ? null : montado.Colaborador(colaborador).Nome),
                     ("@EtapaId", etapa == null ? null : Id(montado.Etapas, etapa, "a etapa")),
-                    ("@EtapaNome", etapa == null ? null : Texto(efetivo["etapas"]![etapa]!.AsObject(), "nome", etapa)),
+                    ("@EtapaNome", NomeDaEtapaNoEvento(efetivo, evento)),
                     ("@DataHoraAcao", DateTime.Parse(dataHora, CultureInfo.InvariantCulture, DateTimeStyles.None)),
                     ("@Observacao", Texto(evento, "observacao", null)));
             }
@@ -338,6 +338,14 @@ namespace API.Testes.Infra
             Data(tarefa, "dataCadastro")
             ?? ((tarefa["historico"] as JsonArray)?.FirstOrDefault() is JsonObject primeiro ? Data(primeiro, "dataHora") : null)
             ?? agora;
+
+        /// <summary>
+        /// O nome da etapa gravado no evento: o que ela tinha na passagem (`etapaNome`, M03-07) ou, sem ele, o do cadastro.
+        /// </summary>
+        public static string? NomeDaEtapaNoEvento(JsonObject efetivo, JsonObject evento) =>
+            Texto(evento, "etapa", null) is { } etapa
+                ? Texto(evento, "etapaNome", null) ?? Texto(efetivo["etapas"]![etapa]!.AsObject(), "nome", etapa)
+                : null;
 
         private static IEnumerable<(string Chave, JsonObject Item)> Itens(JsonObject cadastro, string secao) =>
             (cadastro[secao] as JsonObject ?? new JsonObject())

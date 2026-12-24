@@ -1,0 +1,98 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-25",
+  "regras": [
+    "COM-22"
+  ],
+  "descricao": "o atendimento não entra no ranking de tarefas e conta para cada colaborador atribuído no de atendimentos",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-05T09:00:00"
+          }
+        ]
+      }
+    },
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "ana",
+          "bia"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "status": "R",
+        "concluidoPor": "bia",
+        "dataHoraConclusao": "2026-11-10T10:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-10T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirInicio",
+    "hoje": "2026-12-15",
+    "periodo": "mesAnterior"
+  },
+  "entao": {
+    "ranking": [
+      {
+        "colaborador": "caio",
+        "total": 1,
+        "tarefas": [
+          "t1"
+        ]
+      }
+    ],
+    "atendimentos": [
+      {
+        "colaborador": "ana",
+        "total": 1,
+        "atendimentos": [
+          "a1"
+        ]
+      },
+      {
+        "colaborador": "bia",
+        "total": 1,
+        "atendimentos": [
+          "a1"
+        ]
+      }
+    ]
+  }
+}

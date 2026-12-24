@@ -1,0 +1,71 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M03-23",
+  "regras": [
+    "COM-22"
+  ],
+  "descricao": "sem tarefa concluída no período o ranking sai vazio",
+  "dado": {
+    "tarefas": {
+      "emAndamento": {
+        "etapa": "aprovacao",
+        "responsavel": "beto",
+        "dataCadastro": "2026-11-01T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T09:00:00"
+          }
+        ]
+      },
+      "deOutubro": {
+        "etapa": "concluido",
+        "responsavel": "ana",
+        "dataCadastro": "2026-10-20T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-10-20T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-10-20T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "concluido",
+            "dataHora": "2026-10-25T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirInicio",
+    "hoje": "2026-12-15",
+    "periodo": "mesAnterior"
+  },
+  "entao": {
+    "ranking": []
+  }
+}

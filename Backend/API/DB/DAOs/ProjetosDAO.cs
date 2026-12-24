@@ -712,7 +712,8 @@ namespace API.DB.DAOs
             DateTime? dataFim,
             bool ultimaOcorrencia = false,
             bool historicoCompleto = false,
-            DateTime? antesDe = null)
+            DateTime? antesDe = null,
+            bool comTemposRealizados = true)
         {
             var lista = new List<TarefaHistoricoRelatorioResponse>();
 
@@ -783,7 +784,8 @@ namespace API.DB.DAOs
             // de propósito: a tarefa pode ter começado antes da janela consultada, e o relatório
             // quer o tempo inteiro dela. O LEAD é calculado ANTES de filtrar a etapa de teste,
             // senão o fim de uma passagem seria a próxima ida ao teste, não a saída dele.
-            const string temposRealizados = @"
+            // Quem só quer o crédito (o ranking do Início, COM-22) pula as somas: elas leem o histórico inteiro.
+            string temposRealizados = !comTemposRealizados ? "" : @"
                 LEFT JOIN (
                     SELECT ex.TarefaId, SUM(DATEDIFF(MINUTE, ex.Inicio, ex.Fim)) AS MinutosElaboracao
                     FROM (
@@ -825,13 +827,15 @@ namespace API.DB.DAOs
             ";
 
             // Tempo PREVISTO (o que está cadastrado na tarefa) + o realizado calculado acima.
-            const string colunasTempos = @",
+            string colunasRealizados = comTemposRealizados
+                ? "elab.MinutosElaboracao, teste.MinutosTeste"
+                : "CAST(NULL AS int) AS MinutosElaboracao, CAST(NULL AS int) AS MinutosTeste";
+            string colunasTempos = @",
                     pt.TempoExecucaoValor,
                     pt.TempoExecucaoUnidade,
                     pt.TempoTesteValor,
                     pt.TempoTesteUnidade,
-                    elab.MinutosElaboracao,
-                    teste.MinutosTeste";
+                    " + colunasRealizados;
 
             // Histórico completo (COM-02): os filtros só escolhem as TAREFAS (CTE Selecionados), e
             // cada tarefa vem com todos os eventos até o fim do período. Sem isso, a tarefa que
@@ -925,7 +929,7 @@ namespace API.DB.DAOs
                                {colaboradorEfetivoNome} AS ResponsavelReservaNome,
                                pt.TempoExecucaoValor, pt.TempoExecucaoUnidade,
                                pt.TempoTesteValor, pt.TempoTesteUnidade,
-                               elab.MinutosElaboracao, teste.MinutosTeste{colunaTarefaConcluida},
+                               {colunasRealizados}{colunaTarefaConcluida},
                                ROW_NUMBER() OVER (PARTITION BY h.TarefaId, h.EtapaId ORDER BY h.DataHoraAcao DESC) AS rn
                         FROM ProjetoTarefaHistorico h
                         INNER JOIN ProjetoTarefa pt ON h.TarefaId = pt.Id

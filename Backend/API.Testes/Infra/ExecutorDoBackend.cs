@@ -29,6 +29,7 @@ namespace API.Testes.Infra
         public const string GerarComissao = "gerarComissao";
         public const string ExportarComissao = "exportarComissao";
         public const string CompararCredito = "compararCredito";
+        public const string AbrirInicio = "abrirInicio";
         public const string AbrirKanban = "abrirKanban";
         public const string FiltrarQuadro = "filtrarQuadro";
         public const string AbrirResumo = "abrirResumo";
@@ -36,7 +37,7 @@ namespace API.Testes.Infra
         public const string TrocarVarias = "trocarVarias";
 
         public static readonly IReadOnlySet<string> Acoes =
-            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, AbrirComissao, GerarComissao, ExportarComissao, CompararCredito, AbrirKanban, FiltrarQuadro, AbrirResumo, AbrirDialogoTrocarVarias, TrocarVarias };
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, AbrirComissao, GerarComissao, ExportarComissao, CompararCredito, AbrirInicio, AbrirKanban, FiltrarQuadro, AbrirResumo, AbrirDialogoTrocarVarias, TrocarVarias };
 
         /// <summary>ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0 na API).</summary>
         public const string SemResponsavel = "semResponsavel";
@@ -65,6 +66,7 @@ namespace API.Testes.Infra
                 AbrirComissao => new JsonObject { ["periodo"] = await LerObjetoAsync(clientePara(LeitorDe(cadastro)), "/api/relatorios/comissao/periodo-padrao", cancelamento) },
                 GerarComissao or ExportarComissao => await GerarComissaoAsync(caso, cadastro, clientePara, cancelamento),
                 CompararCredito => await CompararCreditoAsync(caso, cadastro, clientePara, cancelamento),
+                AbrirInicio => await ExecutorDoInicio.PelaApiAsync(caso, cadastro, clientePara, cancelamento),
                 // ETP-06, ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
                 // Com quando.filtros, o carregarKanban lê o quadro com entao.pedido (M02-23).
                 CarregarKanban when caso.Quando.ContainsKey("filtros") => await QuadroFiltradoAsync(caso, cadastro, clientePara, cancelamento),
@@ -267,17 +269,13 @@ namespace API.Testes.Infra
             var leitor = clientePara("adm");
             var resultado = await ExecutorDaComissao.PelaApiAsync(caso, cadastro, clientePara, leitor, cancelamento);
 
-            var inicio = await LerObjetoAsync(leitor, "/api/dashboard?periodo=mesAnterior", cancelamento);
+            var inicio = await ExecutorDoInicio.LerAsync(leitor, "periodo=mesAnterior", cancelamento);
             var periodo = caso.Quando["periodo"]!.AsObject();
             var fim = DateTime.Parse(Texto(periodo, "fim")!, CultureInfo.InvariantCulture).AddDays(1);
             Assert.Equal(($"{Texto(periodo, "inicio")}T00:00:00", $"{fim:yyyy-MM-dd}T00:00:00"),
                 (inicio["periodo"]!["inicio"]!.GetValue<string>(), inicio["periodo"]!["fim"]!.GetValue<string>()));
 
-            resultado["ranking"] = new JsonArray(inicio["colaboradores"]!["tarefasConcluidasPeriodo"]!.AsArray().Select(l => (JsonNode)new JsonObject
-            {
-                ["colaborador"] = cadastro.Colaboradores.Single(c => c.Value.Nome == l!["nome"]!.GetValue<string>()).Key,
-                ["total"] = l!["total"]!.GetValue<int>()
-            }).ToArray());
+            resultado["ranking"] = ExecutorDoInicio.Ranking(inicio, cadastro);
             return resultado;
         }
 

@@ -56,17 +56,27 @@ namespace API.Testes.Infra
         }
 
         /// <summary>Direto na função pura, com a entrada montada do `dado` e do recorte de entao.servidor.</summary>
-        public static Task<JsonObject> NaFuncaoPuraAsync(Caso caso)
+        public static async Task<JsonObject> NaFuncaoPuraAsync(Caso caso)
         {
             var efetivo = MontadorDeCadastro.JuntarCadastro(caso.Dado);
             var cadastro = CadastroSemBanco(efetivo);
             var recorte = ExecutorDoBackend.RecorteEsperadoDaComissao(caso);
-            return GerarAsync(caso, cadastro, quando =>
+            var resultado = await GerarAsync(caso, cadastro, quando =>
             {
                 var dados = Dados(efetivo, cadastro, recorte, Exibicao(quando) == "nomeFantasia");
                 var relatorio = RelatorioDeComissao.Gerar(dados, OpcoesDaComissao.Ler(Pedido(quando, cadastro)));
                 return Task.FromResult(JsonSerializer.SerializeToNode(relatorio, JsonSerializerOptions.Web)!.AsObject());
             });
+            if (caso.Acao == ExecutorDoBackend.CompararCredito) resultado["ranking"] = ExecutorDoInicio.RankingNaFuncaoPura(caso);
+            return resultado;
+        }
+
+        /// <summary>A entrada das funções puras (Dados) e as chaves do caso para os ids dela.</summary>
+        public static (DadosDoRelatorio Dados, CadastroMontado Cadastro) EntradaSemBanco(Caso caso)
+        {
+            var efetivo = MontadorDeCadastro.JuntarCadastro(caso.Dado);
+            var cadastro = CadastroSemBanco(efetivo);
+            return (Dados(efetivo, cadastro, ExecutorDoBackend.RecorteEsperadoDaComissao(caso), usarNomeFantasia: false), cadastro);
         }
 
         private static async Task<JsonObject> GerarAsync(Caso caso, CadastroMontado cadastro, Func<JsonObject, Task<JsonObject>> gerar)
@@ -289,7 +299,7 @@ namespace API.Testes.Infra
                         ColaboradorId = colaborador?.Id,
                         ColaboradorNome = colaborador?.Nome,
                         EtapaId = etapa == null ? null : cadastro.Etapas[etapa],
-                        EtapaNome = etapa == null ? null : Texto(efetivo["etapas"]![etapa]!.AsObject(), "nome") ?? etapa,
+                        EtapaNome = MontadorDeCadastro.NomeDaEtapaNoEvento(efetivo, evento),
                         Observacao = Texto(evento, "observacao"),
                         DataHoraAcao = Data(evento, "dataHora")!.Value,
                         CadastradoPorColaboradorId = lancadoPor.Id,
