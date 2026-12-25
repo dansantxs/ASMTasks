@@ -20,6 +20,7 @@ import { getHistoricoAtendimentos } from './api/historicoAtendimentos';
 import { getClientes, getColaboradores } from '../../atendimentos/api/atendimentos';
 import { textoDaCelula } from '../comissao/apresentacaoComissao';
 import { atendimentosDaVisaoAgrupada, cabecalhoDoAtendimento } from '../itensDosHistoricos';
+import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
 import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
@@ -329,37 +330,26 @@ export default function HistoricoAtendimentosReportPage() {
     const emissionDate = new Date().toLocaleString('pt-BR');
     const footerLines = obterRodapeRelatorio(systemSettings);
 
-    const headerRows = [
-      [reportTitle],
-      [`Data de emissão: ${emissionDate}`],
-      [`Filtros: ${filtersSummary}`],
-      [columnsSummary],
-      [],
-      colunasDaLinha.map((c) => c.label),
-    ];
-
-    const colunasDaLinha = visao === 'agrupada' ? colunasVisiveis : activeColumns;
-    const dataRows = [];
-    if (visao === 'agrupada') {
-      itensAgrupados.forEach((item, indice) => {
-        dataRows.push([cabecalhoDoAtendimento(item, selectedColumns, indice + 1)]);
-        item.linhas.forEach((linha) => dataRows.push(colunasDaLinha.map((col) => valorDaLinha(linha, col))));
-      });
-    } else {
-      sortedData.forEach((row) => dataRows.push(colunasDaLinha.map((col) => row[col.id] ?? '')));
-    }
-    const footerRows = [[], ...footerLines.map((line) => [line])];
-    const worksheet = XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows, ...footerRows]);
-
-    if (colunasDaLinha.length > 1) {
-      const lastColumnIndex = colunasDaLinha.length - 1;
-      worksheet['!merges'] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: lastColumnIndex } },
-        { s: { r: 1, c: 0 }, e: { r: 1, c: lastColumnIndex } },
-        { s: { r: 2, c: 0 }, e: { r: 2, c: lastColumnIndex } },
-        { s: { r: 3, c: 0 }, e: { r: 3, c: lastColumnIndex } },
-      ];
-    }
+    const { linhas, mesclas } = planilhaDoHistorico({
+      cabecalho: [
+        reportTitle,
+        `Data de emissão: ${emissionDate}`,
+        `Filtros: ${filtersSummary}`,
+        columnsSummary,
+      ],
+      colunas: visao === 'agrupada' ? colunasVisiveis : activeColumns,
+      blocos:
+        visao === 'agrupada'
+          ? itensAgrupados.map((item, indice) => ({
+              titulos: [cabecalhoDoAtendimento(item, selectedColumns, indice + 1)],
+              linhas: item.linhas,
+            }))
+          : [{ linhas: sortedData }],
+      celula: visao === 'agrupada' ? valorDaLinha : (row, col) => row[col.id],
+      rodape: footerLines,
+    });
+    const worksheet = XLSX.utils.aoa_to_sheet(linhas);
+    worksheet['!merges'] = mesclas;
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Histórico');
