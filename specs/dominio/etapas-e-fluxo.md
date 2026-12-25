@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-24, marco M02 (ETP-18 a ETP-20; versão a definir)
+- **Última revisão:** 2026-12-25, marco M03 (acréscimos em ETP-04, ETP-07, ETP-15 e ETP-17; versão a definir)
 
 ## Propósito
 
@@ -54,8 +54,11 @@ o trabalho". Detalhes e exemplos em
 - **ETP-03. Quem pode mover.** Se a tarefa tem responsável, só ele ou um administrador pode
   movê-la. Tarefa sem responsável pode ser movida por qualquer pessoa.
 - **ETP-04. Voltar para Atendimento** remove o responsável, e o sistema pede confirmação antes.
+  No Atendimento a tarefa não tem responsável: o servidor o remove ao mover para lá, qualquer que seja o
+  pedido, e recusa a troca que põe alguém. *Acréscimo: M03 (#41, #43).*
 - **ETP-15. Atendimento é do administrador.** Só um administrador tira uma tarefa do Atendimento
   ou a devolve para lá. Para os demais, os cartões da coluna Atendimento não podem ser arrastados.
+  O servidor também recusa o pedido de quem não é administrador. *Acréscimo: M03 (#41, #43).*
 - **ETP-16. Mover várias de uma vez.** Tarefas marcadas (Ctrl+clique ou a caixinha do cartão) vão
   juntas ao arrastar uma delas, com um diálogo só. Cada uma é movida como se fosse sozinha, uma
   depois da outra, e segue ETP-03 a ETP-07 e ETP-13. As que a pessoa não pode mover aparecem
@@ -75,11 +78,15 @@ o trabalho". Detalhes e exemplos em
   - **demais etapas:** o responsável atual.
 - **ETP-07. Teste só com o Suporte.** Na etapa de teste, o seletor de responsável oferece apenas
   os colaboradores do setor Suporte. Sem ninguém ativo no setor, o diálogo avisa.
+  O servidor recusa, ao mover para a etapa de teste e ao trocar o responsável nela, quem não é colaborador
+  ativo do Suporte, também para o administrador. Sem responsável é aceito. A tarefa que já estava no teste com
+  alguém de fora pode sair normalmente. *Acréscimo: M03 (#41, #43).*
 - **ETP-17. Trocar o responsável sem mover.** Fora do diálogo de mover, a troca de responsável
   segue a mesma permissão de ETP-03 (com responsável, só ele ou um administrador). Trocar para o
   mesmo responsável não grava nada. Com o cronômetro aberto, a troca o fecha e grava um `P` com a
   observação "Troca de colaborador" antes do `A` com o novo responsável. *Registrada no M01, a
-  partir do código, para poder ser testada; não muda o comportamento.*
+  partir do código, para poder ser testada; não muda o comportamento.* A troca segue também ETP-04 e
+  ETP-07. *Acréscimo: M03 (#41, #43).*
 - **ETP-08. Responsáveis por setor.** Nas outras etapas, o seletor mostra os colaboradores do
   setor da tarefa, com a opção de mostrar todos os setores.
 - **ETP-19. Trocar o responsável de várias tarefas.** Com tarefas marcadas (ETP-16), o botão
@@ -146,7 +153,7 @@ o trabalho". Detalhes e exemplos em
 | Etapa final | flag | Seguro contra renomeação. |
 | Etapa de teste | flag | Seguro contra renomeação. |
 | Etapa de elaboração | nome contém "elabora" ou "desenvolv" | A faixa Reservado some, a sugestão de ETP-06 deixa de funcionar, o crédito da comissão muda e a divisão Reservado / Em elaboração do resumo do Kanban (ETP-18) some. Nenhum erro aparece. |
-| Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio. No lote (ETP-19), com todas as marcadas no teste o seletor fica vazio; na seleção misturada, as do teste ficam riscadas ("Na etapa de teste, só o Suporte") para qualquer escolhido. Nenhum outro erro aparece. |
+| Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio. No lote (ETP-19), com todas as marcadas no teste o seletor fica vazio; na seleção misturada, as do teste ficam riscadas ("Na etapa de teste, só o Suporte") para qualquer escolhido. O servidor também recusa qualquer responsável no teste; mover sem responsável continua possível. Nenhum outro erro aparece. |
 
 ## Problemas conhecidos
 
@@ -157,12 +164,6 @@ o trabalho". Detalhes e exemplos em
 
 ## Perguntas em aberto
 
-- **ETP-15, ETP-04 e ETP-07 só no frontend.** O servidor confere só ETP-03 ao mover: pela API, um
-  não administrador tira do Atendimento uma tarefa sem responsável ou devolve para lá uma dele, e
-  o servidor não força "sem responsável" ao voltar para o Atendimento nem "só Suporte" no teste.
-  Levantado no M01 (decisão P2 da [spec](../marcos/M01-testes-automatizados/spec.md)); correção na
-  issue #41. O mesmo vale para a troca de responsável, de uma tarefa (ETP-17) ou de várias (ETP-19):
-  o servidor confere só ETP-03, e ETP-04 e ETP-07 ficam na tela.
 - **`P` da troca de responsável (ETP-17).** Sai sem colaborador e sem etapa, enquanto o `P` da
   troca pelo diálogo de mover (ETP-05) sai com o responsável de antes e a etapa. Decisão P3 do M01; correção na issue #42.
 
