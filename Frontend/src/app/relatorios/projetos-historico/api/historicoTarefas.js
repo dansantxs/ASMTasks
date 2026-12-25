@@ -75,7 +75,6 @@ export async function getHistoricoTarefas(params = {}) {
     }
     const error = new Error(msg); error.status = res.status; error.data = data; throw error;
   }
-  if (res.status === 204 || !data) return { registros: [], totalTarefas: 0 };
-  if (Array.isArray(data)) return { registros: data, totalTarefas: data.length };
-  return { registros: Array.isArray(data.registros) ? data.registros : [], totalTarefas: data.totalTarefas ?? 0 };
+  // `itens`: as tarefas montadas pelo servidor, para a visão Agrupada (M03-04).
+  return { registros: data?.registros ?? [], totalTarefas: data?.totalTarefas ?? 0, itens: data?.itens ?? [] };
 }

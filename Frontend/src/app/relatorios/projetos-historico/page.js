@@ -20,7 +20,8 @@ import { getHistoricoTarefas, getHistoricoProjetosRelatorio } from './api/histor
 import { getColaboradoresKanban, getClientesKanban, getEtapasKanban } from '../../projetos/kanban/api/kanban';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
-import { useItensAgrupados, formatarTempoComPrevisto, ETAPA_LANCAMENTO, ehEtapaDesenvolvimento } from '../useItensAgrupados';
+import { textoDaCelula } from '../comissao/apresentacaoComissao';
+import { cabecalhoDaTarefa, tarefasDaVisaoAgrupada } from '../itensDosHistoricos';
 import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
 import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../../utils/situacaoTarefa';
 
@@ -35,6 +36,8 @@ const columns = [
   { id: 'etapaNome', label: 'Etapa' },
   { id: 'observacao', label: 'Observação' },
 ];
+
+const SEM_DADOS = { registros: [], totalTarefas: 0, itens: [] };
 
 const reportTitle = 'Relatório de Histórico de Tarefas';
 
@@ -118,7 +121,7 @@ export default function HistoricoTarefasReportPage() {
   // cada tecla digitada (nas datas, isso também dava tempo pro ano ficar completo antes de valer).
   const queryParamsDebounced = useDebouncedValue(queryParams, 400);
 
-  const { data: historicoTarefasApi = { registros: [], totalTarefas: 0 }, isLoading: isLoadingTarefas } = useQuery({
+  const { data: historicoTarefasApi = SEM_DADOS, isLoading: isLoadingTarefas } = useQuery({
     queryKey: ['relatorio-historico-tarefas', queryParamsDebounced],
     queryFn: () => getHistoricoTarefas(queryParamsDebounced),
   });
@@ -279,48 +282,11 @@ export default function HistoricoTarefasReportPage() {
     return dataToSort;
   }, [filteredData, sortConfig]);
 
-  // Os blocos sao montados pelo mesmo motor do Relatorio de Comissao, que reconstroi a historia
-  // da tarefa: passagens por etapa, a linha de lancamento, o Reservado e a elaboracao deduzida.
-  // A diferenca e o recorte: la so entra o que chegou na etapa final; aqui entra tudo.
-  const { grupos } = useItensAgrupados({
-    registrosTarefa: registrosDaSituacao,
-    colaboradores: colaboradoresRaw,
-    clientes: clientesRaw,
-    etapas: etapasRaw,
-    exibicaoNomeCliente,
-    somenteConcluidas: false,
-    tipoItem: 'tarefa',
-  });
-
-  // O motor devolve os itens na ordem em que os encontrou, que e a da consulta. Aqui a ordem
-  // e explicita: pela linha de Elaboracao (inclusive a deduzida), do mais antigo para o mais
-  // recente. Tarefa que ainda nao chegou a elaboracao vai para o fim, pela linha de Atendimento.
-  const dataDaElaboracao = (grupo) =>
-    grupo.itens.find((item) => ehEtapaDesenvolvimento(item.etapaNome))?.rawDataHoraAcao ?? null;
-
-  const dataDoAtendimento = (grupo) => {
-    const lancamento = grupo.itens.find((item) => item.etapaNome === ETAPA_LANCAMENTO);
-    if (lancamento?.rawDataHoraAcao) return lancamento.rawDataHoraAcao;
-    // Item sem a linha de lancamento: vale a passagem mais antiga que ele tiver.
-    return grupo.itens.reduce(
-      (menor, item) =>
-        item.rawDataHoraAcao && (!menor || item.rawDataHoraAcao < menor) ? item.rawDataHoraAcao : menor,
-      null
-    );
-  };
-
-  // A tarefa aparece inteira, inclusive a linha de Atendimento e as passagens anteriores ao
-  // periodo: o periodo escolhe quais tarefas entram, nao corta a historia delas.
-  const gruposOrdenados = useMemo(
-    () =>
-      [...grupos].sort((a, b) => {
-        const elaboracaoA = dataDaElaboracao(a);
-        const elaboracaoB = dataDaElaboracao(b);
-        if (elaboracaoA && elaboracaoB) return elaboracaoA - elaboracaoB;
-        if (elaboracaoA || elaboracaoB) return elaboracaoA ? -1 : 1;
-        return (dataDoAtendimento(a) ?? 0) - (dataDoAtendimento(b) ?? 0);
-      }),
-    [grupos]
+  // Os blocos vem montados do servidor, pela mesma regra do Relatorio de Comissao (M03-04). A
+  // diferenca e o recorte: la so entra o que chegou na etapa final; aqui entra tudo.
+  const itensAgrupados = useMemo(
+    () => tarefasDaVisaoAgrupada(historicoTarefasApi.itens, registrosDaSituacao),
+    [historicoTarefasApi, registrosDaSituacao]
   );
 
   const toggleColumn = (id) => {
@@ -382,21 +348,20 @@ export default function HistoricoTarefasReportPage() {
     const colunasDaLinha = visao === 'agrupada' ? colunasVisiveis : activeColumns;
     const body = [];
     if (visao === 'agrupada') {
-      gruposOrdenados.forEach((grupo, indice) => {
+      itensAgrupados.forEach((item, indice) => {
         body.push([
           {
-            content: buildCabecalhoGrupo(grupo, indice + 1),
+            content: cabecalhoDaTarefa(item, selectedColumns, indice + 1),
             colSpan: colunasDaLinha.length,
             styles: { fontStyle: 'bold', fillColor: [230, 240, 250] },
           },
         ]);
-        const tempos = buildTemposGrupo(grupo);
-        if (tempos) {
+        if (item.tempos) {
           body.push([
-            { content: tempos, colSpan: colunasDaLinha.length, styles: { fontStyle: 'italic', fillColor: [243, 248, 253] } },
+            { content: item.tempos, colSpan: colunasDaLinha.length, styles: { fontStyle: 'italic', fillColor: [243, 248, 253] } },
           ]);
         }
-        grupo.itens.forEach((item) => body.push(colunasDaLinha.map((col) => item[col.id] ?? '')));
+        item.linhas.forEach((linha) => body.push(colunasDaLinha.map((col) => textoDaCelula(linha, col.id))));
       });
     } else {
       sortedData.forEach((row) => body.push(colunasDaLinha.map((col) => row[col.id] ?? '')));
@@ -408,7 +373,7 @@ export default function HistoricoTarefasReportPage() {
     const pageHeight = doc.internal.pageSize.getHeight();
     const countLine =
       visao === 'agrupada'
-        ? `Total: ${gruposOrdenados.length} tarefa(s)`
+        ? `Total: ${itensAgrupados.length} tarefa(s)`
         : `Total: ${sortedData.length} registro(s)`;
     const filtersLines = doc.splitTextToSize(`Filtros: ${filtersSummary}`, pageWidth - 70);
     const columnsLines = doc.splitTextToSize(columnsSummary, pageWidth - 70);
@@ -455,7 +420,7 @@ export default function HistoricoTarefasReportPage() {
       [`Data de emissão: ${emissionDate}`],
       [
         visao === 'agrupada'
-          ? `Total: ${gruposOrdenados.length} tarefa(s)`
+          ? `Total: ${itensAgrupados.length} tarefa(s)`
           : `Total: ${sortedData.length} registro(s)`,
       ],
       [`Filtros: ${filtersSummary}`],
@@ -467,11 +432,10 @@ export default function HistoricoTarefasReportPage() {
     const colunasDaLinha = visao === 'agrupada' ? colunasVisiveis : activeColumns;
     const dataRows = [];
     if (visao === 'agrupada') {
-      gruposOrdenados.forEach((grupo, indice) => {
-        dataRows.push([buildCabecalhoGrupo(grupo, indice + 1)]);
-        const tempos = buildTemposGrupo(grupo);
-        if (tempos) dataRows.push([tempos]);
-        grupo.itens.forEach((item) => dataRows.push(colunasDaLinha.map((col) => item[col.id] ?? '')));
+      itensAgrupados.forEach((item, indice) => {
+        dataRows.push([cabecalhoDaTarefa(item, selectedColumns, indice + 1)]);
+        if (item.tempos) dataRows.push([item.tempos]);
+        item.linhas.forEach((linha) => dataRows.push(colunasDaLinha.map((col) => textoDaCelula(linha, col.id))));
       });
     } else {
       sortedData.forEach((row) => dataRows.push(colunasDaLinha.map((col) => row[col.id] ?? '')));
@@ -553,27 +517,6 @@ export default function HistoricoTarefasReportPage() {
     visao === 'agrupada'
       ? activeColumns.filter((c) => COLUNAS_DA_PASSAGEM.includes(c.id))
       : activeColumns;
-
-  const buildCabecalhoGrupo = (grupo, numero) => {
-    const partes = [];
-    if (selectedColumns.includes('clienteNome')) partes.push(grupo.clienteNome);
-    if (selectedColumns.includes('projetoTitulo')) partes.push(grupo.projetoTitulo);
-    if (selectedColumns.includes('tarefaTitulo')) partes.push(grupo.tarefaTitulo);
-    if (grupo.descricao?.trim()) partes.push(grupo.descricao.trim());
-    const titulo = partes.length > 0 ? partes.join(' — ') : `Tarefa #${grupo.tarefaId}`;
-    // Quem aprovou não vai no cabeçalho: aparece na linha da etapa de teste, dentro do item.
-    return numero ? `${numero} - ${titulo}` : titulo;
-  };
-
-  /** Execução e teste do item: realizado e, entre parênteses, o previsto na tarefa. */
-  const buildTemposGrupo = (grupo) => {
-    const tempos = [];
-    const execucao = formatarTempoComPrevisto(grupo.execucaoRealizadaMin, grupo.execucaoPrevistaMin);
-    const teste = formatarTempoComPrevisto(grupo.testeRealizadoMin, grupo.testePrevistoMin);
-    if (execucao) tempos.push(`Execução: ${execucao}`);
-    if (teste) tempos.push(`Teste: ${teste}`);
-    return tempos.length > 0 ? tempos.join(' · ') : null;
-  };
 
   // Não retorna cedo em isLoading: isso desmontaria os campos de filtro (incluindo os de data) a
   // cada busca — inclusive as disparadas por cada tecla digitada — fazendo o campo perder o foco.
@@ -727,7 +670,7 @@ export default function HistoricoTarefasReportPage() {
             <CardTitle className="flex items-center justify-between flex-wrap gap-2">
               <span>
                 {visao === 'agrupada'
-                  ? `${gruposOrdenados.length} tarefa(s)`
+                  ? `${itensAgrupados.length} tarefa(s)`
                   : `${filteredData.length} registro(s)`}
               </span>
               <div className="flex items-center gap-3 flex-wrap">
@@ -786,24 +729,24 @@ export default function HistoricoTarefasReportPage() {
                     </TableRow>
                   ))}
 
-                  {!isLoading && visao === 'agrupada' && gruposOrdenados.map((grupo, indice) => (
-                    <Fragment key={grupo.tarefaId}>
+                  {!isLoading && visao === 'agrupada' && itensAgrupados.map((item, indice) => (
+                    <Fragment key={item.id}>
                       <TableRow className="bg-brand-blue/10 hover:bg-brand-blue/10">
                         <TableCell colSpan={colunasVisiveis.length} className="font-semibold text-brand-blue">
-                          {buildCabecalhoGrupo(grupo, indice + 1)}
+                          {cabecalhoDaTarefa(item, selectedColumns, indice + 1)}
                         </TableCell>
                       </TableRow>
-                      {buildTemposGrupo(grupo) && (
+                      {item.tempos && (
                         <TableRow className="bg-brand-blue/5 hover:bg-brand-blue/5">
                           <TableCell colSpan={colunasVisiveis.length} className="text-xs text-muted-foreground">
-                            {buildTemposGrupo(grupo)}
+                            {item.tempos}
                           </TableCell>
                         </TableRow>
                       )}
-                      {grupo.itens.map((item) => (
-                        <TableRow key={item.id} className="hover:bg-muted/40">
+                      {item.linhas.map((linha, posicao) => (
+                        <TableRow key={posicao} className="hover:bg-muted/40">
                           {colunasVisiveis.map((col) => (
-                            <TableCell key={col.id}>{item[col.id]}</TableCell>
+                            <TableCell key={col.id}>{textoDaCelula(linha, col.id)}</TableCell>
                           ))}
                         </TableRow>
                       ))}
@@ -817,7 +760,7 @@ export default function HistoricoTarefasReportPage() {
                       </TableCell>
                     </TableRow>
                   )}
-                  {!isLoading && visao === 'agrupada' && gruposOrdenados.length === 0 && (
+                  {!isLoading && visao === 'agrupada' && itensAgrupados.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
                         Nenhuma tarefa com passagem por etapa nos filtros selecionados.
