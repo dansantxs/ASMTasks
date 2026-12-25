@@ -1,0 +1,165 @@
+using System.Net;
+using System.Text.Json.Nodes;
+using API.Testes.Infra;
+
+namespace API.Testes
+{
+    /// <summary>
+    /// Os Históricos pela API (M03-04): os casos M01-103 e M01-104 contra a saída guardada, por igualdade, e o que eles
+    /// não cobrem dos dois endpoints. Precisam do Docker (ou de ASMTASKS_TESTES_SQL).
+    /// </summary>
+    [Collection(ColecaoDoBanco.Nome)]
+    [Trait(ConfiguracaoDeTeste.Categoria, ConfiguracaoDeTeste.Banco)]
+    public class CasosDosHistoricosTestes(BancoDeTeste banco) : TesteDeBanco(banco)
+    {
+        private const string Tarefas = "/api/projetos/tarefas/relatorio-historico";
+        private const string Atendimentos = "/api/relatorios/historico-atendimentos";
+
+        public static IEnumerable<TheoryDataRow<string>> CasosDosHistoricos() =>
+            Casos.DoBackend("historico", ExecutorDoBackend.Acoes);
+
+        [Theory]
+        [MemberData(nameof(CasosDosHistoricos))]
+        public async Task CasoDosHistoricos(string arquivo)
+        {
+            var caso = Casos.Ler(arquivo);
+            var cadastro = await MontarAsync(caso.Dado);
+            var obtido = await ExecutorDoBackend.ExecutarAsync(caso, cadastro, chave => ClientePara(cadastro, chave),
+                TestContext.Current.CancellationToken);
+            Assert.Empty(ItensDosHistoricosTestes.Diferencas(caso, obtido));
+        }
+
+        [Fact(DisplayName = "COM-02 · M03-04 · o Histórico de Tarefas monta cada tarefa inteira até o fim do período, e só com o histórico completo")]
+        public async Task TarefaInteira()
+        {
+            var cadastro = await MontarAsync(Casos.Ler("historico/M01-103.json").Dado);
+
+            // t2 esteve em 07/11 na Elaboração; a Aprovação de 09/11 é depois do fim.
+            var completo = await LerAsync(cadastro, $"{Tarefas}?historicoCompleto=true&dataInicio=2026-11-07T00:00:00&dataFim=2026-11-07T23:59:59");
+            var item = Assert.Single(completo["itens"]!.AsArray())!;
+            Assert.Equal(cadastro.Tarefas["t2"], item["id"]!.GetValue<int>());
+            Assert.Equal(["Atendimento", "Análise", "Elaboração", "Aprovação"], item["linhas"]!.AsArray().Select(l => l!["etapaNome"]!.GetValue<string>()));
+            Assert.Equal("2026-11-07T08:00:00", item["dataConclusao"]!.GetValue<string>());
+
+            var soOsEventos = await LerAsync(cadastro, Tarefas);
+            Assert.NotEmpty(soOsEventos["registros"]!.AsArray());
+            Assert.Empty(soOsEventos["itens"]!.AsArray());
+        }
+
+        [Fact(DisplayName = "COM-02, COM-04 · M03-04 · o Histórico de Atendimentos corta no segundo exato, e os filtros valem para os eventos e os itens")]
+        public async Task FiltrosDosAtendimentos()
+        {
+            var cadastro = await MontarAsync(Casos.Ler("historico/M01-104.json").Dado);
+            async Task<string> Ler(string consulta)
+            {
+                var resposta = await LerAsync(cadastro, $"{Atendimentos}?{consulta}");
+                var itens = resposta["itens"]!.AsArray().Select(i => cadastro.ChaveDoAtendimento(i!["id"]!.GetValue<int>()));
+                return $"{resposta["registros"]!.AsArray().Count} eventos, itens: {string.Join(" ", itens)}";
+            }
+
+            Assert.Equal("6 eventos, itens: a3 a1", await Ler(""));
+            Assert.Equal("4 eventos, itens: a3 a1", await Ler("tipo=C"));
+            Assert.Equal("2 eventos, itens: ", await Ler("tipo=R"));
+            Assert.Equal("1 eventos, itens: a1", await Ler($"colaboradorId={cadastro.Colaborador("bia").Id}"));
+            Assert.Equal("0 eventos, itens: ", await Ler($"clienteId={int.MaxValue}"));
+            // a1 foi concluído em 04/11 às 10:40:00: entra com o fim nesse segundo e não com o fim no anterior.
+            Assert.Equal("1 eventos, itens: a1", await Ler("dataInicio=2026-11-04T00:00:00&dataFim=2026-11-04T10:40:00"));
+            Assert.Equal("0 eventos, itens: ", await Ler("dataInicio=2026-11-04T00:00:00&dataFim=2026-11-04T10:39:59"));
+        }
+
+        [Fact(DisplayName = "COM-04 · M03-04 · o Histórico de Atendimentos conclui antes os agendamentos vencidos")]
+        public async Task AgendamentoVencido()
+        {
+            var cadastro = await MontarAsync(JsonNode.Parse("""
+                { "atendimentos": { "a1": { "colaboradores": ["bia"], "cadastradoPor": "caio", "status": "A",
+                    "inicio": "2025-11-10T09:00:00", "fim": "2025-11-10T10:30:00" } } }
+                """)!.AsObject());
+
+            var resposta = await LerAsync(cadastro, Atendimentos);
+
+            // Concluídos antes da leitura: o evento já vem na visão Detalhada deste mesmo pedido.
+            Assert.Equal("C", Assert.Single(resposta["registros"]!.AsArray())!["tipo"]!.GetValue<string>());
+            var item = Assert.Single(resposta["itens"]!.AsArray())!;
+            Assert.Equal("2025-11-10T10:30:00", item["linhas"]![1]!["dataHora"]!.GetValue<string>());
+        }
+
+        [Theory(DisplayName = "COM-04 · M03-04 · a ação que o histórico de atendimentos não filtra é recusada com 400, nos dois endpoints")]
+        [InlineData(Atendimentos)]
+        [InlineData("/api/atendimentos/historico-acoes")]
+        public async Task AcaoInvalida(string rota)
+        {
+            var cadastro = await MontarAsync();
+            var resposta = await ClientePara(cadastro, "adm").GetAsync($"{rota}?tipo=A", TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+            Assert.Contains("O parametro 'tipo' deve ser", await resposta.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        }
+
+        [Theory(DisplayName = "M03-04 · sem token, as rotas dos Históricos respondem 401")]
+        [InlineData(Atendimentos)]
+        [InlineData(Tarefas + "?historicoCompleto=true")]
+        public async Task SemToken(string rota)
+        {
+            var resposta = await Banco.Api.CreateClient().GetAsync(rota, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
+        }
+
+        [Theory(DisplayName = "M03-04 · parâmetro que não é data ou número responde 400")]
+        [InlineData("dataInicio=abc")]
+        [InlineData("dataFim=2026-13-01T00:00:00")]
+        [InlineData("colaboradorId=abc")]
+        [InlineData("clienteId=abc")]
+        public async Task ParametroInvalido(string consulta)
+        {
+            var cadastro = await MontarAsync();
+            var resposta = await ClientePara(cadastro, "adm").GetAsync($"{Atendimentos}?{consulta}", TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        }
+
+        [Fact(DisplayName = "COM-04 · M03-04 · a visão Detalhada recebe os mesmos eventos, na mesma ordem, que historico-acoes dava")]
+        public async Task EventosComoAntes()
+        {
+            var cadastro = await MontarAsync(Casos.Ler("historico/M01-104.json").Dado);
+            string[] consultas = ["", "tipo=C", "tipo=R", $"colaboradorId={cadastro.Colaborador("ana").Id}",
+                "dataInicio=2026-11-06T00:00:00&dataFim=2026-11-10T10:00:00", "dataFim=2026-11-06T09:59:59"];
+            foreach (var consulta in consultas)
+            {
+                var antes = await LerAsync(cadastro, $"/api/atendimentos/historico-acoes?{consulta}");
+                var agora = (await LerAsync(cadastro, $"{Atendimentos}?{consulta}"))["registros"];
+                Assert.NotEmpty(antes.AsArray());
+                Assert.True(JsonNode.DeepEquals(antes, agora), $"'{consulta}': antes {antes.ToJsonString()}, agora {agora!.ToJsonString()}");
+            }
+        }
+
+        [Fact(DisplayName = "COM-02 · M03-04 · o Histórico de Tarefas corta no segundo exato, diz a situação de hoje e não monta a última ocorrência")]
+        public async Task CorteESituacaoDasTarefas()
+        {
+            var cadastro = await MontarAsync(Casos.Ler("historico/M01-103.json").Dado);
+            async Task<string[]> Itens(string consulta) =>
+                (await LerAsync(cadastro, $"{Tarefas}?historicoCompleto=true&{consulta}"))["itens"]!.AsArray()
+                    .Select(i => cadastro.ChaveDaTarefa(i!["id"]!.GetValue<int>())!).Order().ToArray();
+
+            // t1 foi concluída em 06/11 às 15:00:00.
+            Assert.Equal(["t1"], await Itens("dataInicio=2026-11-06T09:00:00&dataFim=2026-11-06T15:00:00"));
+            Assert.Empty(await Itens("dataInicio=2026-11-06T09:00:00&dataFim=2026-11-06T14:59:59"));
+            // t5 não teve responsável em passagem nenhuma (COM-05).
+            Assert.Equal(["t1", "t2", "t3", "t4"], await Itens(""));
+
+            var registros = (await LerAsync(cadastro, $"{Tarefas}?historicoCompleto=true"))["registros"]!.AsArray();
+            var concluidas = registros.Where(r => r!["tarefaConcluida"]!.GetValue<bool>())
+                .Select(r => cadastro.ChaveDaTarefa(r!["tarefaId"]!.GetValue<int>())!).Distinct().Order();
+            Assert.Equal(["t1", "t3"], concluidas);
+
+            var ultima = await LerAsync(cadastro, $"{Tarefas}?historicoCompleto=true&ultimaOcorrencia=true");
+            Assert.NotEmpty(ultima["registros"]!.AsArray());
+            Assert.Empty(ultima["itens"]!.AsArray());
+        }
+
+        private async Task<JsonNode> LerAsync(CadastroMontado cadastro, string rota)
+        {
+            var resposta = await ClientePara(cadastro, "adm").GetAsync(rota, TestContext.Current.CancellationToken);
+            var corpo = await resposta.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            Assert.True(resposta.StatusCode == HttpStatusCode.OK, $"GET {rota} respondeu {(int)resposta.StatusCode}: {corpo}");
+            return JsonNode.Parse(corpo)!;
+        }
+    }
+}

@@ -1,7 +1,6 @@
-// A saída de referência dos Históricos (M01-103, M01-104) foi gerada uma vez por gerar.mjs, com o
-// useItensAgrupados da main, antes da extração de montarItensAgrupados (design do M01). Estes testes
-// conferem que ela está guardada nos casos como o gerador a deixou; a comparação com o código novo
-// é o caso (Testes/casos/historico, em casos.test.js).
+// A saída de referência dos Históricos (M01-103, M01-104) foi gerada uma vez, com a montagem que a tela
+// tinha no commit de origem.json (design do M01). Estes testes conferem que ela está guardada nos casos como
+// foi gerada; a comparação com a montagem do servidor é do backend (M03-04, CasosDosHistoricosTestes).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

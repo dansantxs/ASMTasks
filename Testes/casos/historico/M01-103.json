@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Não regressão do Histórico de Tarefas, visão Agrupada (M01-103): eventos fixos, montados com as opções da tela (somenteConcluidas false, tipoItem 'tarefa'). A saída em entao.saida foi gerada uma vez, com o useItensAgrupados da main antes da extração (Frontend/testes/referencias/gerar.mjs; origem em Frontend/testes/referencias/origem.json), e é comparada por igualdade completa. Não regere: regerar apagaria a não regressão. O recorte (quando.servidor) é entrada fixa: as regras do Histórico estão fora do M01 (spec, seção 3), e o backend não roda este caso.",
+  "$comentario": "Não regressão do Histórico de Tarefas, visão Agrupada (M01-103): eventos fixos, montados com as opções da tela (somenteConcluidas false, tipoItem 'tarefa'). A saída em entao.saida foi gerada uma vez, com o useItensAgrupados da main antes da extração (origem em Frontend/testes/referencias/origem.json; o gerador saiu no M03f), e é comparada por igualdade, menos os campos internos da montagem antiga que nenhuma tela mostra (lista em Backend/API.Testes/Infra/ExecutorDosHistoricos.cs). Não regere: regerar apagaria a não regressão. O recorte (quando.servidor) é entrada fixa: as regras do Histórico estão fora do M01 (spec, seção 3). Desde o M03f quem monta e confere é o backend (M03-04).",
   "cenario": "M01-103",
   "regras": [],
   "descricao": "o Histórico de Tarefas agrupado sai igual ao de antes da extração",
