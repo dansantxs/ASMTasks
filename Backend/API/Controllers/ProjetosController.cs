@@ -2,6 +2,7 @@ using API.DB;
 using API.Erros;
 using API.DB.DAOs;
 using API.DTOs.Projetos;
+using API.DTOs.Relatorios;
 using API.Models;
 using API.Regras;
 using Microsoft.AspNetCore.Authorization;
@@ -769,7 +770,16 @@ namespace API.Controllers
                     ultimaOcorrencia,
                     historicoCompleto);
 
-                return Ok(new { registros, totalTarefas });
+                // M03-04: a visão Agrupada. Só com o histórico completo a tarefa vem inteira para ser montada.
+                List<ItemDoRelatorioResponse> itens = [];
+                if (historicoCompleto && !ultimaOcorrencia)
+                {
+                    var etapas = await Etapa.ObterTodosAsync(_dbContext);
+                    var configuracao = await ConfiguracaoSistema.ObterAsync(_dbContext);
+                    itens = ItensDosHistoricos.DasTarefas(registros, etapas, configuracao.MostraNomeFantasia);
+                }
+
+                return Ok(new { registros, totalTarefas, itens });
             }
             catch (Exception ex)
             {

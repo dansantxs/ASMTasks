@@ -2,6 +2,7 @@ using API.DB;
 using API.Erros;
 using API.DTOs.Atendimentos;
 using API.Models;
+using API.Regras;
 using API.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -241,14 +242,14 @@ namespace API.Controllers
             [FromQuery] int? clienteId = null,
             [FromQuery] int? atendimentoId = null)
         {
-            char? tipoChar = null;
-            if (!string.IsNullOrWhiteSpace(tipo))
+            char? tipoChar;
+            try
             {
-                var tipoNormalizado = tipo.Trim().ToUpperInvariant();
-                if (tipoNormalizado != "C" && tipoNormalizado != "R")
-                    return BadRequest(new { erro = "O parametro 'tipo' deve ser 'C' (conclusao) ou 'R' (reabertura)." });
-
-                tipoChar = tipoNormalizado[0];
+                tipoChar = AcaoDoAtendimento.Ler(tipo);
+            }
+            catch (ValidationException ex)
+            {
+                return BadRequest(new { erro = ex.Message });
             }
 
             var historico = await Atendimento.ObterHistoricoStatusRelatorioAsync(
@@ -263,24 +264,7 @@ namespace API.Controllers
             if (historico == null || !historico.Any())
                 return NoContent();
 
-            var response = historico.Select(item => new AtendimentoHistoricoRelatorioResponse
-            {
-                Id = item.Id,
-                AtendimentoId = item.AtendimentoId,
-                AtendimentoTitulo = item.AtendimentoTitulo,
-                AtendimentoDescricao = item.AtendimentoDescricao,
-                ClienteId = item.ClienteId,
-                ClienteNome = item.ClienteNome,
-                ClienteNomeFantasia = item.ClienteNomeFantasia,
-                Tipo = item.Tipo,
-                ColaboradorId = item.ColaboradorId,
-                ColaboradorNome = item.ColaboradorNome,
-                DataHoraAcao = item.DataHoraAcao,
-                Observacao = item.Observacao,
-                AtendimentoStatusAtual = item.AtendimentoStatusAtual
-            });
-
-            return Ok(response);
+            return Ok(historico.Select(AtendimentoHistoricoRelatorioResponse.De));
         }
 
         [HttpGet("{id}")]
