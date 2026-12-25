@@ -37,12 +37,9 @@ import {
   painelResumoInicial,
 } from '@/app/projetos/kanban/utils/resumoKanban';
 import { faixasDaColuna } from '@/utils/situacaoTarefa';
-import { montarItensAgrupados } from '@/app/relatorios/useItensAgrupados';
 import { planilhaDoExcel, tabelaDoPdf, todasColunas } from '@/app/relatorios/comissao/apresentacaoComissao';
 import { toIsoEndOfDay, toIsoStartOfDay } from '@/app/relatorios/comissao/regrasComissao';
 import { montarCadastro } from './montador';
-import { expandirRecorte, montarEntradasDoRelatorio } from './montadorDoRelatorio';
-import { serializarGrupos } from '../referencias/serializar';
 import { diferencasDeIgualdade, diferencasDeSubconjunto } from './conferir';
 
 export const REGRAS_DO_FRONTEND = {
@@ -77,19 +74,15 @@ export const REGRAS_DO_FRONTEND = {
   escolherNoResumo,
   painelResumoInicial,
   gravarPainelResumo,
-  montarItensAgrupados,
   toIsoStartOfDay,
   toIsoEndOfDay,
   tabelaDoPdf,
   planilhaDoExcel,
 };
 
-// Partes conferidas por igualdade completa, e não por subconjunto: a saída de referência dos
-// Históricos (M01-103, M01-104), que tem de sair igual à guardada antes da extração, e a das
-// exportações da Comissão (M03-05), guardada com o cálculo antigo da tela.
+// Partes conferidas por igualdade completa, e não por subconjunto: a saída das exportações da
+// Comissão (M03-05), guardada com o cálculo antigo da tela.
 const PARTES_POR_IGUALDADE = {
-  montarHistoricoTarefas: ['saida'],
-  montarHistoricoAtendimentos: ['saida'],
   exportarComissao: ['exportacoes'],
 };
 
@@ -452,18 +445,6 @@ function linhaDoTempoDoCaso(caso, cadastro, regras) {
   );
 }
 
-/** O Histórico (de Tarefas ou de Atendimentos) montado com as opções da tela; a saída serializada. */
-function montarHistorico(caso, cadastro, regras, opcoesDaTela) {
-  const recorte = expandirRecorte(cadastro.efetivo, caso.quando.servidor ?? {});
-  const entradas = montarEntradasDoRelatorio(cadastro, recorte);
-  const { grupos } = regras.montarItensAgrupados({
-    ...opcoesDaTela(entradas),
-    exibicaoNomeCliente: caso.quando.exibicaoNomeCliente ?? 'razaoSocial',
-    somenteConcluidas: false,
-  });
-  return { saida: serializarGrupos(grupos) };
-}
-
 /** Um localStorage falso, em memória, com getItem e setItem (o executor roda em `node`). */
 function armazenamentoFalso() {
   const itens = new Map();
@@ -615,28 +596,6 @@ const ACOES = {
         return { detalhada: exportar('detalhado'), resumo: exportar('resumo') };
       }),
     };
-  },
-
-  // M01-103: o Histórico de Tarefas, visão Agrupada, como projetos-historico/page.js chama o hook.
-  montarHistoricoTarefas(caso, cadastro, regras) {
-    return montarHistorico(caso, cadastro, regras, (e) => ({
-      registrosTarefa: e.registrosTarefa,
-      colaboradores: e.colaboradores,
-      clientes: e.clientes,
-      etapas: e.etapas,
-      tipoItem: 'tarefa',
-    }));
-  },
-
-  // M01-104: o Histórico de Atendimentos, visão Agrupada, como atendimentos-historico/page.js chama o hook.
-  montarHistoricoAtendimentos(caso, cadastro, regras) {
-    return montarHistorico(caso, cadastro, regras, (e) => ({
-      eventosAtendimento: e.eventosAtendimento,
-      atendimentos: e.atendimentos,
-      colaboradores: e.colaboradores,
-      clientes: e.clientes,
-      tipoItem: 'atendimento',
-    }));
   },
 
   // ETP-18: o resumo aberto por quando.por (ausente = adm), com o quadro filtrado por quando.filtros

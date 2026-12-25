@@ -42,6 +42,9 @@ namespace API.Models
 
         public string ExibicaoNomeCliente { get; set; } = "razaoSocial";
 
+        /// <summary>Os relatórios mostram o nome fantasia do cliente, quando ele tem.</summary>
+        public bool MostraNomeFantasia => ExibicaoNomeCliente == "nomeFantasia";
+
         public async Task SalvarAsync(DBContext dbContext)
         {
             Normalizar();

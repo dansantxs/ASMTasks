@@ -340,3 +340,7 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   `MontagemDeItens`, com a consulta da Comissão sem as somas de tempo; os pares vão ao SQL por `OPENJSON`. Homônimos em
   linhas separadas (`ColaboradorId`), com o id no desempate depois do nome. Saiu `TarefaSql.CreditoElaboracao`. Tempo do
   Início ainda não medido: roteiro em `notas/roteiro-medicao-M03e.md`. Detalhes em `notas/desenvolvedor-M03e.md`.
+- 25/12 — **M03f** (depois do M03e, PR #80): `Regras/ItensDosHistoricos.cs` devolve os itens dos dois Históricos sobre
+  `MontagemDeItens`, sem COM-03 e COM-05; saiu `montarItensAgrupados`. `GET api/relatorios/historico-atendimentos` devolve
+  `registros` e `itens` numa resposta, e a tela deixa de ler a lista completa de atendimentos. Comparado com o JavaScript em
+  4.000 conjuntos aleatórios e nas duas telas: só muda a linha deduzida de P4. Detalhes em `notas/desenvolvedor-M03f.md`.

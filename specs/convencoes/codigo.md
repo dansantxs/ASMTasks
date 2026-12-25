@@ -57,8 +57,8 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
   são do frontend.
   Três exceções ao subconjunto: o recorte do Relatório de Comissão (`gerarComissao`) é conferido
   por igualdade, com os padrões de `caso.schema.json`, porque uma tarefa a mais muda o relatório;
-  a `saida` dos Históricos (M01-103, M01-104) é comparada por igualdade completa com a saída guardada
-  antes da extração (`Frontend/testes/referencias/`), que não se regera; e as `exportacoes` da
+  a `saida` dos Históricos (M01-103, M01-104) é comparada no backend, por igualdade, com a saída guardada de
+  quando a tela montava os itens (origem em `Frontend/testes/referencias/`), que não se regera; e as `exportacoes` da
   Comissão (M03-05), com as linhas guardadas do cálculo antigo da tela, que também não se regeram.
 - **Variações do mesmo resultado:** quando o cenário pede o mesmo relatório com outra opção da
   tela (ordem, nome do cliente, tipo do Resumo), o caso usa `quando.variacoes` e confere cada
@@ -74,7 +74,7 @@ Decisão: [ADR 0002](../adr/0002-testes-automatizados.md). Como rodar: `specs/pr
 - **Regra do frontend em função pura**, sem React, chamada pelo hook ou componente; o executor
   chama a função. A extração vai no PR do teste e não muda comportamento.
 - **Regra de `Backend/API/Regras/` também sem banco:** o mesmo caso roda direto na função pura
-  (`RegrasDeMoverTestes.cs`, `RelatorioDeComissaoTestes.cs`, `RankingDeTarefasTestes.cs`), para dar resposta onde não há Docker. O teste que vale para o cenário
+  (`RegrasDeMoverTestes.cs`, `RelatorioDeComissaoTestes.cs`, `RankingDeTarefasTestes.cs`, `ItensDosHistoricosTestes.cs`), para dar resposta onde não há Docker. O teste que vale para o cenário
   continua sendo o da API (ADR 0003, item 6).
 - **Regra copiada na tela para antecipar a recusa:** todo caso do quadro com tarefa riscada ou barrada
   vira também um pedido direto ao servidor, que tem de recusar (`Infra/BarradasNoQuadro.cs`, M03-54). O

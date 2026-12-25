@@ -147,10 +147,10 @@
       "atendimentos": "backend"
     },
     "montarHistoricoTarefas": {
-      "saida": "frontend"
+      "saida": "backend"
     },
     "montarHistoricoAtendimentos": {
-      "saida": "frontend"
+      "saida": "backend"
     }
   }
 }

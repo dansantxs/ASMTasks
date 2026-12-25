@@ -4,7 +4,7 @@ using API.Models;
 namespace API.Regras
 {
     /// <summary>
-    /// O que o relatório lê do banco. <c>Eventos</c>: o histórico completo das tarefas com movimento no período,
+    /// O que a Comissão lê do banco. <c>Eventos</c>: o histórico completo das tarefas com movimento no período,
     /// até o fim dele, do mais recente para o mais antigo (COM-02). <c>EventosDeAtendimento</c>: as conclusões
     /// do período, na mesma ordem. <c>Atendimentos</c>: os dessas conclusões. <c>Colaboradores</c>: todos.
     /// </summary>
@@ -68,10 +68,9 @@ namespace API.Regras
     /// passagens por etapa e quem recebe o crédito. Função pura (ADR 0003, item 1; design do M03, D1). Aparecem
     /// linhas que não existem no banco: o lançamento ("Atendimento"), o "Reservado" e a elaboração deduzida.
     ///
-    /// É a tradução de montarItensAgrupados (Frontend/src/app/relatorios/useItensAgrupados.js), que os Históricos
-    /// ainda usam: até ela sair (M03f), mudou uma, mude a outra. A diferença é a volta ao Atendimento, que lá
-    /// ainda dá crédito (M03-09, decisão P4 do M03). As ordenações são estáveis (OrderBy) porque o
-    /// empate de horário é comum, e a ordem dos eventos recebidos decide.
+    /// É a montagem única do sistema: a Comissão, o ranking do Início (RankingDeTarefas) e os Históricos
+    /// (ItensDosHistoricos) partem dela. As ordenações são estáveis (OrderBy) porque o empate de horário é comum, e
+    /// a ordem dos eventos recebidos decide.
     /// </summary>
     public static class MontagemDeItens
     {
@@ -89,12 +88,20 @@ namespace API.Regras
         public static List<ItemDoRelatorio> Montar(DadosDoRelatorio dados, TipoDoRelatorio tipo, DateTime? inicioPeriodo)
         {
             var itens = new List<ItemDoRelatorio>();
-            if (tipo != TipoDoRelatorio.Atendimento) itens.AddRange(Tarefas(dados, inicioPeriodo));
+            if (tipo != TipoDoRelatorio.Atendimento) itens.AddRange(Tarefas(dados, somenteConcluidas: true, inicioPeriodo));
             if (tipo is TipoDoRelatorio.Todos or TipoDoRelatorio.Atendimento) itens.AddRange(Atendimentos(dados));
 
             // COM-05: item sem ninguém a creditar fica de fora; no tipo "Aprovação", também o que ninguém testou.
             return itens.Where(i => i.CreditoNoTipo(tipo) != null).ToList();
         }
+
+        /// <summary>
+        /// As tarefas do Histórico de Tarefas: todas as que tiveram alguma passagem com responsável, concluídas ou
+        /// não. COM-03 e COM-05 são recortes da comissão e não valem aqui: a tarefa em que só o Atendimento teve
+        /// responsável não dá crédito a ninguém (M03-09, decisão P4 do M03), e aparece sem a linha deduzida.
+        /// </summary>
+        public static List<ItemDoRelatorio> MontarTodasAsTarefas(DadosDoRelatorio dados) =>
+            Tarefas(dados, somenteConcluidas: false, inicioPeriodo: null).ToList();
 
         /// <summary>
         /// A etapa de elaboração é reconhecida pelo nome ("Dependências do cadastro" de comissao.md), como em
@@ -109,7 +116,7 @@ namespace API.Regras
 
         // Tarefas
 
-        private static IEnumerable<ItemDoRelatorio> Tarefas(DadosDoRelatorio dados, DateTime? inicioPeriodo)
+        private static IEnumerable<ItemDoRelatorio> Tarefas(DadosDoRelatorio dados, bool somenteConcluidas, DateTime? inicioPeriodo)
         {
             var fluxo = new Fluxo(dados.Etapas);
 
@@ -119,11 +126,11 @@ namespace API.Regras
             {
                 // Dois eventos do mesmo movimento têm a mesma data: desempata o Id, a ordem de gravação.
                 var eventos = daTarefa.OrderBy(e => e.DataHoraAcao).ThenBy(e => e.Id).ToList();
-                if (!ConcluidaNoPeriodo(eventos, fluxo.EtapaFinalId, inicioPeriodo)) continue;
+                if (somenteConcluidas && !ConcluidaNoPeriodo(eventos, fluxo.EtapaFinalId, inicioPeriodo)) continue;
 
                 var passagens = UltimaPassagemPorEtapa(Passagens(eventos));
                 // COM-05: nenhuma passagem teve responsável.
-                if (passagens.Count == 0) continue;
+                if (passagens.All(l => l.ColaboradorId == null)) continue;
 
                 yield return ItemDaTarefa(daTarefa.First(), passagens, fluxo, dados.UsarNomeFantasia);
             }

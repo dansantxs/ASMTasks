@@ -239,7 +239,7 @@ namespace API.Testes.Infra
         // A entrada da função pura
 
         /// <summary>Ids em faixas diferentes por seção, para uma troca entre elas aparecer.</summary>
-        private static CadastroMontado CadastroSemBanco(JsonObject efetivo)
+        internal static CadastroMontado CadastroSemBanco(JsonObject efetivo)
         {
             var cadastro = new CadastroMontado();
             Numerar("etapas", 1, cadastro.Etapas);
@@ -259,7 +259,7 @@ namespace API.Testes.Infra
         /// O que os DAOs leriam: o `dado` como o MontadorDeCadastro o grava, só com as tarefas, os eventos e as
         /// conclusões do recorte. A função não usa os ids de projeto e de cliente.
         /// </summary>
-        private static DadosDoRelatorio Dados(JsonObject efetivo, CadastroMontado cadastro, JsonObject recorte, bool usarNomeFantasia)
+        internal static DadosDoRelatorio Dados(JsonObject efetivo, CadastroMontado cadastro, JsonObject recorte, bool usarNomeFantasia)
         {
             var agora = DateTime.Now;
             var cadastrante = cadastro.Colaboradores.ContainsKey("adm") ? "adm" : cadastro.Colaboradores.Keys.First();

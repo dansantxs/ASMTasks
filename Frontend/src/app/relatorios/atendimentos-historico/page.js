@@ -17,8 +17,9 @@ import { configuracoesPadrao, useConfiguracoesSistema } from '../../../services/
 import { obterRodapeRelatorio, obterLogotipo } from '../../../services/configuracoes/reportBranding';
 import TourGuia from '../../../components/TourGuia';
 import { getHistoricoAtendimentos } from './api/historicoAtendimentos';
-import { getAtendimentos, getClientes, getColaboradores } from '../../atendimentos/api/atendimentos';
-import { useItensAgrupados, ETAPA_LANCAMENTO } from '../useItensAgrupados';
+import { getClientes, getColaboradores } from '../../atendimentos/api/atendimentos';
+import { textoDaCelula } from '../comissao/apresentacaoComissao';
+import { atendimentosDaVisaoAgrupada, cabecalhoDoAtendimento } from '../itensDosHistoricos';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
 import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
@@ -34,6 +35,8 @@ const columns = [
   { id: 'statusAtualLabel', label: 'Status Atual' },
   { id: 'observacao', label: 'Observação' },
 ];
+
+const SEM_DADOS = { registros: [], itens: [] };
 
 const reportTitle = 'Relatório de Histórico de Atendimentos';
 
@@ -104,7 +107,7 @@ export default function HistoricoAtendimentosReportPage() {
   // cada tecla digitada (nas datas, isso também dava tempo pro ano ficar completo antes de valer).
   const historicoQueryParamsDebounced = useDebouncedValue(historicoQueryParams, 400);
 
-  const { data: historicoApi = [], isLoading } = useQuery({
+  const { data: historicoApi = SEM_DADOS, isLoading } = useQuery({
     queryKey: ['relatorio-historico-atendimentos', historicoQueryParamsDebounced],
     queryFn: () => getHistoricoAtendimentos(historicoQueryParamsDebounced),
   });
@@ -136,12 +139,6 @@ export default function HistoricoAtendimentosReportPage() {
     [clientesApi, porFantasia]
   );
 
-  // Lista completa: o evento do histórico não traz quem lançou nem a observação de conclusão.
-  const { data: atendimentosTodos = [] } = useQuery({
-    queryKey: ['relatorio-historico-atendimentos-todos'],
-    queryFn: getAtendimentos,
-  });
-
   const { data: colaboradores = [] } = useQuery({
     queryKey: ['relatorio-historico-colaboradores'],
     queryFn: getColaboradores,
@@ -149,7 +146,7 @@ export default function HistoricoAtendimentosReportPage() {
 
   const data = useMemo(
     () =>
-      historicoApi.map((item) => ({
+      historicoApi.registros.map((item) => ({
         id: item.id,
         dataHoraAcao: formatDateTime(item.dataHoraAcao),
         rawDataHoraAcao: item.dataHoraAcao ? new Date(item.dataHoraAcao) : null,
@@ -214,55 +211,10 @@ export default function HistoricoAtendimentosReportPage() {
     return dataToSort;
   }, [filteredData, sortConfig]);
 
-  // Os blocos vem do mesmo motor do Relatorio de Comissao: a linha de lancamento ("Atendimento")
-  // e a de conclusao, montadas a partir do cadastro do atendimento e nao do evento cru.
-  const { grupos } = useItensAgrupados({
-    eventosAtendimento: historicoApi,
-    atendimentos: atendimentosTodos,
-    colaboradores,
-    clientes: clientesApi,
-    exibicaoNomeCliente: systemSettings.exibicaoNomeCliente,
-    somenteConcluidas: false,
-    tipoItem: 'atendimento',
-  });
-
-  // O motor devolve os itens na ordem em que os encontrou, que e a da consulta. Aqui a ordem
-  // e explicita: pela linha de Atendimento, que e quando a demanda entrou, do mais antigo para
-  // o mais recente.
-  const dataDoAtendimento = (grupo) => {
-    const lancamento = grupo.itens.find((item) => item.etapaNome === ETAPA_LANCAMENTO);
-    if (lancamento?.rawDataHoraAcao) return lancamento.rawDataHoraAcao;
-    // Item sem a linha de lancamento: vale a passagem mais antiga que ele tiver.
-    return grupo.itens.reduce(
-      (menor, item) =>
-        item.rawDataHoraAcao && (!menor || item.rawDataHoraAcao < menor) ? item.rawDataHoraAcao : menor,
-      null
-    );
-  };
-
-  // A linha de Atendimento nao e um evento do historico: o motor a monta com a data de
-  // cadastro do item, que nao passa pelo filtro de periodo. Num relatorio filtrado por data,
-  // ela aparecia fora da janela escolhida - entao aqui ela so entra se couber no periodo.
-  const inicioPeriodo = dataInicioFilter ? new Date(`${dataInicioFilter}T00:00:00`) : null;
-  const fimPeriodo = dataFimFilter ? new Date(`${dataFimFilter}T23:59:59`) : null;
-  const dentroDoPeriodo = (data) => {
-    if (!data) return false;
-    if (inicioPeriodo && data < inicioPeriodo) return false;
-    if (fimPeriodo && data > fimPeriodo) return false;
-    return true;
-  };
-
-  const gruposOrdenados = useMemo(
-    () =>
-      [...grupos]
-        .map((grupo) => ({
-          ...grupo,
-          itens: grupo.itens.filter(
-            (item) => item.etapaNome !== ETAPA_LANCAMENTO || dentroDoPeriodo(item.rawDataHoraAcao)
-          ),
-        }))
-        .sort((a, b) => (dataDoAtendimento(a) ?? 0) - (dataDoAtendimento(b) ?? 0)),
-    [grupos, dataInicioFilter, dataFimFilter]
+  // Os blocos vem montados do servidor, pela mesma regra do Relatorio de Comissao (M03-04).
+  const itensAgrupados = useMemo(
+    () => atendimentosDaVisaoAgrupada(historicoApi.itens, { inicio: dataInicioFilter, fim: dataFimFilter }),
+    [historicoApi, dataInicioFilter, dataFimFilter]
   );
 
   const toggleColumn = (id) => {
@@ -314,15 +266,15 @@ export default function HistoricoAtendimentosReportPage() {
     const colunasDaLinha = visao === 'agrupada' ? colunasVisiveis : activeColumns;
     const body = [];
     if (visao === 'agrupada') {
-      gruposOrdenados.forEach((grupo, indice) => {
+      itensAgrupados.forEach((item, indice) => {
         body.push([
           {
-            content: buildCabecalhoGrupo(grupo, indice + 1),
+            content: cabecalhoDoAtendimento(item, selectedColumns, indice + 1),
             colSpan: colunasDaLinha.length,
             styles: { fontStyle: 'bold', fillColor: [230, 240, 250] },
           },
         ]);
-        grupo.itens.forEach((item) => body.push(colunasDaLinha.map((col) => valorDaLinha(item, col) ?? '')));
+        item.linhas.forEach((linha) => body.push(colunasDaLinha.map((col) => valorDaLinha(linha, col))));
       });
     } else {
       sortedData.forEach((row) => body.push(colunasDaLinha.map((col) => row[col.id] ?? '')));
@@ -389,9 +341,9 @@ export default function HistoricoAtendimentosReportPage() {
     const colunasDaLinha = visao === 'agrupada' ? colunasVisiveis : activeColumns;
     const dataRows = [];
     if (visao === 'agrupada') {
-      gruposOrdenados.forEach((grupo, indice) => {
-        dataRows.push([buildCabecalhoGrupo(grupo, indice + 1)]);
-        grupo.itens.forEach((item) => dataRows.push(colunasDaLinha.map((col) => valorDaLinha(item, col) ?? '')));
+      itensAgrupados.forEach((item, indice) => {
+        dataRows.push([cabecalhoDoAtendimento(item, selectedColumns, indice + 1)]);
+        item.linhas.forEach((linha) => dataRows.push(colunasDaLinha.map((col) => valorDaLinha(linha, col))));
       });
     } else {
       sortedData.forEach((row) => dataRows.push(colunasDaLinha.map((col) => row[col.id] ?? '')));
@@ -469,21 +421,12 @@ export default function HistoricoAtendimentosReportPage() {
   // existem nessas linhas, que são reconstruídas do cadastro e não do evento cru.
   const COLUNAS_DA_PASSAGEM = ['tipoLabel', 'colaboradorNome', 'dataHoraAcao', 'observacao'];
 
-  // A linha do motor chama de `etapaNome` o que aqui é a coluna "Ação".
-  const valorDaLinha = (item, col) => (col.id === 'tipoLabel' ? item.etapaNome : item[col.id]);
+  // O servidor chama de `etapaNome` o que aqui é a coluna "Ação".
+  const valorDaLinha = (linha, col) => textoDaCelula(linha, col.id === 'tipoLabel' ? 'etapaNome' : col.id);
   const colunasVisiveis =
     visao === 'agrupada'
       ? activeColumns.filter((c) => COLUNAS_DA_PASSAGEM.includes(c.id))
       : activeColumns;
-
-  const buildCabecalhoGrupo = (grupo, numero) => {
-    const partes = [];
-    if (selectedColumns.includes('clienteNome')) partes.push(grupo.clienteNome);
-    if (selectedColumns.includes('atendimentoTitulo')) partes.push(grupo.tarefaTitulo);
-    if (grupo.descricao?.trim()) partes.push(grupo.descricao.trim());
-    const titulo = partes.length > 0 ? partes.join(' — ') : `Atendimento ${grupo.tarefaId}`;
-    return numero ? `${numero} - ${titulo}` : titulo;
-  };
 
   // Não retorna cedo em isLoading: isso desmontaria os campos de filtro (incluindo os de data) a
   // cada busca — inclusive as disparadas por cada tecla digitada — fazendo o campo perder o foco.
@@ -609,7 +552,7 @@ export default function HistoricoAtendimentosReportPage() {
             <CardTitle className="flex items-center justify-between flex-wrap gap-2">
               <span>
                 {visao === 'agrupada'
-                  ? `${gruposOrdenados.length} atendimento(s)`
+                  ? `${itensAgrupados.length} atendimento(s)`
                   : `${filteredData.length} resultado(s)`}
               </span>
               <div className="flex items-center gap-2">
@@ -666,17 +609,17 @@ export default function HistoricoAtendimentosReportPage() {
                     </TableRow>
                   ))}
 
-                  {!isLoading && visao === 'agrupada' && gruposOrdenados.map((grupo, indice) => (
-                    <Fragment key={grupo.tarefaId}>
+                  {!isLoading && visao === 'agrupada' && itensAgrupados.map((item, indice) => (
+                    <Fragment key={item.id}>
                       <TableRow className="bg-brand-blue/10 hover:bg-brand-blue/10">
                         <TableCell colSpan={colunasVisiveis.length} className="font-semibold text-brand-blue">
-                          {buildCabecalhoGrupo(grupo, indice + 1)}
+                          {cabecalhoDoAtendimento(item, selectedColumns, indice + 1)}
                         </TableCell>
                       </TableRow>
-                      {grupo.itens.map((item) => (
-                        <TableRow key={item.id} className="hover:bg-muted/40">
+                      {item.linhas.map((linha, posicao) => (
+                        <TableRow key={posicao} className="hover:bg-muted/40">
                           {colunasVisiveis.map((col) => (
-                            <TableCell key={col.id}>{valorDaLinha(item, col)}</TableCell>
+                            <TableCell key={col.id}>{valorDaLinha(linha, col)}</TableCell>
                           ))}
                         </TableRow>
                       ))}
@@ -690,7 +633,7 @@ export default function HistoricoAtendimentosReportPage() {
                       </TableCell>
                     </TableRow>
                   )}
-                  {!isLoading && visao === 'agrupada' && gruposOrdenados.length === 0 && (
+                  {!isLoading && visao === 'agrupada' && itensAgrupados.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
                         Nenhum atendimento encontrado com os filtros selecionados.

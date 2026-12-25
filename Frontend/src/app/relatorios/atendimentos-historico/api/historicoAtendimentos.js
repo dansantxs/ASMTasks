@@ -1,6 +1,6 @@
 import { requisicaoApi } from '../../../../api/http';
 
-const HISTORICO_API_URL = '/atendimentos/historico-acoes';
+const HISTORICO_API_URL = '/relatorios/historico-atendimentos';
 
 async function handleResponse(res) {
   const text = await res.text();
@@ -27,10 +27,10 @@ async function handleResponse(res) {
     throw error;
   }
 
-  if (res.status === 204 || !data) return [];
-  return Array.isArray(data) ? data : [];
+  return { registros: data?.registros ?? [], itens: data?.itens ?? [] };
 }
 
+/** Os eventos (visão Detalhada) e os atendimentos montados pelo servidor (visão Agrupada, M03-04). */
 export async function getHistoricoAtendimentos(params = {}) {
   const query = new URLSearchParams();
 
@@ -39,7 +39,6 @@ export async function getHistoricoAtendimentos(params = {}) {
   if (params.tipo && params.tipo !== 'todos') query.set('tipo', params.tipo);
   if (params.colaboradorId && params.colaboradorId !== 'todos') query.set('colaboradorId', params.colaboradorId);
   if (params.clienteId && params.clienteId !== 'todos') query.set('clienteId', params.clienteId);
-  if (params.atendimentoId) query.set('atendimentoId', params.atendimentoId);
 
   const suffix = query.toString();
   const url = suffix ? `${HISTORICO_API_URL}?${suffix}` : HISTORICO_API_URL;

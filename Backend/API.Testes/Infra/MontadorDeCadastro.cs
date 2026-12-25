@@ -244,8 +244,7 @@ namespace API.Testes.Infra
         /// <summary>
         /// Atendimento do caso (`dado.atendimentos.&lt;chave&gt;`, COM-04, COM-12, COM-21): o cadastro, os
         /// colaboradores atribuídos (na ordem do caso) e o histórico de status ({ tipo, colaborador,
-        /// dataHora, observacao }, gravado como está). O frontend monta o mesmo em
-        /// Frontend/testes/casos/montadorDoRelatorio.js.
+        /// dataHora, observacao }, gravado como está).
         /// </summary>
         private static async Task GravarAtendimentoAsync(SqlConnection con, CadastroMontado montado, string chave,
             JsonObject item, int cadastradoPorPadrao)

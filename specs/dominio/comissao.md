@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `COM`
 - **Tela:** Relatórios › Comissão
-- **Última revisão:** 2026-10-30, versão 1.13.0
+- **Última revisão:** 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
 - **Origem:** `RelOrcaTempoDesenv.frm` do sistema antigo (SisAlwaysNFe), reformulado na 1.9.0;
   crédito por teste na 1.12.0.
 
@@ -38,6 +38,10 @@ O relatório não calcula valores, só conta itens por colaborador.
   *Por quê:* a tarefa que atravessa a virada do mês chegava pela metade, sem a elaboração ou o
   teste do mês anterior, e o crédito saía errado (corrigido na
   [historico-completo-da-tarefa](../mudancas/2026-10-30-historico-completo-da-tarefa/spec.md)).
+  O último segundo do período entra inteiro, com as frações: a tarefa concluída às 23:59:59 e meio do dia 30
+  conta naquele mês. Isso só tem efeito nas tarefas: as datas do atendimento são gravadas em segundos inteiros
+  (`datetime2(0)`, que arredonda a fração; a partir de meio segundo, para o segundo seguinte).
+  *Acréscimo: M03 (#43), decisão P5.*
 - **COM-03. Tarefa concluída.** Uma tarefa entra quando a última mudança de etapa dela até o fim
   do período leva à etapa final **e** aconteceu dentro do período. Ela conta só no mês em que
   entrou na final: uma reatribuição no mês seguinte não a traz de volta. Reaberta e concluída de
@@ -66,7 +70,8 @@ O relatório não calcula valores, só conta itens por colaborador.
 ### Crédito por elaboração (padrão)
 
 - **COM-10. Tarefa: quem elaborou.** O desenvolvedor é o responsável pela última passagem por uma
-  etapa de elaboração que tenha responsável.
+  etapa de elaboração que tenha responsável. Vale o nome que a etapa tinha na passagem: renomeá-la depois não
+  muda o crédito das passagens anteriores. *Acréscimo: M03 (#43), decisão P2.*
 - **COM-11. Tarefa que não passou pela elaboração.** Se não há passagem pela elaboração, o crédito
   vai, nesta ordem, para:
   1. o responsável pela passagem mais recente que **não** seja a etapa final;
@@ -77,6 +82,9 @@ O relatório não calcula valores, só conta itens por colaborador.
   "Sem passagem pela elaboração — creditado pela etapa X", posicionada antes da etapa final.
   *Por quê:* parte das tarefas é resolvida direto em análise ou atualização. Sem essa regra elas
   sumiam da contagem, embora o histórico mostre quem fez.
+
+  O Atendimento não é etapa: o tempo nele não conta como passagem, mesmo que a tarefa tenha ficado lá com um
+  responsável. *Acréscimo: M03 (#43), decisão P4.*
 - **COM-12. Atendimento: quem concluiu.** O desenvolvedor é quem concluiu o atendimento. Sem
   esse registro, o crédito vai para quem disparou o evento de conclusão e, por último, para o
   primeiro colaborador atribuído ao atendimento.
@@ -118,6 +126,14 @@ O relatório não calcula valores, só conta itens por colaborador.
   não tem cronômetro, a duração agendada (do início ao fim marcados; sem fim, zero). O tempo da
   tarefa é o do histórico inteiro dela (COM-09), inclusive de antes do período.
 
+### Ranking do Início
+
+- **COM-22. Ranking de tarefas concluídas do Início.** Conta, por colaborador, as mesmas tarefas e com o
+  mesmo crédito do Relatório de Comissão no tipo Elaboração, sem filtros, para o mesmo período. Dois
+  colaboradores com o mesmo nome são duas linhas. O card "Concluídas no período" é outra conta: a tarefa que
+  entrou na etapa final no período, mesmo que tenha saído dela depois. *Por quê:* o mesmo número em dois
+  lugares não pode divergir. *Origem: M03 (#43).*
+
 ## Dependências do cadastro
 
 O relatório depende do cadastro de Etapas, e duas dessas dependências são pelo **nome**:
@@ -126,7 +142,7 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 |---|---|---|
 | Etapa final | flag "Etapa Final" | Sem etapa final cadastrada, o recorte de COM-03 deixa de existir e entram todas as tarefas com movimento no período, sem aviso. Decidido em 2026-10-30 que continua assim. |
 | Etapa de teste | flag "Etapa de Teste" | Seguro contra renomeação. |
-| Etapa de elaboração | nome contém "desenvolv" ou "elabora" | Renomear para algo sem esses trechos faz todo crédito cair no COM-11 e as linhas "Reservado" sumirem. Nenhum erro aparece. |
+| Etapa de elaboração | nome contém "desenvolv" ou "elabora" | Renomear para algo sem esses trechos faz o crédito das passagens seguintes cair no COM-11 e a linha "Reservado" delas sumir. Só afeta as passagens feitas depois da renomeação (COM-10). Nenhum erro aparece. |
 
 ## Problemas conhecidos
 
@@ -138,7 +154,7 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 - **COM-12, item 3 (primeiro colaborador atribuído), achado no M01f.** O último passo de COM-12 não
   é alcançável hoje, e a ordem que ele usa não é a de atribuição:
   - `AtendimentoHistoricoStatus.ColaboradorId` é NOT NULL, e `historico-acoes` faz INNER JOIN com
-    `Colaborador`: todo evento de conclusão traz quem o disparou. Na tela (`montarItensAgrupados`),
+    `Colaborador`: todo evento de conclusão traz quem o disparou. Na montagem (`MontagemDeItens`),
     quem concluiu cai no colaborador do evento, e o "primeiro atribuído" só seria usado com um
     evento sem colaborador, que o servidor não devolve.
   - `AtendimentoColaborador` não guarda a ordem de atribuição: `ObterColaboradoresIdsAsync` devolve
@@ -154,7 +170,8 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 ## Onde está no código
 
 - Cálculo, no servidor, em funções puras de `Backend/API/Regras/` (ADR 0003): `MontagemDeItens` (os
-  itens e o crédito, COM-03 a COM-15), `RelatorioDeComissao` (COM-09 e COM-17 a COM-21),
+  itens e o crédito, COM-03 a COM-15), `RelatorioDeComissao` (os filtros e as visões,
+  COM-17 a COM-21), `RespostaDoItem` (o item como as telas o recebem, com a linha de tempos de COM-09),
   `OpcoesDaComissao` (os parâmetros e o período, COM-02) e `PeriodoPadrao` (COM-01)
 - API: `RelatoriosController`, em `GET api/relatorios/comissao` e
   `GET api/relatorios/comissao/periodo-padrao`
@@ -164,11 +181,15 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 - Busca dos eventos: `ProjetosDAO.ObterRelatorioHistoricoAsync` (com `historicoCompleto`) e, nos
   atendimentos, `AtendimentosDAO.ObterHistoricoStatusRelatorioAsync` e `ObterDasConclusoesAsync`,
   depois de `ConcluirVencidosAsync`
-- Os relatórios de histórico ainda montam os itens na tela, com `montarItensAgrupados`
-  (`Frontend/src/app/relatorios/useItensAgrupados.js`). Mudou a montagem num lado, mude no outro
+- Os Históricos usam a mesma montagem, por `ItensDosHistoricos` (em `Regras/`), sem os recortes da comissão:
+  entram também as tarefas não concluídas (COM-03) e as que não dão crédito a ninguém (COM-05), e o período corta
+  no segundo exato que a tela pede. O Histórico de Tarefas recebe `itens` de
+  `GET api/projetos/tarefas/relatorio-historico?historicoCompleto=true`; o de Atendimentos,
+  de `GET api/relatorios/historico-atendimentos`. Na tela, `Frontend/src/app/relatorios/itensDosHistoricos.js`
+  só filtra, ordena e escreve os cabeçalhos
 - Casos de teste: `Testes/casos/comissao/` (um por cenário; os eventos que entram na conta vão em
   `entao.servidor`) e, para a não regressão dos Históricos, `Testes/casos/historico/` (saída
-  guardada antes da extração, em `entao.saida`)
+  guardada de quando a tela montava os itens, em `entao.saida`)
 - O ranking "Tarefas Concluídas por Colaborador" do Início usa o mesmo cálculo: `DashboardController` lê os
   eventos do período com a mesma consulta, `RankingDeTarefas` (em `Regras/`) devolve quem recebe cada tarefa, e o
   `DashboardDAO` só conta, ordena e limita. Casos em `Testes/casos/inicio/`

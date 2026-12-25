@@ -2,9 +2,9 @@
   "marco": "M03",
   "issue": 43,
   "etapa": "AGUARDANDO_MERGE",
-  "branch": "feat/M03e-ranking-do-inicio",
+  "branch": "feat/M03f-historicos",
   "pr": {
-    "id": "M03e",
+    "id": "M03f",
     "numero": null
   },
   "feitos": [
@@ -23,6 +23,10 @@
     {
       "pr": "M03d",
       "numero": 79
+    },
+    {
+      "pr": "M03e",
+      "numero": 80
     }
   ],
   "contadores": {
@@ -39,21 +43,21 @@
       "PR #76 mesclado (2026-12-24)",
       "PR #77 mesclado (2026-12-24)",
       "PR #78 mesclado (2026-12-24)",
-      "PR #79 mesclado, com M03-06: \"Conferi e fiz o merge\" (Daniel, 2026-12-24)"
+      "PR #79 mesclado, com M03-06: \"Conferi e fiz o merge\" (Daniel, 2026-12-24)",
+      "PR #80 mesclado (2026-12-24)"
     ]
   },
   "ressalvas": [
     "M03a e M03b: a trava com dois pedidos ao mesmo tempo (D6) não tem teste automatizado",
-    "M03a e M03b: até o M03f, etapas-e-fluxo.md (\"Perguntas em aberto\" e \"Dependências do cadastro\") ainda diz que o servidor só confere ETP-03 ao mover e ao trocar",
     "M03b: o aviso de M03-57 falta conferir na tela",
-    "M03d: COM-02 em comissao.md (M03f) deve dizer que a data do atendimento é datetime2(0) e arredonda; P5 só tem efeito nas tarefas",
     "M03d: GUIA-POWERSHELL.md não avisa que o backup de produção traz o servidor de e-mail (abrir issue)",
-    "M03d: código sem uso em useItensAgrupados.js (somenteConcluidas, crédito por teste) sai no M03f",
     "M03-06: conferido pelo decisor; data do backup, meses e diferenças encontradas não informados",
     "M03e: tempo do Início sem medição e compatibility_level da produção (130 ou mais) a conferir pelo decisor, notas/roteiro-medicao-M03e.md",
-    "M03e: o texto do ranking na tela (\"por quem estava com a etapa\") está errado e fica para a issue #14 (item B), como diz a seção 3 da spec; a spec da #14 ainda cita TarefaSql.CreditoElaboracao, apagado"
+    "M03e: o texto do ranking na tela (\"por quem estava com a etapa\") está errado e fica para a issue #14 (item B), como diz a seção 3 da spec; a spec da #14 ainda cita TarefaSql.CreditoElaboracao, apagado",
+    "M03f: no deploy, o servidor sobe antes da tela (a tela nova com o servidor antigo mostra os Históricos vazios)",
+    "M03f: três defeitos anteriores nos Históricos, sem issue ainda: Exportar Excel, filtro Ação = \"Agendamento\" e busca que falha sem aviso (notas/desenvolvedor-M03f.md)"
   ],
   "bloqueios": [],
   "bloqueadoEm": null,
-  "atualizadoEm": "2026-12-24"
+  "atualizadoEm": "2026-12-25"
 }

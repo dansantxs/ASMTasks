@@ -1,3 +1,5 @@
+using API.Models;
+
 namespace API.DTOs.Atendimentos
 {
     public class AtendimentoHistoricoRelatorioResponse
@@ -17,5 +19,22 @@ namespace API.DTOs.Atendimentos
         public DateTime DataHoraAcao { get; set; }
         public string? Observacao { get; set; }
         public char AtendimentoStatusAtual { get; set; }
+
+        public static AtendimentoHistoricoRelatorioResponse De(AtendimentoHistoricoRelatorioItem item) => new()
+        {
+            Id = item.Id,
+            AtendimentoId = item.AtendimentoId,
+            AtendimentoTitulo = item.AtendimentoTitulo,
+            AtendimentoDescricao = item.AtendimentoDescricao,
+            ClienteId = item.ClienteId,
+            ClienteNome = item.ClienteNome,
+            ClienteNomeFantasia = item.ClienteNomeFantasia,
+            Tipo = item.Tipo,
+            ColaboradorId = item.ColaboradorId,
+            ColaboradorNome = item.ColaboradorNome,
+            DataHoraAcao = item.DataHoraAcao,
+            Observacao = item.Observacao,
+            AtendimentoStatusAtual = item.AtendimentoStatusAtual
+        };
     }
 }

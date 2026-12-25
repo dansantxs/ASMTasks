@@ -45,7 +45,7 @@ namespace API.Regras
                 {
                     ColaboradorId = daPessoa.Key,
                     ColaboradorNome = daPessoa.First().CreditoNoTipo(opcoes.Tipo)!.Nome,
-                    Itens = Ordenar(daPessoa, opcoes).Select((item, i) => ParaResposta(item, i + 1)).ToList()
+                    Itens = Ordenar(daPessoa, opcoes).Select((item, i) => RespostaDoItem.Preencher(new ItemComissaoResponse { Numero = i + 1 }, item)).ToList()
                 })
                 .OrderBy(s => s.ColaboradorNome, _ordemAlfabetica)
                 .ToList();
@@ -97,66 +97,5 @@ namespace API.Regras
             porTeste ? item.TesteRealizadoMin
             : item.EhTarefa ? item.ExecucaoRealizadaMin
             : item.DuracaoAgendadaMin;
-
-        private static ItemComissaoResponse ParaResposta(ItemDoRelatorio item, int numero) => new()
-        {
-            Numero = numero,
-            Tipo = item.EhTarefa ? "tarefa" : "atendimento",
-            Id = item.Id,
-            ClienteNome = item.ClienteNome,
-            ProjetoTitulo = item.ProjetoTitulo,
-            Titulo = item.Titulo,
-            Descricao = item.Descricao,
-            DesenvolvedorId = item.Desenvolvedor?.ColaboradorId,
-            DesenvolvedorNome = item.Desenvolvedor?.Nome,
-            AprovadorId = item.Aprovador?.ColaboradorId,
-            AprovadorNome = item.Aprovador?.Nome,
-            DataConclusao = item.DataConclusao,
-            ExecucaoPrevistaMin = item.ExecucaoPrevistaMin,
-            TestePrevistoMin = item.TestePrevistoMin,
-            ExecucaoRealizadaMin = item.ExecucaoRealizadaMin,
-            TesteRealizadoMin = item.TesteRealizadoMin,
-            DuracaoAgendadaMin = item.DuracaoAgendadaMin,
-            Tempos = Tempos(item),
-            Linhas = item.Linhas.Select(l => new LinhaComissaoResponse
-            {
-                EtapaId = l.EtapaId,
-                EtapaNome = l.EtapaNome,
-                ColaboradorId = l.ColaboradorId,
-                ColaboradorNome = l.ColaboradorNome,
-                DataHora = l.DataHora,
-                Observacao = l.Observacao
-            }).ToList()
-        };
-
-        /// <summary>COM-09: a linha de tempos do item. A parte que é zero não aparece; sem nenhuma, null.</summary>
-        private static string? Tempos(ItemDoRelatorio item)
-        {
-            var partes = new List<string>();
-            if (ComPrevisto(item.ExecucaoRealizadaMin, item.ExecucaoPrevistaMin) is { } execucao) partes.Add($"Execução: {execucao}");
-            if (ComPrevisto(item.TesteRealizadoMin, item.TestePrevistoMin) is { } teste) partes.Add($"Teste: {teste}");
-            return partes.Count > 0 ? string.Join(" · ", partes) : null;
-        }
-
-        /// <summary>'2h 15min (prev. 3h)', sem a parte que não existe.</summary>
-        private static string? ComPrevisto(int realizado, int previsto) =>
-            (EmTexto(realizado), EmTexto(previsto)) switch
-            {
-                (null, null) => null,
-                (null, { } p) => $"prev. {p}",
-                ({ } r, null) => r,
-                ({ } r, { } p) => $"{r} (prev. {p})"
-            };
-
-        /// <summary>'45min', '2h 15min' ou, a partir de 24h, '1d 6h'.</summary>
-        private static string? EmTexto(int minutos)
-        {
-            if (minutos == 0) return null;
-            if (minutos < 60) return $"{minutos}min";
-            var (horas, restoMin) = (minutos / 60, minutos % 60);
-            if (horas < 24) return restoMin > 0 ? $"{horas}h {restoMin}min" : $"{horas}h";
-            var (dias, restoHoras) = (horas / 24, horas % 24);
-            return restoHoras > 0 ? $"{dias}d {restoHoras}h" : $"{dias}d";
-        }
     }
 }

@@ -35,9 +35,11 @@ namespace API.Testes.Infra
         public const string AbrirResumo = "abrirResumo";
         public const string AbrirDialogoTrocarVarias = "abrirDialogoTrocarVarias";
         public const string TrocarVarias = "trocarVarias";
+        public const string MontarHistoricoTarefas = "montarHistoricoTarefas";
+        public const string MontarHistoricoAtendimentos = "montarHistoricoAtendimentos";
 
         public static readonly IReadOnlySet<string> Acoes =
-            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, AbrirComissao, GerarComissao, ExportarComissao, CompararCredito, AbrirInicio, AbrirKanban, FiltrarQuadro, AbrirResumo, AbrirDialogoTrocarVarias, TrocarVarias };
+            new HashSet<string> { Mover, TrocarResponsavel, Arrastar, CarregarKanban, Iniciar, Pausar, AbrirDialogoMover, MoverVarias, AbrirComissao, GerarComissao, ExportarComissao, CompararCredito, AbrirInicio, AbrirKanban, FiltrarQuadro, AbrirResumo, AbrirDialogoTrocarVarias, TrocarVarias, MontarHistoricoTarefas, MontarHistoricoAtendimentos };
 
         /// <summary>ETP-20: nos filtros do caso, a opção "Sem responsável" do filtro de colaborador (id 0 na API).</summary>
         public const string SemResponsavel = "semResponsavel";
@@ -66,6 +68,8 @@ namespace API.Testes.Infra
                 AbrirComissao => new JsonObject { ["periodo"] = await LerObjetoAsync(clientePara(LeitorDe(cadastro)), "/api/relatorios/comissao/periodo-padrao", cancelamento) },
                 GerarComissao or ExportarComissao => await GerarComissaoAsync(caso, cadastro, clientePara, cancelamento),
                 CompararCredito => await CompararCreditoAsync(caso, cadastro, clientePara, cancelamento),
+                MontarHistoricoTarefas or MontarHistoricoAtendimentos =>
+                    await ExecutorDosHistoricos.PelaApiAsync(caso, cadastro, clientePara(LeitorDe(cadastro)), cancelamento),
                 AbrirInicio => await ExecutorDoInicio.PelaApiAsync(caso, cadastro, clientePara, cancelamento),
                 // ETP-06, ETP-09, ETP-10: o Kanban carregado por quem o caso diz (quando.por) ou, sem ele, pelo leitor.
                 // Com quando.filtros, o carregarKanban lê o quadro com entao.pedido (M02-23).
@@ -127,13 +131,16 @@ namespace API.Testes.Infra
         /// entao.servidor, com os valores implícitos no que falta (caso.schema.json). Sem `tarefas`
         /// declarado, vêm todas as tarefas do `dado` com histórico, com todos os eventos, tempos zero e
         /// nenhum evento com a elaboração já iniciada; sem `atendimentos`, os atendimentos com alguma
-        /// conclusão ('C'), com todas elas. O frontend expande do mesmo jeito
-        /// (Frontend/testes/casos/montadorDoRelatorio.js, expandirRecorte) e usa o resultado como entrada.
+        /// conclusão ('C'), com todas elas.
         /// </summary>
-        public static JsonObject RecorteEsperadoDaComissao(Caso caso)
+        public static JsonObject RecorteEsperadoDaComissao(Caso caso) =>
+            RecortePorExtenso(caso, caso.Entao["servidor"] as JsonObject);
+
+        /// <summary>O mesmo com o recorte declarado noutro lugar (quando.servidor, nas ações dos Históricos).</summary>
+        public static JsonObject RecortePorExtenso(Caso caso, JsonObject? recorteDeclarado)
         {
             var efetivo = MontadorDeCadastro.JuntarCadastro(caso.Dado);
-            var declarado = caso.Entao["servidor"] as JsonObject ?? new JsonObject();
+            var declarado = recorteDeclarado ?? new JsonObject();
             var tarefasDoDado = efetivo["tarefas"] as JsonObject ?? new JsonObject();
             var atendimentosDoDado = efetivo["atendimentos"] as JsonObject ?? new JsonObject();
 
