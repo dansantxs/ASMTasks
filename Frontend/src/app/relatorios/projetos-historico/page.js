@@ -22,6 +22,7 @@ import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
 import { textoDaCelula } from '../comissao/apresentacaoComissao';
 import { cabecalhoDaTarefa, tarefasDaVisaoAgrupada } from '../itensDosHistoricos';
+import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
 import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../../utils/situacaoTarefa';
 
@@ -415,44 +416,27 @@ export default function HistoricoTarefasReportPage() {
     const emissionDate = new Date().toLocaleString('pt-BR');
     const footerLines = obterRodapeRelatorio(systemSettings);
 
-    const headerRows = [
-      [reportTitle],
-      [`Data de emissão: ${emissionDate}`],
-      [
-        visao === 'agrupada'
-          ? `Total: ${itensAgrupados.length} tarefa(s)`
-          : `Total: ${sortedData.length} registro(s)`,
+    const { linhas, mesclas } = planilhaDoHistorico({
+      cabecalho: [
+        reportTitle,
+        `Data de emissão: ${emissionDate}`,
+        visao === 'agrupada' ? `Total: ${itensAgrupados.length} tarefa(s)` : `Total: ${sortedData.length} registro(s)`,
+        `Filtros: ${filtersSummary}`,
+        columnsSummary,
       ],
-      [`Filtros: ${filtersSummary}`],
-      [columnsSummary],
-      [],
-      colunasDaLinha.map((c) => c.label),
-    ];
-
-    const colunasDaLinha = visao === 'agrupada' ? colunasVisiveis : activeColumns;
-    const dataRows = [];
-    if (visao === 'agrupada') {
-      itensAgrupados.forEach((item, indice) => {
-        dataRows.push([cabecalhoDaTarefa(item, selectedColumns, indice + 1)]);
-        if (item.tempos) dataRows.push([item.tempos]);
-        item.linhas.forEach((linha) => dataRows.push(colunasDaLinha.map((col) => textoDaCelula(linha, col.id))));
-      });
-    } else {
-      sortedData.forEach((row) => dataRows.push(colunasDaLinha.map((col) => row[col.id] ?? '')));
-    }
-    const footerRows = [[], ...footerLines.map((line) => [line])];
-    const worksheet = XLSX.utils.aoa_to_sheet([...headerRows, ...dataRows, ...footerRows]);
-
-    if (colunasDaLinha.length > 1) {
-      const lastColumnIndex = colunasDaLinha.length - 1;
-      worksheet['!merges'] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: lastColumnIndex } },
-        { s: { r: 1, c: 0 }, e: { r: 1, c: lastColumnIndex } },
-        { s: { r: 2, c: 0 }, e: { r: 2, c: lastColumnIndex } },
-        { s: { r: 3, c: 0 }, e: { r: 3, c: lastColumnIndex } },
-        { s: { r: 4, c: 0 }, e: { r: 4, c: lastColumnIndex } },
-      ];
-    }
+      colunas: visao === 'agrupada' ? colunasVisiveis : activeColumns,
+      blocos:
+        visao === 'agrupada'
+          ? itensAgrupados.map((item, indice) => ({
+              titulos: [cabecalhoDaTarefa(item, selectedColumns, indice + 1), item.tempos].filter(Boolean),
+              linhas: item.linhas,
+            }))
+          : [{ linhas: sortedData }],
+      celula: visao === 'agrupada' ? (linha, col) => textoDaCelula(linha, col.id) : (row, col) => row[col.id],
+      rodape: footerLines,
+    });
+    const worksheet = XLSX.utils.aoa_to_sheet(linhas);
+    worksheet['!merges'] = mesclas;
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Histórico');
