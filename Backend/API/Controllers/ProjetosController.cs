@@ -598,7 +598,7 @@ namespace API.Controllers
                     return StatusCode(StatusCodes.Status403Forbidden,
                         new { erro = "Apenas o responsável ou um administrador pode iniciar esta tarefa." });
 
-                var iniciado = await _projetosDAO.IniciarTarefaAsync(_dbContext, id, colaboradorLogado, DateTime.Now);
+                var iniciado = await _projetosDAO.IniciarTarefaAsync(_dbContext, id, DateTime.Now);
                 if (!iniciado)
                     return BadRequest(new { erro = "Não foi possível iniciar a tarefa. Ela pode já ter sido iniciada." });
 
@@ -639,7 +639,7 @@ namespace API.Controllers
                     return StatusCode(StatusCodes.Status403Forbidden,
                         new { erro = "Apenas o responsável ou um administrador pode pausar esta tarefa." });
 
-                var pausado = await _projetosDAO.PausarTarefaAsync(_dbContext, id, colaboradorLogado, DateTime.Now, request?.Observacao);
+                var pausado = await _projetosDAO.PausarTarefaAsync(_dbContext, id, DateTime.Now, request?.Observacao);
                 if (!pausado)
                     return BadRequest(new { erro = "Não foi possível pausar a tarefa. Ela pode não estar em andamento." });
 

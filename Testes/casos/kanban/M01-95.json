@@ -4,7 +4,7 @@
   "regras": [
     "ETP-11"
   ],
-  "descricao": "Adm inicia a tarefa de Ana na Análise e grava um I com a etapa",
+  "descricao": "Adm inicia a tarefa de Ana na Análise e grava um I com a etapa, em nome de Ana",
   "dado": {
     "tarefas": {
       "t1": {
@@ -29,6 +29,7 @@
     "historico": [
       {
         "tipo": "I",
+        "colaborador": "ana",
         "etapa": "analise"
       }
     ]
