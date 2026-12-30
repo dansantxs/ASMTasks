@@ -4,7 +4,7 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Correção do "Exportar Excel" dos dois Históricos (#82, branch `fix/82-excel-dos-historicos`).
+- Changelog da 1.15.0 com o M03 e a #82 (branch `chore/versao-1.15.0-m03`).
 
 ## Marco atual
 
@@ -33,17 +33,7 @@ PRs #64 a #69.
 
 ## Próxima versão (changelog acumulado)
 
-A 1.15.0 (24/12) levou o M02 e a correção do período (#52). Para a seguinte, do M03 e da #82:
+A 1.15.0, ainda sem deploy, leva o M02, a correção do período (#52), o M03 (#43 e #41) e a correção do
+"Exportar Excel" dos Históricos (#82). O que entrar antes do deploy vai na mesma entrada do `versao.js`.
 
-- Relatório de Comissão: a tarefa concluída no último segundo do mês passa a contar naquele mês (M03, #43).
-- Relatório de Comissão: o tempo que a tarefa passou no Atendimento com um responsável deixa de dar crédito; vale
-  quem fez a última etapa. No Histórico de Tarefas, a linha "Sem passagem pela elaboração" segue a mesma regra
-  (M03, #43).
-- Início: o ranking "Tarefas Concluídas por Colaborador" passa a mostrar os mesmos números do Relatório de Comissão;
-  a tarefa que saiu da etapa final no período não conta mais, e duas pessoas com o mesmo nome aparecem em linhas
-  separadas (M03, #43).
-- Histórico de Tarefas e Histórico de Atendimentos: "Exportar Excel" volta a baixar o arquivo; dava erro desde a
-  1.13.0 (#82).
-- Kanban: só um administrador tira uma tarefa do Atendimento ou a devolve para lá, e na etapa de teste o
-  responsável só pode ser alguém ativo do Suporte. Se o quadro estiver desatualizado, o sistema recusa a mudança e mostra o motivo
-  (M03, #41).
+- Nada acumulado para a seguinte.
