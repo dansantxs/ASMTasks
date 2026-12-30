@@ -117,15 +117,16 @@ namespace API.Testes
             Assert.Empty(ItensDosHistoricos.DosAtendimentos([], [], [], usarNomeFantasia: false));
         }
 
-        [Theory(DisplayName = "COM-04 · M03-04 · o filtro de ação aceita conclusão e reabertura; em branco são todas")]
+        [Theory(DisplayName = "COM-04 · M03-04 · o filtro de ação aceita agendamento, conclusão e reabertura; em branco são todas")]
         [InlineData(null, null)]
         [InlineData("  ", null)]
+        [InlineData("A", 'A')]
         [InlineData("C", 'C')]
         [InlineData(" r ", 'R')]
         public void Acao(string? tipo, char? lida) => Assert.Equal(lida, AcaoDoAtendimento.Ler(tipo));
 
         [Theory(DisplayName = "COM-04 · M03-04 · outra ação é recusada com a mensagem do 400")]
-        [InlineData("A")]
+        [InlineData("X")]
         [InlineData("CR")]
         public void AcaoRecusada(string tipo) =>
             Assert.Contains("O parametro 'tipo' deve ser", Assert.Throws<ValidationException>(() => AcaoDoAtendimento.Ler(tipo)).Message);

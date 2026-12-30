@@ -11,9 +11,10 @@ namespace API.Regras
             if (string.IsNullOrWhiteSpace(tipo)) return null;
             return tipo.Trim().ToUpperInvariant() switch
             {
+                "A" => 'A',
                 "C" => 'C',
                 "R" => 'R',
-                _ => throw new ValidationException("O parametro 'tipo' deve ser 'C' (conclusao) ou 'R' (reabertura).")
+                _ => throw new ValidationException("O parametro 'tipo' deve ser 'A' (agendamento), 'C' (conclusao) ou 'R' (reabertura).")
             };
         }
     }
