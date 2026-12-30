@@ -22,6 +22,7 @@ import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
 import { textoDaCelula } from '../comissao/apresentacaoComissao';
 import { cabecalhoDaTarefa, tarefasDaVisaoAgrupada } from '../itensDosHistoricos';
+import AvisoDeFalha from '../AvisoDeFalha';
 import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
 import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../../utils/situacaoTarefa';
@@ -122,7 +123,7 @@ export default function HistoricoTarefasReportPage() {
   // cada tecla digitada (nas datas, isso também dava tempo pro ano ficar completo antes de valer).
   const queryParamsDebounced = useDebouncedValue(queryParams, 400);
 
-  const { data: historicoTarefasApi = SEM_DADOS, isLoading: isLoadingTarefas } = useQuery({
+  const { data: historicoTarefasApi = SEM_DADOS, isLoading: isLoadingTarefas, error: erroDasTarefas } = useQuery({
     queryKey: ['relatorio-historico-tarefas', queryParamsDebounced],
     queryFn: () => getHistoricoTarefas(queryParamsDebounced),
   });
@@ -136,12 +137,18 @@ export default function HistoricoTarefasReportPage() {
     return registros.filter((item) => Boolean(item.tarefaConcluida) === querConcluidas);
   }, [historicoTarefasApi, situacaoFilter]);
 
-  const { data: historicoProjetosApi = [], isLoading: isLoadingProjetos } = useQuery({
+  const { data: historicoProjetosApi = [], isLoading: isLoadingProjetos, error: erroDosProjetos } = useQuery({
     queryKey: ['relatorio-historico-projetos', queryParamsDebounced],
     queryFn: () => getHistoricoProjetosRelatorio(queryParamsDebounced),
   });
 
   const isLoading = isLoadingTarefas || isLoadingProjetos;
+  // Eventos de projeto não são de tarefa: saem quando o recorte é por etapa ou por situação.
+  const mostraProjetos = etapaFilter === 'todos' && situacaoFilter === 'todas';
+  // A falha deles só importa na visão que os mostra.
+  const erroDaBusca = erroDasTarefas ?? (mostraProjetos && visao === 'detalhada' ? erroDosProjetos : null);
+  // Com falha, nem lista vazia nem exportação: não se sabe o que há no período (issue #84).
+  const carregado = !isLoading && !erroDaBusca;
 
   const { data: colaboradoresRaw = [] } = useQuery({
     queryKey: ['relatorio-tarefas-colaboradores'],
@@ -215,8 +222,7 @@ export default function HistoricoTarefasReportPage() {
       };
     });
 
-    // Eventos de projeto não são de tarefa: saem quando o recorte é por etapa ou por situação.
-    const projetos = etapaFilter !== 'todos' || situacaoFilter !== 'todas' ? [] : historicoProjetosApi.map((item) => ({
+    const projetos = !mostraProjetos ? [] : historicoProjetosApi.map((item) => ({
       id: `p-${item.id}`,
       rawDataHoraAcao: item.dataHoraAcao ? new Date(item.dataHoraAcao) : null,
       dataHoraAcao: formatDateTime(item.dataHoraAcao),
@@ -234,7 +240,7 @@ export default function HistoricoTarefasReportPage() {
     }));
 
     return [...tarefas, ...projetos];
-  }, [registrosDaSituacao, historicoProjetosApi, exibicaoNomeCliente, etapaFilter, situacaoFilter]);
+  }, [registrosDaSituacao, historicoProjetosApi, exibicaoNomeCliente, mostraProjetos]);
 
   const filteredData = useMemo(
     () =>
@@ -522,10 +528,10 @@ export default function HistoricoTarefasReportPage() {
           <div className="flex items-center gap-3">
             <TourGuia aoIniciar={iniciarTour} />
             <div id="tour-relatorio-exportar" className="flex gap-3">
-              <Button variant="outline" className="flex items-center gap-2" onClick={exportToExcel}>
+              <Button variant="outline" className="flex items-center gap-2" disabled={!carregado} onClick={exportToExcel}>
                 <FileSpreadsheet className="h-4 w-4" /> Exportar Excel
               </Button>
-              <Button className="bg-brand-blue hover:bg-brand-blue-dark flex items-center gap-2" onClick={exportToPDF}>
+              <Button className="bg-brand-blue hover:bg-brand-blue-dark flex items-center gap-2" disabled={!carregado} onClick={exportToPDF}>
                 <FileText className="h-4 w-4" /> Exportar PDF
               </Button>
             </div>
@@ -653,7 +659,9 @@ export default function HistoricoTarefasReportPage() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between flex-wrap gap-2">
               <span>
-                {visao === 'agrupada'
+                {erroDaBusca
+                  ? 'Não carregado'
+                  : visao === 'agrupada'
                   ? `${itensAgrupados.length} tarefa(s)`
                   : `${filteredData.length} registro(s)`}
               </span>
@@ -672,6 +680,7 @@ export default function HistoricoTarefasReportPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            <AvisoDeFalha erro={erroDaBusca} />
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
@@ -705,7 +714,15 @@ export default function HistoricoTarefasReportPage() {
                     </TableRow>
                   )}
 
-                  {!isLoading && visao === 'detalhada' && sortedData.map((row) => (
+                  {!isLoading && erroDaBusca && (
+                    <TableRow>
+                      <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
+                        O histórico não foi carregado.
+                      </TableCell>
+                    </TableRow>
+                  )}
+
+                  {carregado && visao === 'detalhada' && sortedData.map((row) => (
                     <TableRow key={row.id} className="hover:bg-muted/40">
                       {activeColumns.map((col) => (
                         <TableCell key={col.id}>{row[col.id]}</TableCell>
@@ -713,7 +730,7 @@ export default function HistoricoTarefasReportPage() {
                     </TableRow>
                   ))}
 
-                  {!isLoading && visao === 'agrupada' && itensAgrupados.map((item, indice) => (
+                  {carregado && visao === 'agrupada' && itensAgrupados.map((item, indice) => (
                     <Fragment key={item.id}>
                       <TableRow className="bg-brand-blue/10 hover:bg-brand-blue/10">
                         <TableCell colSpan={colunasVisiveis.length} className="font-semibold text-brand-blue">
@@ -737,14 +754,14 @@ export default function HistoricoTarefasReportPage() {
                     </Fragment>
                   ))}
 
-                  {!isLoading && visao === 'detalhada' && filteredData.length === 0 && (
+                  {carregado && visao === 'detalhada' && filteredData.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
                         Nenhum registro encontrado com os filtros selecionados.
                       </TableCell>
                     </TableRow>
                   )}
-                  {!isLoading && visao === 'agrupada' && itensAgrupados.length === 0 && (
+                  {carregado && visao === 'agrupada' && itensAgrupados.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
                         Nenhuma tarefa com passagem por etapa nos filtros selecionados.

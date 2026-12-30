@@ -5,6 +5,8 @@ import {
   atendimentosDaVisaoAgrupada,
   cabecalhoDaTarefa,
   cabecalhoDoAtendimento,
+  mensagemDaAgrupadaVazia,
+  mensagemDaFalha,
   tarefasDaVisaoAgrupada,
 } from '@/app/relatorios/itensDosHistoricos';
 import { getHistoricoAtendimentos } from '@/app/relatorios/atendimentos-historico/api/historicoAtendimentos';
@@ -127,5 +129,22 @@ describe('pedido dos Históricos', () => {
     responder(400, { erro: 'Recusado.' });
     await expect(getHistoricoTarefas({})).rejects.toThrow('Recusado.');
     await expect(getHistoricoAtendimentos({})).rejects.toThrow('Recusado.');
+  });
+
+  // Issue #84: o aviso da tela.
+  it('M03-04 · a falha mostra a mensagem do servidor e, sem resposta dele, um texto em português', async () => {
+    for (const buscar of [getHistoricoTarefas, getHistoricoAtendimentos]) {
+      responder(500, { erro: 'Erro ao obter o histórico.' });
+      expect(mensagemDaFalha(await buscar({}).catch((erro) => erro))).toBe('Erro ao obter o histórico.');
+
+      vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+      expect(mensagemDaFalha(await buscar({}).catch((erro) => erro))).toMatch(/^Não foi possível falar com o servidor/);
+    }
+  });
+
+  // Issue #83: a Agrupada só tem blocos de atendimentos concluídos.
+  it('M03-04 · com a ação Agendamento ou Reabertura, a Agrupada vazia aponta a visão Detalhada', () => {
+    expect(['A', 'R'].map(mensagemDaAgrupadaVazia)).toEqual(Array(2).fill(expect.stringContaining('visão Detalhada')));
+    expect(['todos', 'C'].map(mensagemDaAgrupadaVazia)).toEqual(Array(2).fill('Nenhum atendimento encontrado com os filtros selecionados.'));
   });
 });
