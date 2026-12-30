@@ -24,7 +24,7 @@ import { textoDaCelula } from '../comissao/apresentacaoComissao';
 import { cabecalhoDaTarefa, tarefasDaVisaoAgrupada } from '../itensDosHistoricos';
 import AvisoDeFalha from '../AvisoDeFalha';
 import { planilhaDoHistorico } from '../planilhaDosHistoricos';
-import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
+import { mesAtualParaInputs, periodoDoPedido } from '../../../utils/periodoRelatorio';
 import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../../utils/situacaoTarefa';
 import { opcaoDeCliente } from '../../../utils/nomeCliente';
 
@@ -66,27 +66,6 @@ const getTipoLabel = (tipo) => {
   return tipo ?? ' ';
 };
 
-// Enquanto o usuário ainda está digitando o ano no <input type="date">, o navegador já reporta
-// um valor "completo" com o ano truncado (ex.: 0020-08-26 depois de digitar só "20") — sem essa
-// checagem, isso vira uma busca com uma data absurda a cada tecla, derrubando o backend com
-// "SqlDateTime overflow" antes do usuário terminar de digitar o ano.
-function anoCompleto(dateValue) {
-  const ano = Number(dateValue?.slice(0, 4));
-  return Number.isFinite(ano) && ano >= 1753;
-}
-
-function toIsoStartOfDay(dateValue) {
-  if (!dateValue || !anoCompleto(dateValue)) return null;
-  // COM-02: o período vai em hora local, sem fuso, como o banco grava (DateTime.Now); com
-  // toISOString() ele chegava em UTC e o recorte do servidor andava 3 horas (issue #52).
-  return `${dateValue}T00:00:00`;
-}
-
-function toIsoEndOfDay(dateValue) {
-  if (!dateValue || !anoCompleto(dateValue)) return null;
-  return `${dateValue}T23:59:59`;
-}
-
 export default function HistoricoTarefasReportPage() {
   const [search, setSearch] = useState('');
   const [tipoFilter, setTipoFilter] = useState('todos');
@@ -112,8 +91,7 @@ export default function HistoricoTarefasReportPage() {
       colaboradorId: colaboradorFilter,
       clienteId: clienteFilter,
       etapaId: etapaFilter,
-      dataInicio: toIsoStartOfDay(dataInicioFilter),
-      dataFim: toIsoEndOfDay(dataFimFilter),
+      ...periodoDoPedido({ inicio: dataInicioFilter, fim: dataFimFilter }),
       // Os filtros escolhem as tarefas; a Agrupada recebe a historia inteira delas e a
       // Detalhada separa so os eventos do filtro (dentroDoFiltro).
       historicoCompleto: true,

@@ -38,7 +38,7 @@ import {
 } from '@/app/projetos/kanban/utils/resumoKanban';
 import { faixasDaColuna } from '@/utils/situacaoTarefa';
 import { planilhaDoExcel, tabelaDoPdf, todasColunas } from '@/app/relatorios/comissao/apresentacaoComissao';
-import { toIsoEndOfDay, toIsoStartOfDay } from '@/app/relatorios/comissao/regrasComissao';
+import { periodoDoPedido } from '@/utils/periodoRelatorio';
 import { montarCadastro } from './montador';
 import { diferencasDeIgualdade, diferencasDeSubconjunto } from './conferir';
 
@@ -74,8 +74,7 @@ export const REGRAS_DO_FRONTEND = {
   escolherNoResumo,
   painelResumoInicial,
   gravarPainelResumo,
-  toIsoStartOfDay,
-  toIsoEndOfDay,
+  periodoDoPedido,
   tabelaDoPdf,
   planilhaDoExcel,
 };
@@ -574,7 +573,7 @@ const ACOES = {
   gerarComissao(caso, _cadastro, regras) {
     const { periodo } = caso.quando;
     if (!periodo?.inicio || !periodo?.fim) throw new Error('quando.periodo { inicio, fim } é obrigatório em gerarComissao.');
-    return { pedido: { dataInicio: regras.toIsoStartOfDay(periodo.inicio), dataFim: regras.toIsoEndOfDay(periodo.fim) } };
+    return { pedido: regras.periodoDoPedido(periodo) };
   },
 
   // M03-05: as linhas do PDF e do Excel das duas visões, por geração (o `quando` e cada troca de
