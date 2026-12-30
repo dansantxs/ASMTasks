@@ -23,26 +23,7 @@ import {
 import { useUsuarioAtual } from '../../hooks/useUsuarioAtual';
 import { configuracoesPadrao, useConfiguracoesSistema } from '../../services/configuracoes/api';
 import { nomeClienteDoCadastro } from '../../utils/nomeCliente';
-
-function inicioDaSemana(data) {
-  const d = new Date(data);
-  const dia = d.getDay();
-  const diff = dia === 0 ? -6 : 1 - dia;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function fimDaSemana(inicioSemana) {
-  const d = new Date(inicioSemana);
-  d.setDate(d.getDate() + 6);
-  d.setHours(23, 59, 59, 999);
-  return d;
-}
-
-function paraIso(data) {
-  return data.toISOString();
-}
+import { fimDaSemana, inicioDaSemana, periodoDaSemana } from './utils/semana';
 
 function formatarPeriodo(inicio, fim) {
   const formatter = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -64,6 +45,7 @@ export default function AgendaAtendimentosPage() {
   const { data: configuracoes = configuracoesPadrao } = useConfiguracoesSistema();
 
   const fimSemana = useMemo(() => fimDaSemana(inicioSemana), [inicioSemana]);
+  const periodo = periodoDaSemana(inicioSemana);
   const diasSemana = useMemo(() => {
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(inicioSemana);
@@ -83,8 +65,8 @@ export default function AgendaAtendimentosPage() {
   });
 
   const { data: atendimentosApi = [], isLoading: carregandoAtendimentos } = useQuery({
-    queryKey: ['atendimentos', paraIso(inicioSemana), paraIso(fimSemana)],
-    queryFn: () => getAtendimentos(paraIso(inicioSemana), paraIso(fimSemana)),
+    queryKey: ['atendimentos', periodo.dataInicio, periodo.dataFim],
+    queryFn: () => getAtendimentos(periodo.dataInicio, periodo.dataFim),
     refetchOnWindowFocus: false,
   });
 
