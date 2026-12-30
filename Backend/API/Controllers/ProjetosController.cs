@@ -381,11 +381,20 @@ namespace API.Controllers
                 var ehAdmClaim = User.FindFirstValue("ehAdministrador");
                 var ehAdministrador = string.Equals(ehAdmClaim, "true", StringComparison.OrdinalIgnoreCase);
 
-                var tarefas = await _projetosDAO.ObterTarefasKanbanAsync(
+                var tarefas = (await _projetosDAO.ObterTarefasKanbanAsync(
                     _dbContext,
                     colaboradorIds: colaboradorIds ?? [],
                     clienteIds: clienteIds ?? [],
-                    incluirAtendimento: true);
+                    incluirAtendimento: true)).ToList();
+
+                // ETP-21: sai da mesma conta da Comissão, para o quadro e o relatório nunca divergirem.
+                var eventos = await _projetosDAO.ObterEventosDasPassagensAsync(_dbContext, tarefas.Select(t => t.Id));
+                foreach (var tarefa in tarefas)
+                {
+                    var elaborou = MontagemDeItens.QuemElaborou(eventos[tarefa.Id]);
+                    tarefa.ElaboradoPorId = elaborou?.ColaboradorId;
+                    tarefa.ElaboradoPorNome = elaborou?.Nome;
+                }
 
                 return Ok(tarefas);
             }

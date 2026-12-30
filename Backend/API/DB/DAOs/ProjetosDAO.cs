@@ -1034,6 +1034,46 @@ namespace API.DB.DAOs
             return (lista, totalTarefas);
         }
 
+        /// <summary>
+        /// Os eventos que dizem quem elaborou cada tarefa (ETP-21, MontagemDeItens.QuemElaborou): 'E', 'A' e 'I', só com
+        /// os campos que essa conta usa. É uma leitura só para o quadro inteiro, que se atualiza a cada 30 segundos.
+        /// </summary>
+        public async Task<ILookup<int, TarefaHistoricoRelatorioResponse>> ObterEventosDasPassagensAsync(
+            DBContext dbContext, IEnumerable<int> tarefaIds)
+        {
+            var lista = new List<TarefaHistoricoRelatorioResponse>();
+
+            await using var con = await dbContext.GetConnectionAsync();
+            await using var cmd = con.CreateCommand();
+            cmd.CommandText = @"
+                SELECT h.Id, h.TarefaId, h.Tipo, h.ColaboradorId, h.ColaboradorNome, h.EtapaId, h.EtapaNome, h.DataHoraAcao,
+                       MAX(CASE WHEN h.Tipo = 'I' THEN 1 ELSE 0 END) OVER (
+                           PARTITION BY h.TarefaId ORDER BY h.DataHoraAcao, h.Id ROWS UNBOUNDED PRECEDING) AS JaIniciada
+                FROM ProjetoTarefaHistorico h
+                WHERE h.Tipo IN ('E', 'A', 'I')
+                  AND h.TarefaId IN (SELECT CAST([value] AS int) FROM OPENJSON(@Ids));";
+            cmd.Parameters.AddWithValue("@Ids", System.Text.Json.JsonSerializer.Serialize(tarefaIds));
+
+            await using var dr = await cmd.ExecuteReaderAsync();
+            while (await dr.ReadAsync())
+            {
+                lista.Add(new TarefaHistoricoRelatorioResponse
+                {
+                    Id = Convert.ToInt32(dr["Id"]),
+                    TarefaId = Convert.ToInt32(dr["TarefaId"]),
+                    Tipo = Convert.ToString(dr["Tipo"])![0],
+                    ColaboradorId = dr["ColaboradorId"] == DBNull.Value ? null : Convert.ToInt32(dr["ColaboradorId"]),
+                    ColaboradorNome = dr["ColaboradorNome"] == DBNull.Value ? null : dr["ColaboradorNome"].ToString(),
+                    EtapaId = dr["EtapaId"] == DBNull.Value ? null : Convert.ToInt32(dr["EtapaId"]),
+                    EtapaNome = dr["EtapaNome"] == DBNull.Value ? null : dr["EtapaNome"].ToString(),
+                    DataHoraAcao = Convert.ToDateTime(dr["DataHoraAcao"]),
+                    ElaboracaoJaIniciadaNoEvento = Convert.ToBoolean(dr["JaIniciada"]),
+                });
+            }
+
+            return lista.ToLookup(e => e.TarefaId);
+        }
+
         public async Task<IEnumerable<TarefaKanbanResponse>> ObterTarefasKanbanAsync(
             DBContext dbContext,
             int[] colaboradorIds,

@@ -36,6 +36,12 @@ namespace API.DTOs.Projetos
     /// (ou saiu sem responsavel) - e o que o Kanban pre-seleciona ao devolve-la para a elaboracao.
     /// </summary>
     public int? UltimoResponsavelElaboracaoId { get; set; }
+    /// <summary>
+    /// ETP-21: quem elaborou a tarefa, o mesmo que a Comissao credita (MontagemDeItens.QuemElaborou). Nulo se
+    /// ela nunca passou pela elaboracao ou ainda esta nela.
+    /// </summary>
+    public int? ElaboradoPorId { get; set; }
+    public string? ElaboradoPorNome { get; set; }
     /// <summary>A elaboração já foi iniciada alguma vez — separa Reservado de Em elaboração.</summary>
     public bool ElaboracaoJaIniciada { get; set; }
     public int? TempoExecucaoValor { get; set; }
