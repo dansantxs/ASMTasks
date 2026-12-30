@@ -83,13 +83,37 @@ namespace API.Testes
             Assert.Equal("2025-11-10T10:30:00", item["linhas"]![1]!["dataHora"]!.GetValue<string>());
         }
 
+        [Theory(DisplayName = "COM-04 · M03-04 · a ação Agendamento traz só os agendamentos do período, nos dois endpoints")]
+        [InlineData(Atendimentos)]
+        [InlineData("/api/atendimentos/historico-acoes")]
+        public async Task AcaoAgendamento(string rota)
+        {
+            // Issue #83: a tela oferece a ação, e o servidor recusava com 400.
+            var cadastro = await MontarAsync(JsonNode.Parse("""
+                { "atendimentos": {
+                    "a1": { "colaboradores": ["bia"], "status": "A", "inicio": "2026-11-20T14:00:00", "historico": [
+                        { "tipo": "A", "colaborador": "caio", "dataHora": "2026-11-20T14:00:00" }] },
+                    "a2": { "colaboradores": ["bia"], "status": "A", "inicio": "2026-12-01T09:00:00", "historico": [
+                        { "tipo": "A", "colaborador": "caio", "dataHora": "2026-12-01T09:00:00" }] },
+                    "a3": { "colaboradores": ["bia"], "status": "A", "inicio": "2026-11-10T09:00:00", "historico": [
+                        { "tipo": "A", "colaborador": "caio", "dataHora": "2026-11-10T09:00:00" },
+                        { "tipo": "C", "colaborador": "bia", "dataHora": "2026-11-10T10:00:00" },
+                        { "tipo": "R", "colaborador": "bia", "dataHora": "2026-11-11T08:00:00" }] } } }
+                """)!.AsObject());
+
+            var resposta = await LerAsync(cadastro, $"{rota}?tipo=A&dataInicio=2026-11-01T00:00:00&dataFim=2026-11-30T23:59:59");
+            var eventos = (rota == Atendimentos ? resposta["registros"]! : resposta).AsArray();
+            Assert.Equal(["A a1", "A a3"], eventos.Select(e =>
+                $"{e!["tipo"]!.GetValue<string>()} {cadastro.ChaveDoAtendimento(e["atendimentoId"]!.GetValue<int>())}"));
+        }
+
         [Theory(DisplayName = "COM-04 · M03-04 · a ação que o histórico de atendimentos não filtra é recusada com 400, nos dois endpoints")]
         [InlineData(Atendimentos)]
         [InlineData("/api/atendimentos/historico-acoes")]
         public async Task AcaoInvalida(string rota)
         {
             var cadastro = await MontarAsync();
-            var resposta = await ClientePara(cadastro, "adm").GetAsync($"{rota}?tipo=A", TestContext.Current.CancellationToken);
+            var resposta = await ClientePara(cadastro, "adm").GetAsync($"{rota}?tipo=X", TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
             Assert.Contains("O parametro 'tipo' deve ser", await resposta.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         }

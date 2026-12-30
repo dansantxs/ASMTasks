@@ -19,7 +19,8 @@ import TourGuia from '../../../components/TourGuia';
 import { getHistoricoAtendimentos } from './api/historicoAtendimentos';
 import { getClientes, getColaboradores } from '../../atendimentos/api/atendimentos';
 import { textoDaCelula } from '../comissao/apresentacaoComissao';
-import { atendimentosDaVisaoAgrupada, cabecalhoDoAtendimento } from '../itensDosHistoricos';
+import { atendimentosDaVisaoAgrupada, cabecalhoDoAtendimento, mensagemDaAgrupadaVazia } from '../itensDosHistoricos';
+import AvisoDeFalha from '../AvisoDeFalha';
 import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
@@ -108,10 +109,12 @@ export default function HistoricoAtendimentosReportPage() {
   // cada tecla digitada (nas datas, isso também dava tempo pro ano ficar completo antes de valer).
   const historicoQueryParamsDebounced = useDebouncedValue(historicoQueryParams, 400);
 
-  const { data: historicoApi = SEM_DADOS, isLoading } = useQuery({
+  const { data: historicoApi = SEM_DADOS, isLoading, error: erroDaBusca } = useQuery({
     queryKey: ['relatorio-historico-atendimentos', historicoQueryParamsDebounced],
     queryFn: () => getHistoricoAtendimentos(historicoQueryParamsDebounced),
   });
+  // Com falha, nem lista vazia nem exportação: não se sabe o que há no período (issue #84).
+  const carregado = !isLoading && !erroDaBusca;
 
   const { data: clientesApi = [] } = useQuery({
     queryKey: ['relatorio-historico-clientes'],
@@ -432,16 +435,16 @@ export default function HistoricoAtendimentosReportPage() {
             </div>
             <div>
               <h1>Relatório de Histórico de Atendimentos</h1>
-              <p className="text-muted-foreground">Visualize, filtre e exporte conclusões e reaberturas</p>
+              <p className="text-muted-foreground">Visualize, filtre e exporte agendamentos, conclusões e reaberturas</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <TourGuia aoIniciar={iniciarTour} />
             <div id="tour-relatorio-exportar" className="flex gap-3">
-              <Button variant="outline" className="flex items-center gap-2" onClick={exportToExcel}>
+              <Button variant="outline" className="flex items-center gap-2" disabled={!carregado} onClick={exportToExcel}>
                 <FileSpreadsheet className="h-4 w-4" /> Exportar Excel
               </Button>
-              <Button className="bg-brand-blue hover:bg-brand-blue-dark flex items-center gap-2" onClick={exportToPDF}>
+              <Button className="bg-brand-blue hover:bg-brand-blue-dark flex items-center gap-2" disabled={!carregado} onClick={exportToPDF}>
                 <FileText className="h-4 w-4" /> Exportar PDF
               </Button>
             </div>
@@ -541,7 +544,9 @@ export default function HistoricoAtendimentosReportPage() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between flex-wrap gap-2">
               <span>
-                {visao === 'agrupada'
+                {erroDaBusca
+                  ? 'Não carregado'
+                  : visao === 'agrupada'
                   ? `${itensAgrupados.length} atendimento(s)`
                   : `${filteredData.length} resultado(s)`}
               </span>
@@ -558,6 +563,7 @@ export default function HistoricoAtendimentosReportPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            <AvisoDeFalha erro={erroDaBusca} />
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
@@ -591,7 +597,15 @@ export default function HistoricoAtendimentosReportPage() {
                     </TableRow>
                   )}
 
-                  {!isLoading && visao === 'detalhada' && sortedData.map((row) => (
+                  {!isLoading && erroDaBusca && (
+                    <TableRow>
+                      <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
+                        O histórico não foi carregado.
+                      </TableCell>
+                    </TableRow>
+                  )}
+
+                  {carregado && visao === 'detalhada' && sortedData.map((row) => (
                     <TableRow key={row.id} className="hover:bg-muted/40">
                       {activeColumns.map((col) => (
                         <TableCell key={col.id}>{row[col.id]}</TableCell>
@@ -599,7 +613,7 @@ export default function HistoricoAtendimentosReportPage() {
                     </TableRow>
                   ))}
 
-                  {!isLoading && visao === 'agrupada' && itensAgrupados.map((item, indice) => (
+                  {carregado && visao === 'agrupada' && itensAgrupados.map((item, indice) => (
                     <Fragment key={item.id}>
                       <TableRow className="bg-brand-blue/10 hover:bg-brand-blue/10">
                         <TableCell colSpan={colunasVisiveis.length} className="font-semibold text-brand-blue">
@@ -616,17 +630,17 @@ export default function HistoricoAtendimentosReportPage() {
                     </Fragment>
                   ))}
 
-                  {!isLoading && visao === 'detalhada' && filteredData.length === 0 && (
+                  {carregado && visao === 'detalhada' && filteredData.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
                         Nenhum registro encontrado com os filtros selecionados.
                       </TableCell>
                     </TableRow>
                   )}
-                  {!isLoading && visao === 'agrupada' && itensAgrupados.length === 0 && (
+                  {carregado && visao === 'agrupada' && itensAgrupados.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={colunasVisiveis.length} className="text-center text-muted-foreground">
-                        Nenhum atendimento encontrado com os filtros selecionados.
+                        {mensagemDaAgrupadaVazia(tipoFilter)}
                       </TableCell>
                     </TableRow>
                   )}

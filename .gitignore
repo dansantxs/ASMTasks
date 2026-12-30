@@ -43,6 +43,7 @@ logs/
 .env.staging
 .env.dev
 .env.prod
+.env.test
 
 # ==========================================
 # Backend — configuração local e uploads

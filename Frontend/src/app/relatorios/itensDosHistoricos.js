@@ -61,6 +61,23 @@ export function atendimentosDaVisaoAgrupada(itens, { inicio, fim }) {
     .sort((a, b) => (dataDoLancamento(a) ?? 0) - (dataDoLancamento(b) ?? 0));
 }
 
+/**
+ * O texto da visão Agrupada sem atendimentos. Os blocos são os dos atendimentos concluídos: com a ação Agendamento ou
+ * Reabertura não há bloco nenhum, e os eventos estão na Detalhada (issue #83).
+ */
+export function mensagemDaAgrupadaVazia(tipo) {
+  return tipo === 'A' || tipo === 'R'
+    ? 'A visão Agrupada mostra só atendimentos concluídos. Para ver esta ação, escolha a visão Detalhada.'
+    : 'Nenhum atendimento encontrado com os filtros selecionados.';
+}
+
+/**
+ * A mensagem da busca que falhou: a do servidor, quando ele respondeu (as funções de api/ põem o status no erro). Sem
+ * resposta, o texto do navegador vem em inglês e não ajuda quem usa (issue #84).
+ */
+export const mensagemDaFalha = (erro) =>
+  erro.status ? erro.message : 'Não foi possível falar com o servidor. Verifique a conexão e tente de novo.';
+
 /** "1 - Cliente — Projeto — Tarefa — descrição", só com as colunas ligadas. */
 export function cabecalhoDaTarefa(item, colunas, numero) {
   const partes = [];
