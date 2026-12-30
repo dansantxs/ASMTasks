@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-30, ETP-06 (#50, #89), ETP-17 (#42) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
+- **Última revisão:** 2026-12-30, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
   ETP-04, ETP-07, ETP-15 e ETP-17), versão 1.15.0
 
 ## Propósito
@@ -109,7 +109,8 @@ o trabalho". Detalhes e exemplos em
 ### Quadro: filtros e resumo
 
 - **ETP-20. Filtros do quadro.** O Kanban filtra por Colaborador (com a opção "Sem responsável" e,
-  por padrão, o colaborador logado) e por Cliente; não há filtro de Projeto. Escolhido um ou mais
+  por padrão, o colaborador logado) e por Cliente; não há filtro de Projeto. A busca do filtro de
+  Cliente acha pela razão social e pelo nome fantasia, qualquer que seja o exibido (*acréscimo: #39*). Escolhido um ou mais
   clientes, o filtro de Colaborador lista só os responsáveis por tarefas desses clientes. O quadro
   abre filtrado pelo colaborador logado, para todos, inclusive o administrador. "Limpar filtros"
   esvazia o filtro de cliente; o de colaborador volta, para quem não é administrador, a só ele
