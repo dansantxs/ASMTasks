@@ -33,6 +33,13 @@ export const CHANGELOG = [
       'Relatório de Comissão: a tarefa concluída no último segundo do mês passa a contar naquele mês',
       'Relatório de Comissão: o tempo que a tarefa passou no Atendimento com um responsável deixa de dar crédito; vale quem fez a última etapa. No Histórico de Tarefas, a linha "Sem passagem pela elaboração" segue a mesma regra',
       'Histórico de Tarefas e Histórico de Atendimentos: "Exportar Excel" volta a baixar o arquivo. Dava erro desde a 1.13.0',
+      'Histórico de Atendimentos: o filtro Ação = "Agendamento" volta a mostrar os agendamentos, na visão Detalhada. Antes, a lista vinha sempre vazia',
+      'Histórico de Tarefas e Histórico de Atendimentos: quando a busca falha, a tela avisa o motivo, em vez de mostrar a lista vazia, e não deixa exportar',
+      'Kanban: ao mover uma tarefa cujo responsável é de outro setor, o diálogo mostra essa pessoa selecionada. Antes aparecia "Sem responsável", mas a tarefa seguia com ela',
+      'Kanban: ao mover uma tarefa cujo responsável está inativo, ela vai sem responsável, como o diálogo já mostrava. Antes, seguia com a pessoa inativa. O crédito dela na Comissão não muda',
+      'Kanban: quando um administrador inicia ou pausa a tarefa de alguém, o histórico mostra o responsável, e não o administrador; e a pausa gravada ao trocar o responsável mostra quem estava com a tarefa e em qual etapa. Vale para os registros novos',
+      'Kanban: o diálogo de mover não mostra mais o aviso "Etapa de teste: só colaboradores do setor Suporte."',
+      'Agenda de Atendimentos: o atendimento marcado entre meia-noite e 3h de segunda-feira aparece na semana certa. Antes, aparecia na anterior',
     ],
   },
   {
