@@ -31,6 +31,7 @@ export default function DialogoMoverTarefa({ open, onOpenChange, tarefas = [], b
   const tarefa = tarefas[0] ?? null;
   const moverParaAtendimento = etapaDestino?.id == null;
   const moverParaTeste = !moverParaAtendimento && !!etapaDestino?.ehEtapaTeste;
+  const semSuporte = avisoSuporteVazio(etapaDestino, colaboradores);
 
   // ETP-06: a sugestão de cada tarefa (regrasMover.js).
   const sugestoes = useMemo(
@@ -121,11 +122,7 @@ export default function DialogoMoverTarefa({ open, onOpenChange, tarefas = [], b
                   searchPlaceholder="Buscar colaborador..."
                   options={opcoes}
                 />
-                {moverParaTeste && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    {avisoSuporteVazio(etapaDestino, colaboradores) ?? 'Etapa de teste: só colaboradores do setor Suporte.'}
-                  </p>
-                )}
+                {semSuporte && <p className="text-xs text-gray-500 mt-1">{semSuporte}</p>}
                 {!varias && (
                   <p className="text-xs text-gray-400 mt-1">
                     Atual: {tarefa.colaboradorResponsavelNome ?? 'Sem responsável'}
