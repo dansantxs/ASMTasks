@@ -20,14 +20,19 @@ export const VERSAO_ATUAL = '1.15.0';
 export const CHANGELOG = [
   {
     versao: '1.15.0',
-    data: '2026-12-24',
-    titulo: 'Resumo do Kanban por Colaborador e Etapa, Trocar o Responsável de Várias Tarefas e Período dos Relatórios no Horário Certo',
+    data: '2026-12-30',
+    titulo: 'Resumo do Kanban por Colaborador e Etapa, Trocar o Responsável de Várias Tarefas e Ranking do Início Igual ao da Comissão',
     mudancas: [
       'Kanban: novo botão "Resumo", que abre acima do quadro uma tabela com quantas tarefas em aberto cada colaborador tem em cada etapa, com o total de cada um e uma linha para as tarefas sem responsável. Na Elaboração, passando o mouse no número, aparece quantas estão Reservadas e quantas Em elaboração. O resumo segue o filtro de cliente, mas mostra todos os colaboradores, mesmo com o quadro filtrado por uma pessoa',
       'Kanban: clicar no nome de alguém no Resumo filtra o quadro por essa pessoa (ou pelas tarefas sem responsável) e fecha o painel. O resumo se atualiza sozinho quando uma tarefa muda, e o sistema lembra se você o deixou aberto',
       'Kanban: com tarefas marcadas, o novo botão "Trocar responsável" passa todas para outra pessoa sem mudar a etapa. As que você não pode alterar, as do Atendimento e as da etapa de teste para quem não é do Suporte aparecem riscadas, com o motivo; o histórico de cada tarefa registra a troca como na troca de uma só',
       'Kanban: sai o filtro de Projeto, pouco usado; ficam os de Colaborador e Cliente e a ordenação',
       'Relatórios de Comissão e de Histórico: o período escolhido passa a valer do primeiro ao último segundo de cada dia no horário local. Antes, o que acontecia entre meia-noite e 3h caía no dia (e às vezes no mês) errado',
+      'Kanban: só um administrador tira uma tarefa do Atendimento ou a devolve para lá, e na etapa de teste o responsável só pode ser alguém ativo do Suporte. Se o quadro estiver desatualizado, o sistema recusa a mudança e mostra o motivo',
+      'Início: o ranking "Tarefas Concluídas por Colaborador" passa a mostrar os mesmos números do Relatório de Comissão. A tarefa que saiu da etapa final no período não conta mais, e duas pessoas com o mesmo nome aparecem em linhas separadas',
+      'Relatório de Comissão: a tarefa concluída no último segundo do mês passa a contar naquele mês',
+      'Relatório de Comissão: o tempo que a tarefa passou no Atendimento com um responsável deixa de dar crédito; vale quem fez a última etapa. No Histórico de Tarefas, a linha "Sem passagem pela elaboração" segue a mesma regra',
+      'Histórico de Tarefas e Histórico de Atendimentos: "Exportar Excel" volta a baixar o arquivo. Dava erro desde a 1.13.0',
     ],
   },
   {
