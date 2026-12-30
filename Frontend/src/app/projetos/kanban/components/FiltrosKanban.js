@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { Filter, ChevronDown, X, Check, Search, ArrowUpDown, ArrowUp, ArrowDown, BarChart3 } from 'lucide-react';
 import { Button } from '../../../../components/ui/base/button';
 import { cn } from '../../../../components/ui/form/utils';
+import { filtrarOpcoes } from '../../../../utils/busca';
 import { filtrosPadrao, temFiltroAtivo as calcularFiltroAtivo } from '../utils/filtrosKanban';
 
 const opcoesOrdenacao = [
@@ -16,9 +17,6 @@ const rotuloDirecao = ({ ordenacao, direcao }) =>
   ordenacao === 'lancamento'
     ? (direcao === 'asc' ? 'Mais antigas primeiro' : 'Mais recentes primeiro')
     : (direcao === 'asc' ? 'Maior prioridade primeiro' : 'Menor prioridade primeiro');
-
-const DIACRITICOS = /[̀-ͯ]/g;
-const normalizar = (texto) => (texto ?? '').normalize('NFD').replace(DIACRITICOS, '').toLowerCase();
 
 function MultiSelectDropdown({ label, items, selectedIds, onChange, emptyLabel }) {
   const [open, setOpen] = useState(false);
@@ -42,11 +40,7 @@ function MultiSelectDropdown({ label, items, selectedIds, onChange, emptyLabel }
     }
   }, [open]);
 
-  const itemsFiltrados = useMemo(() => {
-    const termo = normalizar(filtro).trim();
-    if (!termo) return items;
-    return items.filter((item) => normalizar(item.nome).includes(termo));
-  }, [items, filtro]);
+  const itemsFiltrados = useMemo(() => filtrarOpcoes(items, filtro, (item) => item.nome), [items, filtro]);
 
   const todosSelected = selectedIds.length === 0;
 

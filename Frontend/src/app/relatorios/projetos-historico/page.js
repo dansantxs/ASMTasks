@@ -26,6 +26,7 @@ import AvisoDeFalha from '../AvisoDeFalha';
 import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
 import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../../utils/situacaoTarefa';
+import { opcaoDeCliente } from '../../../utils/nomeCliente';
 
 const columns = [
   { id: 'dataHoraAcao', label: 'Data/Hora' },
@@ -605,7 +606,7 @@ export default function HistoricoTarefasReportPage() {
                     searchPlaceholder="Buscar cliente..."
                     options={[
                       { value: 'todos', label: 'Todos' },
-                      ...clientes.map((c) => ({ value: String(c.id), label: resolverNomeClienteCadastro(c) })),
+                      ...clientes.map((c) => opcaoDeCliente(c, exibicaoNomeCliente)),
                     ]}
                   />
                 </div>

@@ -35,6 +35,7 @@ import {
   tituloDaSecao,
   todasColunas,
 } from './apresentacaoComissao';
+import { opcaoDeCliente } from '../../../utils/nomeCliente';
 
 // Ordenação dos itens (tarefas/atendimentos) DENTRO de cada colaborador. A ordem entre
 // colaboradores é sempre alfabética; aqui só se escolhe a chave principal (a outra vira desempate).
@@ -391,7 +392,7 @@ export default function RelatorioComissaoPage() {
                     searchPlaceholder="Buscar cliente..."
                     options={[
                       { value: 'todos', label: 'Todos' },
-                      ...clientes.map((c) => ({ value: String(c.id), label: resolverNomeClienteCadastro(c) })),
+                      ...clientes.map((c) => opcaoDeCliente(c, exibicaoNomeCliente)),
                     ]}
                   />
                 </div>

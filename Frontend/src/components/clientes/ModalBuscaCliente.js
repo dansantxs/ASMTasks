@@ -12,6 +12,7 @@ import {
 } from '../ui/base/dialog';
 import { Input } from '../ui/form/input';
 import { Button } from '../ui/base/button';
+import { buscarClientes } from '../../utils/nomeCliente';
 import { getClientesMatrizes } from '../../app/cadastros/clientes/api/cliente';
 
 function resolverNome(cliente, exibicao) {
@@ -40,15 +41,7 @@ export default function ModalBuscaCliente({ open, onOpenChange, onSelect, exibic
   });
 
   const filtradas = useMemo(() => {
-    const t = termo.trim().toLowerCase();
-    const lista = !t
-      ? matrizes
-      : matrizes.filter((c) => {
-          const nome = resolverNome(c, exibicaoNomeCliente).toLowerCase();
-          const razao = (c.nome ?? '').toLowerCase();
-          const doc = (c.documento ?? '').replace(/\D/g, '');
-          return nome.includes(t) || razao.includes(t) || doc.includes(t);
-        });
+    const lista = buscarClientes(matrizes, termo);
     return [...lista].sort((a, b) =>
       resolverNome(a, exibicaoNomeCliente).localeCompare(resolverNome(b, exibicaoNomeCliente), 'pt-BR', { sensitivity: 'base' })
     );

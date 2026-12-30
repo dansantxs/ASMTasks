@@ -27,6 +27,7 @@ import { Plus, Trash2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { converterHoraParaMinutos } from '../../../services/configuracoes/utils';
 import ModalBuscaCliente from '../../../components/clientes/ModalBuscaCliente';
+import { opcaoDeCliente } from '../../../utils/nomeCliente';
 import FormularioCliente from '../../cadastros/clientes/components/FormularioCliente';
 import { criarCliente } from '../../cadastros/clientes/api/cliente';
 import { useConfiguracoesSistema, configuracoesPadrao } from '../../../services/configuracoes/api';
@@ -324,10 +325,7 @@ export default function FormularioAtendimento({
                   placeholder="Selecione o cliente"
                   searchPlaceholder="Buscar cliente..."
                   aria-invalid={erros.clienteId ? true : undefined}
-                  options={clientesAtivos.map((cliente) => ({
-                    value: String(cliente.id),
-                    label: resolverNomeCliente(cliente),
-                  }))}
+                  options={clientesAtivos.map((cliente) => opcaoDeCliente(cliente, config.exibicaoNomeCliente))}
                 />
                 <Button
                   type="button"

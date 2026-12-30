@@ -11,6 +11,7 @@ import {
 } from '../../../../components/ui/base/dialog';
 import { Input } from '../../../../components/ui/form/input';
 import { Button } from '../../../../components/ui/base/button';
+import { buscarClientes } from '../../../../utils/nomeCliente';
 
 function formatarDocumento(documento, tipoPessoa) {
   if (!documento) return '';
@@ -35,17 +36,7 @@ export default function ModalBuscaMatriz({ open, onOpenChange, onSelect, matrize
     [matrizes, clienteIdAtual]
   );
 
-  const filtradas = useMemo(() => {
-    const t = termo.trim().toLowerCase();
-    if (!t) return candidatas;
-    return candidatas.filter((c) => {
-      const nomePrincipal = resolverNome(c, exibicaoNomeCliente).toLowerCase();
-      const razao = (c.nome || '').toLowerCase();
-      const nomeFantasia = (c.nomeFantasia || '').toLowerCase();
-      const doc = (c.documento || '').replace(/\D/g, '');
-      return nomePrincipal.includes(t) || razao.includes(t) || nomeFantasia.includes(t) || doc.includes(t);
-    });
-  }, [candidatas, termo, exibicaoNomeCliente]);
+  const filtradas = useMemo(() => buscarClientes(candidatas, termo), [candidatas, termo]);
 
   const handleSelecionar = (matriz) => {
     onSelect(matriz);

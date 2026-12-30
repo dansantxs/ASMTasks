@@ -1,7 +1,7 @@
 // ETP-20: filtros do quadro do Kanban (Colaborador e Cliente; o de Projeto saiu, #38). Funções
 // puras, chamadas por kanban/page.js e FiltrosKanban.js e pelo executor dos casos
 // (Frontend/testes/casos/executor.js), sem cópia da regra (ADR 0002, item 6).
-import { nomeClienteDoCadastro } from '../../../../utils/nomeCliente';
+import { nomeClienteDoCadastro, nomesDeBuscaDoCliente } from '../../../../utils/nomeCliente';
 
 /** Id do item sintético "Sem responsável" do filtro de colaborador (nunca existe em Colaborador). */
 export const ID_SEM_RESPONSAVEL = 0;
@@ -64,12 +64,13 @@ export function projetosAtivosDoKanban(projetos) {
 /**
  * ETP-20: clientes do filtro: os que têm ao menos um projeto ativo, com o nome conforme a
  * configuração "Exibição do nome do cliente" (utils/nomeCliente.js), em ordem alfabética.
+ * A busca do filtro acha pela razão social e pelo nome fantasia (`busca`, issue #39).
  */
 export function clientesParaFiltro(clientes, projetosAtivos, exibicao) {
   const clienteIdsComProjeto = new Set((projetosAtivos ?? []).map((p) => p.clienteId));
   return (clientes ?? [])
     .filter((c) => clienteIdsComProjeto.has(c.id))
-    .map((c) => ({ ...c, nome: nomeClienteDoCadastro(c, exibicao) }))
+    .map((c) => ({ ...c, nome: nomeClienteDoCadastro(c, exibicao), busca: nomesDeBuscaDoCliente(c) }))
     .sort(porNome);
 }
 
