@@ -104,6 +104,19 @@ namespace API.Regras
             Tarefas(dados, somenteConcluidas: false, inicioPeriodo: null).ToList();
 
         /// <summary>
+        /// ETP-21: quem elaborou a tarefa, o mesmo de COM-10, para o Kanban. Recebe os eventos 'E', 'A' e 'I' de uma
+        /// tarefa. Null se ela nunca passou pela elaboração (COM-11 não vale aqui: ninguém é deduzido) ou se ainda está
+        /// nela, quando quem elabora é o responsável.
+        /// </summary>
+        public static Credito? QuemElaborou(IEnumerable<TarefaHistoricoRelatorioResponse> eventosDaTarefa)
+        {
+            var eventos = EmOrdem(eventosDaTarefa);
+            var etapaAtual = eventos.LastOrDefault(e => e.Tipo == 'E');
+            if (etapaAtual == null || EhEtapaElaboracao(etapaAtual.EtapaNome ?? SemNome)) return null;
+            return CreditoDaLinha(UltimaElaboracao(UltimaPassagemPorEtapa(Passagens(eventos))));
+        }
+
+        /// <summary>
         /// A etapa de elaboração é reconhecida pelo nome ("Dependências do cadastro" de comissao.md), como em
         /// TarefaSql.EhEtapaElaboracao e na tela. Vale o nome gravado na passagem, não o atual.
         /// </summary>
@@ -124,8 +137,7 @@ namespace API.Regras
             // agrupamento: a ordem das tarefas é a do evento mais recente entre esses três.
             foreach (var daTarefa in dados.Eventos.Where(e => e.Tipo is 'E' or 'A' or 'I').GroupBy(e => e.TarefaId))
             {
-                // Dois eventos do mesmo movimento têm a mesma data: desempata o Id, a ordem de gravação.
-                var eventos = daTarefa.OrderBy(e => e.DataHoraAcao).ThenBy(e => e.Id).ToList();
+                var eventos = EmOrdem(daTarefa);
                 if (somenteConcluidas && !ConcluidaNoPeriodo(eventos, fluxo.EtapaFinalId, inicioPeriodo)) continue;
 
                 var passagens = UltimaPassagemPorEtapa(Passagens(eventos));
@@ -135,6 +147,14 @@ namespace API.Regras
                 yield return ItemDaTarefa(daTarefa.First(), passagens, fluxo, dados.UsarNomeFantasia);
             }
         }
+
+        /// <summary>Dois eventos do mesmo movimento têm a mesma data: desempata o Id, a ordem de gravação.</summary>
+        private static List<TarefaHistoricoRelatorioResponse> EmOrdem(IEnumerable<TarefaHistoricoRelatorioResponse> eventos) =>
+            eventos.OrderBy(e => e.DataHoraAcao).ThenBy(e => e.Id).ToList();
+
+        /// <summary>COM-10: a última passagem pela elaboração que tenha responsável.</summary>
+        private static LinhaDoItem? UltimaElaboracao(List<LinhaDoItem> passagens) =>
+            passagens.LastOrDefault(l => EhEtapaElaboracao(l.EtapaNome) && l.ColaboradorId != null);
 
         /// <summary>
         /// COM-03: a última mudança de etapa leva à final e aconteceu a partir do início do período (o fim já
@@ -230,7 +250,7 @@ namespace API.Regras
             Fluxo fluxo, bool usarNomeFantasia)
         {
             // COM-10: quem fez a última passagem pela elaboração que tenha responsável.
-            var elaboracao = passagens.LastOrDefault(l => EhEtapaElaboracao(l.EtapaNome) && l.ColaboradorId != null);
+            var elaboracao = UltimaElaboracao(passagens);
 
             // COM-11: sem elaboração, quem fez a passagem mais recente que não é a final e, por último, a mais
             // recente de todas. COM-13: quem só testou ou concluiu só recebe por aqui.

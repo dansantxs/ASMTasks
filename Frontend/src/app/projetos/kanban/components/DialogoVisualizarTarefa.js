@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { X, Folder, Building2, User, UserPlus, Tag, Play, Pause, Clock, History, UserCog, Paperclip } from 'lucide-react';
+import { X, Folder, Building2, User, PencilLine, Tag, Play, Pause, Clock, History, UserCog, Paperclip } from 'lucide-react';
 import { Button } from '../../../../components/ui/base/button';
 import { useQuery } from '@tanstack/react-query';
 import { getHistoricoTarefa, getHistoricoProjeto } from '../api/kanban';
@@ -202,6 +202,17 @@ export default function DialogoVisualizarTarefa({
                   </div>
                 </div>
 
+                {/* ETP-21 */}
+                {tarefa.elaboradoPorNome && (
+                  <div className="flex items-center gap-2">
+                    <PencilLine className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+                    <div>
+                      <p className="text-xs text-gray-400">Elaborado por</p>
+                      <p className="text-sm text-gray-700">{tarefa.elaboradoPorNome}</p>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex items-center gap-2">
                   <Folder className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
                   <div>
@@ -217,20 +228,15 @@ export default function DialogoVisualizarTarefa({
                     <p className="text-sm text-gray-700">{nomeClienteDaTarefa(tarefa, exibicaoNomeCliente) ?? '—'}</p>
                   </div>
                 </div>
-
-                {tarefa.cadastradoPorNome && (
-                  <div className="flex items-center gap-2">
-                    <UserPlus className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
-                    <div>
-                      <p className="text-xs text-gray-400">Lançado por</p>
-                      <p className="text-sm text-gray-700">{tarefa.cadastradoPorNome}</p>
-                      {tarefa.dataCadastro && (
-                        <p className="text-xs text-gray-500">em {formatDateTime(tarefa.dataCadastro)}</p>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
+
+              {/* Fora da grade e discreto: quem lançou era confundido com quem elaborou (#71). */}
+              {tarefa.cadastradoPorNome && (
+                <p className="text-xs text-gray-400">
+                  Lançado por {tarefa.cadastradoPorNome}
+                  {tarefa.dataCadastro && ` em ${formatDateTime(tarefa.dataCadastro)}`}
+                </p>
+              )}
 
               {/* Tempo de execução/teste */}
               {(tarefa.tempoExecucaoValor || tarefa.tempoTesteValor) && (

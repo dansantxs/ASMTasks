@@ -10,7 +10,7 @@ import CartaoTarefa from './CartaoTarefa';
 import { nomeClienteDaTarefa } from '../../../../utils/nomeCliente';
 import { podeMoverTarefa } from '../utils/regrasMover';
 
-function ColunaKanban({ etapaId, titulo, tarefas, ehAdmin, colaboradorLogadoId, isAtendimento, isEtapaFinal, onVisualizarTarefa, exibicaoNomeCliente = 'razaoSocial', selecionadas, onAlternarSelecao }) {
+function ColunaKanban({ etapaId, titulo, tarefas, ehAdmin, colaboradorLogadoId, isAtendimento, isEtapaFinal, ehEtapaTeste = false, onVisualizarTarefa, exibicaoNomeCliente = 'razaoSocial', selecionadas, onAlternarSelecao }) {
   const podeReordenar = ehAdmin && !isAtendimento && !isEtapaFinal;
 
   // ETP-09: na etapa de elaboração, o que alguém vai fazer (Reservado) fica separado do que já
@@ -27,6 +27,7 @@ function ColunaKanban({ etapaId, titulo, tarefas, ehAdmin, colaboradorLogadoId, 
       podeMover={podeMoverTarefa(tarefa, { ehAdmin, colaboradorLogadoId })}
       onVisualizar={onVisualizarTarefa}
       nomeCliente={nomeClienteDaTarefa(tarefa, exibicaoNomeCliente)}
+      ehEtapaTeste={ehEtapaTeste}
       selecionada={selecionadas?.has(tarefa.id) ?? false}
       onAlternarSelecao={onAlternarSelecao}
     />

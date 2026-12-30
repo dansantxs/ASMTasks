@@ -248,6 +248,7 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
               colaboradorLogadoId={colaboradorLogadoId}
               isAtendimento={coluna.id === null}
               isEtapaFinal={coluna.ehEtapaFinal ?? false}
+              ehEtapaTeste={coluna.ehEtapaTeste ?? false}
               onVisualizarTarefa={onVisualizarTarefa}
               exibicaoNomeCliente={exibicaoNomeCliente}
               selecionadas={selecionadas}
@@ -263,6 +264,7 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
                 tarefa={tarefaArrastando}
                 podeMover={false}
                 nomeCliente={nomeClienteDaTarefa(tarefaArrastando, exibicaoNomeCliente)}
+                ehEtapaTeste={etapas.find((e) => e.id === tarefaArrastando.etapaId)?.ehEtapaTeste ?? false}
               />
               {pacoteArrastando.length > 1 && (
                 <span className="absolute -top-2 -right-2 rounded-full bg-brand-blue px-2 py-0.5 text-xs font-semibold text-white shadow">
