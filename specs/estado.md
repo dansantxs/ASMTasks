@@ -4,7 +4,7 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Cadastro de clientes lento (#65), branch `perf/65-cadastro-de-clientes`.
+- "Elaborado por" no Kanban (#71), branch `feat/71-elaborado-por`.
 
 ## Marco atual
 
@@ -44,3 +44,5 @@ A juntar na 1.15.0:
   fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).
 - Cadastro de Clientes: a tela abre e pesquisa rápido mesmo com milhares de clientes. A lista mostra 30 por página, e
   a busca procura em todos, sem diferenciar acentos (#65).
+- Kanban: o detalhe da tarefa mostra quem a elaborou, e, na etapa de teste, o cartão também, com o responsável como
+  "Testando:" (#71).

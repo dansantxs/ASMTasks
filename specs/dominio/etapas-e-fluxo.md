@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-30, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
+- **Última revisão:** 2026-12-30, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39), ETP-21 (#71) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
   ETP-04, ETP-07, ETP-15 e ETP-17), versão 1.15.0
 
 ## Propósito
@@ -143,6 +143,12 @@ o trabalho". Detalhes e exemplos em
   já tiver outra em andamento: o sistema pede que ele pause a outra antes.
 - **ETP-12. Pausar.** Só é possível pausar uma tarefa em andamento, e só o responsável ou um
   administrador pode fazê-lo.
+- **ETP-21. Elaborado por.** O detalhe da tarefa no Kanban mostra "Elaborado por" quando ela já passou pela
+  elaboração: é o responsável pela última passagem por ela, o mesmo que a Comissão credita (COM-10). Se mais de
+  uma pessoa elaborou, vale a última. Não aparece na tarefa que nunca passou pela elaboração (o crédito de COM-11 é
+  da Comissão, e não quer dizer que a pessoa elaborou), nem enquanto ela está na elaboração, quando quem elabora é o
+  responsável. Na etapa de teste, o cartão também mostra "Elaborado por", e o responsável aparece como "Testando:".
+  *Por quê:* quem testa lia o nome de quem lançou como o de quem fez. *Origem: #71.*
 
 ### Projeto
 
@@ -221,6 +227,9 @@ o trabalho". Detalhes e exemplos em
   `kanban/page.js handleTrocarVarias` chama `moverEmSequencia` (`utils/moverVarias.js`) com
   `trocarColaboradorTarefa` (`PUT api/projetos/tarefas/{id}/colaborador`, `ProjetosController.TrocarColaborador`,
   ETP-17) por tarefa, sem endpoint de lote (convenção "Ação em lote", `specs/convencoes/codigo.md`)
+- Elaborado por (ETP-21): `MontagemDeItens.QuemElaborou`, com os eventos de `ProjetosDAO.ObterEventosDasPassagensAsync`,
+  em `GET api/projetos/kanban` (`elaboradoPorId`, `elaboradoPorNome`); na tela, `kanban/components/CartaoTarefa.js`,
+  `DialogoVisualizarTarefa.js` e `kanban/utils/textoDoResponsavel.js`. Testes: `Backend/API.Testes/QuemElaborouTestes.cs`
 - Cadastro de etapas: `Backend/API/Models/Etapa.cs`, `EtapasController`
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
 - Casos de teste: `Testes/casos/kanban/` (um por cenário do M01 e do M02; os filtros do quadro,
