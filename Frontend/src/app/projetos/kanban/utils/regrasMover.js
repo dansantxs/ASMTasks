@@ -87,7 +87,10 @@ export function responsavelSugerido(tarefa, etapaDestino, colaboradores) {
 
   const atualId = tarefa?.colaboradorResponsavelId ?? null;
   const atual = atualId != null ? colaboradores.find((col) => col.id === atualId) : null;
-  return atual ? sugerir(atual) : { colaboradorId: atualId, mostrarTodosSetores: false };
+  if (atual) return sugerir(atual);
+  // `colaboradores` são os ativos: quem não está entre eles ficou inativo, e a tarefa vai sem responsável, como o
+  // seletor mostra (issue #89). Lista vazia é cadastro não carregado: aí não se tira o responsável de ninguém.
+  return { colaboradorId: colaboradores.length === 0 ? atualId : null, mostrarTodosSetores: false };
 }
 
 // Valor do seletor que aplica a sugestão de ETP-06 tarefa por tarefa, quando ela não é a mesma
