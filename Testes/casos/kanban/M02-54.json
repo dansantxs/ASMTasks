@@ -1,6 +1,5 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "O P não tem colaborador nem etapa conferidos (decisão P2; issue #42).",
   "cenario": "M02-54",
   "regras": [
     "ETP-19",
@@ -43,6 +42,8 @@
       "t1": [
         {
           "tipo": "P",
+          "colaborador": "ana",
+          "etapa": "elaboracao",
           "observacao": "Troca de colaborador"
         },
         {

@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-30, ETP-06 (#50, #89) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
+- **Última revisão:** 2026-12-30, ETP-06 (#50, #89), ETP-17 (#42) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
   ETP-04, ETP-07, ETP-15 e ETP-17), versão 1.15.0
 
 ## Propósito
@@ -86,7 +86,8 @@ o trabalho". Detalhes e exemplos em
 - **ETP-17. Trocar o responsável sem mover.** Fora do diálogo de mover, a troca de responsável
   segue a mesma permissão de ETP-03 (com responsável, só ele ou um administrador). Trocar para o
   mesmo responsável não grava nada. Com o cronômetro aberto, a troca o fecha e grava um `P` com a
-  observação "Troca de colaborador" antes do `A` com o novo responsável. *Registrada no M01, a
+  observação "Troca de colaborador", o responsável de antes e a etapa (como em ETP-05, *acréscimo: #42*),
+  antes do `A` com o novo responsável. *Registrada no M01, a
   partir do código, para poder ser testada; não muda o comportamento.* A troca segue também ETP-04 e
   ETP-07. *Acréscimo: M03 (#41, #43).*
 - **ETP-08. Responsáveis por setor.** Nas outras etapas, o seletor mostra os colaboradores do
@@ -166,13 +167,12 @@ o trabalho". Detalhes e exemplos em
 
 ## Perguntas em aberto
 
-- **`P` da troca de responsável (ETP-17).** Sai sem colaborador e sem etapa, enquanto o `P` da
-  troca pelo diálogo de mover (ETP-05) sai com o responsável de antes e a etapa. Decisão P3 do M01; correção na issue #42.
+- Nenhuma.
 
 ## Divergências conhecidas do código
 
 - Nenhuma no código. Nos dados, o `I` e o `P` gravados antes da 1.15.0 têm quem clicou, e não o responsável (#48);
-  não foram corrigidos.
+  não foram corrigidos. O `P` da troca de responsável dessa época está sem colaborador e sem etapa (#42).
 
 ## Onde está no código
 
