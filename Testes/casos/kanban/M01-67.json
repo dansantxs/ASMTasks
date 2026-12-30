@@ -1,6 +1,5 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "O colaborador e a etapa do P não são conferidos: hoje saem vazios, diferente do P do diálogo de mover (decisão P3, issue #42).",
   "cenario": "M01-67",
   "regras": [
     "ETP-17"
@@ -32,6 +31,8 @@
     "historico": [
       {
         "tipo": "P",
+        "colaborador": "ana",
+        "etapa": "elaboracao",
         "observacao": "Troca de colaborador"
       },
       {

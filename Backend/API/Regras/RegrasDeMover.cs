@@ -118,10 +118,10 @@ namespace API.Regras
             if (pedido.TarefaNaEtapaDeTeste && !PodeFicarNoTeste(pedido.ResponsavelId, pedido.Escolhido))
                 return RecusarTroca(MotivoDaRecusa.EscolhaInvalida, TesteSoComSuporte);
 
-            // ETP-17: o 'P' da troca sai sem colaborador e sem etapa, diferente do de ETP-05 (issue #42).
+            // ETP-17: o 'P' leva o responsável de antes e a etapa, como o de ETP-05 (issue #42).
             var eventos = new List<EventoDeMover>();
             if (tarefa.CronometroAberto)
-                eventos.Add(new EventoDeMover('P', Observacao: TrocaDeColaborador));
+                eventos.Add(new EventoDeMover('P', tarefa.ResponsavelId, tarefa.EtapaId, TrocaDeColaborador));
             eventos.Add(new EventoDeMover('A', pedido.ResponsavelId));
             return new DecisaoDeTrocar(null, eventos);
         }
