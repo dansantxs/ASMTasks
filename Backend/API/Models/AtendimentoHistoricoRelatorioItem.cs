@@ -17,5 +17,8 @@ namespace API.Models
         public DateTime DataHoraAcao { get; set; }
         public string? Observacao { get; set; }
         public char AtendimentoStatusAtual { get; set; }
+
+        /// <summary>O atendimento foi concluído de novo depois deste evento, mesmo que fora do período pedido (COM-04).</summary>
+        public bool HaConclusaoPosterior { get; set; }
     }
 }

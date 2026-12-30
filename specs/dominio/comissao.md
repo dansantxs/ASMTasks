@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `COM`
 - **Tela:** Relatórios › Comissão
-- **Última revisão:** 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
+- **Última revisão:** 2026-12-30, COM-04 (#59, #73); antes, 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
 - **Origem:** `RelOrcaTempoDesenv.frm` do sistema antigo (SisAlwaysNFe), reformulado na 1.9.0;
   crédito por teste na 1.12.0.
 
@@ -49,7 +49,10 @@ O relatório não calcula valores, só conta itens por colaborador.
   Vale também quando a etapa final ficou sem responsável.
 - **COM-04. Atendimento concluído.** Um atendimento entra quando tem um evento de conclusão
   (marcado como Realizado) no período **e** continua Realizado hoje. Se foi reaberto depois, não
-  entra. Se foi concluído mais de uma vez no período, conta uma vez só.
+  entra. Se foi concluído mais de uma vez, conta uma vez só, no mês da **última** conclusão, com o crédito de quem a
+  fez (COM-12): reaberto e concluído de novo em outro mês, sai do mês antigo, mesmo que ele já esteja fechado. O
+  Histórico de Atendimentos, na visão Agrupada, segue a mesma regra; a Detalhada mostra todos os eventos. *Por quê:*
+  o mesmo atendimento não pode dar comissão duas vezes. *Acréscimo: #59 e #73.*
 - **COM-05. Item sem crédito fica de fora.** O item em que ninguém pode ser creditado (nenhuma
   passagem com responsável, ou, no tipo "Aprovação", nenhuma passagem pela etapa de teste) não
   aparece. *Por quê:* o relatório é de comissão, e é falha de cadastro da tarefa, não do relatório.
@@ -161,11 +164,6 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
     os atribuídos por `ColaboradorId`. O "primeiro atribuído" é o de menor id.
   - Cenário afetado: M01-38, tirado do M01 por decisão do Daniel (23/12). Tratado na issue #58.
     Nada foi mudado na regra nem no código.
-- **Atendimento reaberto e concluído em outro mês (COM-04, COM-12), achado no M01f.** Um
-  atendimento concluído em novembro, reaberto e concluído de novo em dezembro entra no relatório de
-  novembro (o evento de novembro continua Realizado) com quem concluiu e a data atuais, os de
-  dezembro, e conta nos dois meses. A regra não diz qual conclusão vale em cada mês. Issue #59;
-  nada foi mudado na regra nem no código.
 
 ## Onde está no código
 

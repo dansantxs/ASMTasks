@@ -21,8 +21,8 @@ namespace API.Regras
                 new DadosDoRelatorio(eventos, [], [], [], etapas, usarNomeFantasia)));
 
         /// <summary>
-        /// Um item por atendimento com conclusão entre os eventos e ainda Realizado; os outros só aparecem na visão
-        /// Detalhada (M01-104). <paramref name="eventos"/>: os dos filtros da tela, do mais recente para o mais antigo.
+        /// Um item por atendimento com a última conclusão entre os eventos e ainda Realizado, como na Comissão (COM-04);
+        /// os outros só aparecem na visão Detalhada (M01-104). <paramref name="eventos"/>: os dos filtros da tela, do mais recente para o mais antigo.
         /// <paramref name="atendimentos"/>: ao menos os das conclusões.
         /// </summary>
         public static List<ItemDoRelatorioResponse> DosAtendimentos(IEnumerable<AtendimentoHistoricoRelatorioItem> eventos,

@@ -1,0 +1,90 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O mesmo atendimento do M01-115, no mês da última conclusão.",
+  "cenario": "M01-116",
+  "regras": [
+    "COM-04",
+    "COM-12"
+  ],
+  "descricao": "o atendimento concluído em novembro e de novo em dezembro entra em dezembro, com o crédito de quem o concluiu por último",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "status": "R",
+        "concluidoPor": "caio",
+        "dataHoraConclusao": "2026-12-05T15:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "R",
+            "colaborador": "bia",
+            "dataHora": "2026-12-02T09:00:00"
+          },
+          {
+            "tipo": "C",
+            "colaborador": "caio",
+            "dataHora": "2026-12-05T15:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-12-01",
+      "fim": "2026-12-31"
+    }
+  },
+  "entao": {
+    "servidor": {
+      "atendimentos": {
+        "a1": {
+          "conclusoes": [
+            "2026-12-05T15:00:00"
+          ]
+        }
+      }
+    },
+    "entram": [
+      "a1"
+    ],
+    "secoes": [
+      {
+        "colaborador": "caio",
+        "itens": [
+          "a1"
+        ]
+      }
+    ],
+    "itens": {
+      "a1": {
+        "tipo": "atendimento",
+        "desenvolvedor": "caio",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-10T09:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Atendimento Concluído",
+            "colaborador": "caio",
+            "data": "2026-12-05T15:00:00",
+            "observacao": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -107,7 +107,7 @@ namespace API.Testes
                 itens.Select(i => $"{i!["tipo"]} {i["id"]}"));
         }
 
-        [Fact(DisplayName = "COM-04 · M03-01 · só a conclusão do período traz o atendimento, com os dados atuais do cadastro")]
+        [Fact(DisplayName = "COM-04 · M03-01 · só a última conclusão traz o atendimento, no mês dela, com os dados atuais do cadastro")]
         public async Task AtendimentosDasConclusoes()
         {
             var cadastro = await MontarAsync(JsonNode.Parse("""
@@ -121,7 +121,11 @@ namespace API.Testes
                       "dataHoraConclusao": "2026-10-10T10:00:00", "historico": [{ "tipo": "C", "colaborador": "bia", "dataHora": "2026-10-10T10:00:00" }] } } }
                 """)!.AsObject());
 
-            var relatorio = await LerAsync(cadastro, "dataInicio=2026-11-01T00:00:00&dataFim=2026-11-30T23:59:59");
+            // Concluído de novo em dezembro, sai de novembro (#59).
+            var novembro = await LerAsync(cadastro, "dataInicio=2026-11-01T00:00:00&dataFim=2026-11-30T23:59:59");
+            Assert.Empty(novembro["secoes"]!.AsArray());
+
+            var relatorio = await LerAsync(cadastro, "dataInicio=2026-12-01T00:00:00&dataFim=2026-12-31T23:59:59");
 
             var secao = Assert.Single(relatorio["secoes"]!.AsArray())!;
             Assert.Equal(cadastro.Colaborador("caio").Id, secao["colaboradorId"]!.GetValue<int>());

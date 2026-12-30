@@ -4,7 +4,7 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- "Elaborado por" no Kanban (#71), branch `feat/71-elaborado-por`.
+- Atendimento reaberto e concluído em outro mês (#59 e #73), branch `fix/59-73-atendimento-reaberto`.
 
 ## Marco atual
 
@@ -46,3 +46,5 @@ A juntar na 1.15.0:
   a busca procura em todos, sem diferenciar acentos (#65).
 - Kanban: o detalhe da tarefa mostra quem a elaborou, e, na etapa de teste, o cartão também, com o responsável como
   "Testando:" (#71).
+- Comissão e Histórico de Atendimentos: o atendimento reaberto e concluído de novo em outro mês conta só no mês da
+  última conclusão. Antes entrava nos dois, e o mês antigo creditava quem fez a conclusão nova (#59, #73).

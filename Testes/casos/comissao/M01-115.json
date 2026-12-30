@@ -1,0 +1,60 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O servidor lê a conclusão de novembro, com o status de hoje, 'R'; quem tira o atendimento é a conclusão posterior (COM-04).",
+  "cenario": "M01-115",
+  "regras": [
+    "COM-04",
+    "COM-12"
+  ],
+  "descricao": "o atendimento concluído em novembro e de novo em dezembro não entra em novembro",
+  "dado": {
+    "atendimentos": {
+      "a1": {
+        "colaboradores": [
+          "bia"
+        ],
+        "inicio": "2026-11-10T09:00:00",
+        "fim": "2026-11-10T10:00:00",
+        "status": "R",
+        "concluidoPor": "caio",
+        "dataHoraConclusao": "2026-12-05T15:00:00",
+        "historico": [
+          {
+            "tipo": "C",
+            "colaborador": "bia",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "R",
+            "colaborador": "bia",
+            "dataHora": "2026-12-02T09:00:00"
+          },
+          {
+            "tipo": "C",
+            "colaborador": "caio",
+            "dataHora": "2026-12-05T15:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "servidor": {
+      "atendimentos": {
+        "a1": {
+          "conclusoes": [
+            "2026-11-10T10:00:00"
+          ]
+        }
+      }
+    },
+    "entram": []
+  }
+}
