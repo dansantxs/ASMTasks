@@ -4,7 +4,8 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Diálogo de mover com o responsável inativo (#89), branch `fix/89-responsavel-inativo`.
+- Semana da agenda (#55), pausa da troca de responsável (#42) e aviso do diálogo de mover (#32), branch
+  `fix/32-42-55-agenda-e-kanban`.
 
 ## Marco atual
 
@@ -48,3 +49,7 @@ A juntar na 1.15.0:
   aparecia "Sem responsável", mas a tarefa seguia com ela (#50).
 - Kanban: ao mover uma tarefa cujo responsável está inativo, ela vai sem responsável, como o diálogo mostra; antes
   seguia com a pessoa inativa. O crédito dela na Comissão não muda (#89).
+- Kanban: a pausa gravada ao trocar o responsável mostra quem estava com a tarefa e a etapa. Vale para os registros
+  novos (#42).
+- Kanban: o diálogo de mover não mostra mais o aviso "Etapa de teste: só colaboradores do setor Suporte." (#32).
+- Agenda de Atendimentos: o atendimento marcado entre 0h e 3h de segunda aparece na semana certa (#55).
