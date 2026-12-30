@@ -4,7 +4,7 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Busca de cliente pelos dois nomes (#39), branch `fix/39-busca-de-cliente`.
+- Cadastro de clientes lento (#65), branch `perf/65-cadastro-de-clientes`.
 
 ## Marco atual
 
@@ -42,3 +42,5 @@ A juntar na 1.15.0:
 
 - Busca de cliente: nas combos, no filtro do Kanban e na lupa, o cliente é achado pela razão social e pelo nome
   fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).
+- Cadastro de Clientes: a tela abre e pesquisa rápido mesmo com milhares de clientes. A lista mostra 30 por página, e
+  a busca procura em todos, sem diferenciar acentos (#65).
