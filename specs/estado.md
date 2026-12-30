@@ -4,7 +4,7 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Atendimento reaberto e concluído em outro mês (#59 e #73), branch `fix/59-73-atendimento-reaberto`.
+- Regra COM-12 e datas dos Históricos (#58 e #56), branch `chore/58-56-regra-e-datas`; nada muda para quem usa.
 
 ## Marco atual
 
