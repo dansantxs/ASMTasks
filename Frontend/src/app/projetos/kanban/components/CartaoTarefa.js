@@ -3,13 +3,14 @@
 import { memo } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, User, Folder, Building2, Eye, Paperclip, CalendarDays } from 'lucide-react';
+import { GripVertical, User, PencilLine, Folder, Building2, Eye, Paperclip, CalendarDays } from 'lucide-react';
 import { cn } from '../../../../components/ui/form/utils';
+import { textoDoResponsavel } from '../utils/textoDoResponsavel';
 
 const formatarLancamento = (valor) =>
   new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(valor));
 
-function CartaoTarefa({ tarefa, podeMover, onVisualizar, nomeCliente, selecionada = false, onAlternarSelecao }) {
+function CartaoTarefa({ tarefa, podeMover, onVisualizar, nomeCliente, ehEtapaTeste = false, selecionada = false, onAlternarSelecao }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `tarefa-${tarefa.id}`,
     data: { type: 'tarefa', tarefa },
@@ -121,11 +122,18 @@ function CartaoTarefa({ tarefa, podeMover, onVisualizar, nomeCliente, selecionad
               Lançada em {formatarLancamento(tarefa.dataCadastro)}
             </p>
           )}
-          <div className="mt-2 flex items-center justify-between gap-1">
+          {/* ETP-21: no teste, o responsável é quem testa; sem esta linha ele era lido como quem fez. */}
+          {ehEtapaTeste && tarefa.elaboradoPorNome && (
+            <p className="mt-2 text-xs text-gray-500 flex items-center gap-1" title={`Elaborado por ${tarefa.elaboradoPorNome}`}>
+              <PencilLine className="h-3 w-3 text-gray-400 flex-shrink-0" />
+              <span className="truncate">Elaborado por {tarefa.elaboradoPorNome}</span>
+            </p>
+          )}
+          <div className={cn('flex items-center justify-between gap-1', ehEtapaTeste && tarefa.elaboradoPorNome ? 'mt-1' : 'mt-2')}>
             <div className="flex items-center gap-1 min-w-0">
               <User className="h-3 w-3 text-gray-400 flex-shrink-0" />
               <span className="text-xs text-gray-500 truncate">
-                {tarefa.colaboradorResponsavelNome ?? 'Sem responsável'}
+                {textoDoResponsavel(tarefa, ehEtapaTeste)}
               </span>
             </div>
             {tarefa.quantidadeAnexos > 0 && (
