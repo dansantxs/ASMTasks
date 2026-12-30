@@ -4,8 +4,7 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Responsável da tarefa: início e pausa em nome dele (#48) e seletor do diálogo de mover (#50), branch
-  `fix/48-50-responsavel-da-tarefa`.
+- Diálogo de mover com o responsável inativo (#89), branch `fix/89-responsavel-inativo`.
 
 ## Marco atual
 
@@ -47,3 +46,5 @@ A juntar na 1.15.0:
   administrador. Vale para os registros novos (#48).
 - Kanban: ao mover uma tarefa cujo responsável é de outro setor, o diálogo mostra essa pessoa selecionada; antes
   aparecia "Sem responsável", mas a tarefa seguia com ela (#50).
+- Kanban: ao mover uma tarefa cujo responsável está inativo, ela vai sem responsável, como o diálogo mostra; antes
+  seguia com a pessoa inativa. O crédito dela na Comissão não muda (#89).

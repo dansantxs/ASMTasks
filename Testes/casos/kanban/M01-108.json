@@ -1,0 +1,54 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Issue #89: o seletor mostrava 'Sem responsável' e enviava Ana.",
+  "cenario": "M01-108",
+  "regras": [
+    "ETP-06"
+  ],
+  "descricao": "Tarefa com Ana, que ficou inativa, vai ao Concluído sem responsável sugerido",
+  "dado": {
+    "colaboradores": {
+      "ana": {
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "concluido"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": null
+    },
+    "seletor": {
+      "responsavel": null,
+      "manterSugeridoDeCadaTarefa": false,
+      "mostrarTodosSetores": false,
+      "rotulo": "Sem responsável"
+    },
+    "opcoes": [
+      "caio"
+    ]
+  }
+}

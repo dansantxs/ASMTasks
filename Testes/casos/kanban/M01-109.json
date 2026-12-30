@@ -1,0 +1,64 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Issue #89, ao mover várias: a sugestão de cada tarefa é o que vai no pedido dela.",
+  "cenario": "M01-109",
+  "regras": [
+    "ETP-06",
+    "ETP-16"
+  ],
+  "descricao": "Ao mover duas tarefas, a de Ana, inativa, é sugerida sem responsável e a de Caio continua com ele",
+  "dado": {
+    "colaboradores": {
+      "ana": {
+        "ativo": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "analise",
+        "responsavel": "caio",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1",
+      "t2"
+    ],
+    "para": "concluido"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "ana",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        },
+        "t2": {
+          "etapa": "analise",
+          "responsavel": "caio",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": null,
+      "t2": "caio"
+    },
+    "seletor": {
+      "responsavel": null,
+      "manterSugeridoDeCadaTarefa": true,
+      "mostrarTodosSetores": false
+    }
+  }
+}
