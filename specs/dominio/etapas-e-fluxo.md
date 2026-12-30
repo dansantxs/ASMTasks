@@ -2,7 +2,8 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-25, marco M03 (acréscimos em ETP-04, ETP-07, ETP-15 e ETP-17; versão a definir)
+- **Última revisão:** 2026-12-30, ETP-06 (#50) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
+  ETP-04, ETP-07, ETP-15 e ETP-17), versão 1.15.0
 
 ## Propósito
 
@@ -75,7 +76,8 @@ o trabalho". Detalhes e exemplos em
   - **elaboração:** quem desenvolveu na última passagem por ela; se essa pessoa for de outro
     setor, a lista abre mostrando todos os setores para ela aparecer selecionada;
   - **Atendimento:** ninguém (ETP-04);
-  - **demais etapas:** o responsável atual.
+  - **demais etapas:** o responsável atual; se for de outro setor, a lista também abre mostrando todos os
+    setores. *Acréscimo: #50.*
 - **ETP-07. Teste só com o Suporte.** Na etapa de teste, o seletor de responsável oferece apenas
   os colaboradores do setor Suporte. Sem ninguém ativo no setor, o diálogo avisa.
   O servidor recusa, ao mover para a etapa de teste e ao trocar o responsável nela, quem não é colaborador
@@ -169,9 +171,8 @@ o trabalho". Detalhes e exemplos em
 
 ## Divergências conhecidas do código
 
-- **Colaborador do `I` e do `P`.** O código (`ProjetosController.IniciarTarefa` e `PausarTarefa`)
-  grava quem está logado, e não o responsável. Daniel decidiu em 23/12 que vale o responsável
-  (tabela acima); correção na issue #48.
+- Nenhuma no código. Nos dados, o `I` e o `P` gravados antes da 1.15.0 têm quem clicou, e não o responsável (#48);
+  não foram corrigidos.
 
 ## Onde está no código
 
