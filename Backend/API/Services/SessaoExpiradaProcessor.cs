@@ -46,7 +46,7 @@ namespace API.Services
                 foreach (var tarefaId in tarefasEmAndamento)
                 {
                     var pausada = await _projetosDAO.PausarTarefaAsync(
-                        _dbContext, tarefaId, usuario.ColaboradorId, DateTime.Now, ObservacaoPausaAutomatica);
+                        _dbContext, tarefaId, DateTime.Now, ObservacaoPausaAutomatica);
 
                     if (pausada)
                     {

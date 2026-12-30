@@ -492,7 +492,7 @@ namespace API.DB.DAOs
             await cmd.ExecuteNonQueryAsync();
         }
 
-        public async Task<bool> IniciarTarefaAsync(DBContext dbContext, int tarefaId, int colaboradorId, DateTime dataHoraInicio)
+        public async Task<bool> IniciarTarefaAsync(DBContext dbContext, int tarefaId, DateTime dataHoraInicio)
         {
             await using var con = await dbContext.GetConnectionAsync();
             await using var transaction = (SqlTransaction)await con.BeginTransactionAsync();
@@ -535,21 +535,20 @@ namespace API.DB.DAOs
                     }
                 }
 
+                // O evento é do responsável da tarefa, e não de quem clicou (issue #48).
                 await using (var histCmd = con.CreateCommand())
                 {
                     histCmd.Transaction = transaction;
                     histCmd.CommandText = @"
                         INSERT INTO ProjetoTarefaHistorico
                         (TarefaId, Tipo, ColaboradorId, ColaboradorNome, EtapaId, EtapaNome, DataHoraAcao)
-                        VALUES
-                        (@TarefaId, 'I', @ColaboradorId,
-                         (SELECT Nome FROM Colaborador WHERE Id = @ColaboradorId),
-                         (SELECT pt.EtapaId FROM ProjetoTarefa pt WHERE pt.Id = @TarefaId),
-                         (SELECT e.Nome FROM ProjetoTarefa pt LEFT JOIN Etapa e ON pt.EtapaId = e.Id WHERE pt.Id = @TarefaId),
-                         @DataHoraAcao);
+                        SELECT pt.Id, 'I', pt.ColaboradorResponsavelId, c.Nome, pt.EtapaId, e.Nome, @DataHoraAcao
+                        FROM ProjetoTarefa pt
+                        LEFT JOIN Colaborador c ON c.Id = pt.ColaboradorResponsavelId
+                        LEFT JOIN Etapa e ON e.Id = pt.EtapaId
+                        WHERE pt.Id = @TarefaId;
                     ";
                     histCmd.Parameters.AddWithValue("@TarefaId", tarefaId);
-                    histCmd.Parameters.AddWithValue("@ColaboradorId", colaboradorId);
                     histCmd.Parameters.AddWithValue("@DataHoraAcao", dataHoraInicio);
 
                     await histCmd.ExecuteNonQueryAsync();
@@ -565,7 +564,7 @@ namespace API.DB.DAOs
             }
         }
 
-        public async Task<bool> PausarTarefaAsync(DBContext dbContext, int tarefaId, int colaboradorId, DateTime dataHoraPausa, string? observacao = null)
+        public async Task<bool> PausarTarefaAsync(DBContext dbContext, int tarefaId, DateTime dataHoraPausa, string? observacao = null)
         {
             await using var con = await dbContext.GetConnectionAsync();
             await using var transaction = (SqlTransaction)await con.BeginTransactionAsync();
@@ -589,21 +588,20 @@ namespace API.DB.DAOs
                     }
                 }
 
+                // O evento é do responsável da tarefa, e não de quem clicou (issue #48).
                 await using (var histCmd = con.CreateCommand())
                 {
                     histCmd.Transaction = transaction;
                     histCmd.CommandText = @"
                         INSERT INTO ProjetoTarefaHistorico
                         (TarefaId, Tipo, ColaboradorId, ColaboradorNome, EtapaId, EtapaNome, Observacao, DataHoraAcao)
-                        VALUES
-                        (@TarefaId, 'P', @ColaboradorId,
-                         (SELECT Nome FROM Colaborador WHERE Id = @ColaboradorId),
-                         (SELECT pt.EtapaId FROM ProjetoTarefa pt WHERE pt.Id = @TarefaId),
-                         (SELECT e.Nome FROM ProjetoTarefa pt LEFT JOIN Etapa e ON pt.EtapaId = e.Id WHERE pt.Id = @TarefaId),
-                         @Observacao, @DataHoraAcao);
+                        SELECT pt.Id, 'P', pt.ColaboradorResponsavelId, c.Nome, pt.EtapaId, e.Nome, @Observacao, @DataHoraAcao
+                        FROM ProjetoTarefa pt
+                        LEFT JOIN Colaborador c ON c.Id = pt.ColaboradorResponsavelId
+                        LEFT JOIN Etapa e ON e.Id = pt.EtapaId
+                        WHERE pt.Id = @TarefaId;
                     ";
                     histCmd.Parameters.AddWithValue("@TarefaId", tarefaId);
-                    histCmd.Parameters.AddWithValue("@ColaboradorId", colaboradorId);
                     histCmd.Parameters.AddWithValue("@Observacao", (object?)observacao ?? DBNull.Value);
                     histCmd.Parameters.AddWithValue("@DataHoraAcao", dataHoraPausa);
 

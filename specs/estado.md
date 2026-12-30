@@ -4,8 +4,8 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Correções dos Históricos: filtro "Agendamento" (#83) e aviso quando a busca falha (#84), branch
-  `fix/83-84-historicos`.
+- Responsável da tarefa: início e pausa em nome dele (#48) e seletor do diálogo de mover (#50), branch
+  `fix/48-50-responsavel-da-tarefa`.
 
 ## Marco atual
 
@@ -43,3 +43,7 @@ A juntar na 1.15.0:
 - Histórico de Atendimentos: o filtro Ação = "Agendamento" volta a mostrar os agendamentos, na visão Detalhada (#83).
 - Histórico de Tarefas e Histórico de Atendimentos: quando a busca falha, a tela avisa o motivo, em vez de mostrar a
   lista vazia, e não deixa exportar (#84).
+- Kanban: quando um administrador inicia ou pausa a tarefa de alguém, o histórico mostra o responsável, e não o
+  administrador. Vale para os registros novos (#48).
+- Kanban: ao mover uma tarefa cujo responsável é de outro setor, o diálogo mostra essa pessoa selecionada; antes
+  aparecia "Sem responsável", mas a tarefa seguia com ela (#50).

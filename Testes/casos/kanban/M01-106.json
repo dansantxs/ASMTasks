@@ -1,0 +1,37 @@
+{
+  "$schema": "../caso.schema.json",
+  "cenario": "M01-106",
+  "regras": [
+    "ETP-12"
+  ],
+  "descricao": "Adm pausa a tarefa de Ana em andamento e grava um P em nome de Ana",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "cronometroAberto": true
+      }
+    }
+  },
+  "quando": {
+    "acao": "pausar",
+    "por": "adm",
+    "tarefa": "t1"
+  },
+  "entao": {
+    "erro": null,
+    "tarefa": {
+      "cronometroAberto": false,
+      "responsavel": "ana"
+    },
+    "historico": [
+      {
+        "tipo": "P",
+        "colaborador": "ana",
+        "etapa": "elaboracao"
+      }
+    ]
+  }
+}

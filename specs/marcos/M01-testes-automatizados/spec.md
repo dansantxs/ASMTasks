@@ -174,6 +174,7 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-83 | Três tarefas movidas juntas, e o servidor recusa a segunda | A movimentação termina | A primeira e a terceira são movidas, e o aviso final diz que a segunda ficou (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-83.json` |
 | M01-84 | Duas tarefas com sugestões de responsável diferentes para a etapa de destino | O diálogo de mover várias abre | O seletor vem em "Manter o sugerido de cada tarefa" (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-84.json` |
 | M01-105 | Adm marca três tarefas: duas na Análise e uma já na Elaboração | Arrasta as três para a Elaboração | O diálogo traz só as duas da Análise; a que já estava na Elaboração não aparece, nem riscada, e não é enviada (ETP-16). Entregue no M01e. | `backend + frontend · Testes/casos/kanban/M01-105.json` |
+| M01-107 | Tarefa do Desenvolvimento, na Análise, com Beto, do Suporte | O diálogo de mover para o Concluído abre | Beto, o responsável atual, vem selecionado e a lista abre mostrando todos os setores (ETP-06, ETP-08). Acrescentado depois do marco, pela #50. | `backend + frontend · Testes/casos/kanban/M01-107.json` |
 
 **Situação da tarefa (M01c)**
 
@@ -189,11 +190,12 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-92 | Tarefa na Análise sem responsável | Adm tenta iniciá-la | O início é recusado com "Não é possível iniciar uma tarefa sem responsável." (ETP-11) | `backend · Testes/casos/kanban/M01-92.json` |
 | M01-93 | Tarefa de Ana já em andamento | Ana tenta iniciá-la de novo | O início é recusado com "Esta tarefa já foi iniciada." (ETP-11) | `backend · Testes/casos/kanban/M01-93.json` |
 | M01-94 | Tarefa na Análise com Ana | Caio, que não é administrador, tenta iniciá-la | O início é recusado com "Apenas o responsável ou um administrador pode iniciar esta tarefa." e nada é gravado (ETP-11) | `backend · Testes/casos/kanban/M01-94.json` |
-| M01-95 | Tarefa na Análise com Ana, sem outra tarefa de Ana em andamento | Adm a inicia | O cronômetro abre e o histórico ganha um `I` com a etapa Análise (ETP-11) | `backend · Testes/casos/kanban/M01-95.json` |
+| M01-95 | Tarefa na Análise com Ana, sem outra tarefa de Ana em andamento | Adm a inicia | O cronômetro abre e o histórico ganha um `I` com a etapa Análise, em nome de Ana, a responsável (ETP-11, #48) | `backend · Testes/casos/kanban/M01-95.json` |
 | M01-96 | Ana com a tarefa X em andamento | Ana tenta iniciar a tarefa Y, também dela | O início é recusado com "O responsável já possui outra tarefa em andamento. Pause-a antes de iniciar esta." e X continua em andamento (ETP-14) | `backend · Testes/casos/kanban/M01-96.json` |
 | M01-97 | Tarefa de Ana que não está em andamento | Ana tenta pausá-la | A pausa é recusada com "Esta tarefa não está em andamento." (ETP-12) | `backend · Testes/casos/kanban/M01-97.json` |
 | M01-98 | Tarefa de Ana em andamento | Caio, que não é administrador, tenta pausá-la | A pausa é recusada com "Apenas o responsável ou um administrador pode pausar esta tarefa.", e a tarefa continua em andamento (ETP-12) | `backend · Testes/casos/kanban/M01-98.json` |
 | M01-99 | Tarefa de Ana em andamento | Ana a pausa | O cronômetro fecha e o histórico ganha um `P` (ETP-12) | `backend · Testes/casos/kanban/M01-99.json` |
+| M01-106 | Tarefa de Ana em andamento | Adm a pausa | O cronômetro fecha e o histórico ganha um `P` em nome de Ana, a responsável (ETP-12). Acrescentado depois do marco, pela #48. | `backend · Testes/casos/kanban/M01-106.json` |
 
 **Conclusão do projeto (M01b)**
 
