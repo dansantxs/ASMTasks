@@ -71,17 +71,23 @@ export function responsavelSugerido(tarefa, etapaDestino, colaboradores) {
     return { colaboradorId: suporte.some((col) => col.id === anterior) ? anterior : null, mostrarTodosSetores: false };
   }
 
-  // Voltando para a elaboração: quem desenvolveu na última passagem por ela. Se for de outro
-  // setor, a lista abre em "todos os setores" para a pessoa aparecer selecionada.
+  // ETP-08: quem é de outro setor só aparece na lista com "todos os setores". Sem isso, o seletor mostraria
+  // "Sem responsável" e enviaria a pessoa (issue #50).
+  const sugerir = (colaborador) => ({
+    colaboradorId: colaborador.id,
+    mostrarTodosSetores: !!tarefa?.setorId && colaborador.setorId !== tarefa.setorId,
+  });
+
+  // Voltando para a elaboração: quem desenvolveu na última passagem por ela.
   if (ehEtapaElaboracao(etapaDestino?.nome)) {
     const ultimoDev = tarefa?.ultimoResponsavelElaboracaoId ?? null;
     const dev = ultimoDev != null ? colaboradores.find((col) => col.id === ultimoDev) : null;
-    if (dev) {
-      return { colaboradorId: ultimoDev, mostrarTodosSetores: !!tarefa?.setorId && dev.setorId !== tarefa.setorId };
-    }
+    if (dev) return sugerir(dev);
   }
 
-  return { colaboradorId: tarefa?.colaboradorResponsavelId ?? null, mostrarTodosSetores: false };
+  const atualId = tarefa?.colaboradorResponsavelId ?? null;
+  const atual = atualId != null ? colaboradores.find((col) => col.id === atualId) : null;
+  return atual ? sugerir(atual) : { colaboradorId: atualId, mostrarTodosSetores: false };
 }
 
 // Valor do seletor que aplica a sugestão de ETP-06 tarefa por tarefa, quando ela não é a mesma

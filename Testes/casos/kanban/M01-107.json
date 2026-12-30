@@ -1,0 +1,54 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Issue #50: o seletor mostrava 'Sem responsável' e enviava Beto.",
+  "cenario": "M01-107",
+  "regras": [
+    "ETP-06",
+    "ETP-08"
+  ],
+  "descricao": "Tarefa do Desenvolvimento com Beto, do Suporte, vai ao Concluído com Beto selecionado e todos os setores na lista",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "analise",
+        "responsavel": "beto",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "concluido"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "analise",
+          "responsavel": "beto",
+          "setor": "desenvolvimento",
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": "beto"
+    },
+    "seletor": {
+      "responsavel": "beto",
+      "manterSugeridoDeCadaTarefa": false,
+      "mostrarTodosSetores": true
+    },
+    "opcoes": [
+      "ana",
+      "caio",
+      "adm",
+      "beto",
+      "bia"
+    ]
+  }
+}
