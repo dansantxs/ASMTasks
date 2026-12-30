@@ -1,5 +1,5 @@
 'use client';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from '../../../components/ui/base/button';
@@ -29,7 +29,8 @@ export default function ClientesPage() {
     queryFn: getClientes,
   });
 
-  const clientes = clientesApi.map(c => ({
+  // Memorizada: a lista refaz a ordem quando ela muda, e isso não pode acontecer a cada render (issue #65).
+  const clientes = useMemo(() => clientesApi.map(c => ({
     id: c.id.toString(),
     name: c.nome,
     nomeFantasia: c.nomeFantasia,
@@ -52,7 +53,7 @@ export default function ClientesPage() {
     matrizId: c.matrizId ?? null,
     nomeMatriz: c.nomeMatriz ?? null,
     nomeFantasiaMatriz: c.nomeFantasiaMatriz ?? null,
-  }));
+  })), [clientesApi]);
 
   const criar = useMutation({
     mutationFn: criarCliente,

@@ -1,58 +1,25 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '../../../../components/ui/base/button';
 import { Input } from '../../../../components/ui/form/input';
 import { Badge } from '../../../../components/ui/base/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../../components/ui/layout/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../../components/ui/layout/table';
+import { cn } from '../../../../components/ui/form/utils';
+import Paginacao from '../../../../components/Paginacao';
+import { clientesDaBusca, paginar, prepararClientes } from '../utils/listaDeClientes';
 import { Search, Edit, Trash2, Eye, RefreshCw } from 'lucide-react';
 
 const formatDate = (value) => (value ? new Date(value).toLocaleDateString('pt-BR') : '—');
-
-function resolverNomeExibicao(cliente, exibicao) {
-  if (exibicao === 'nomeFantasia' && cliente.nomeFantasia) return cliente.nomeFantasia;
-  return cliente.name;
-}
 
 function resolverNomeMatriz(cliente, exibicao) {
   if (exibicao === 'nomeFantasia' && cliente.nomeFantasiaMatriz) return cliente.nomeFantasiaMatriz;
   return cliente.nomeMatriz;
 }
 
-function ordenarClientes(lista, exibicao) {
-  return [...lista].sort((a, b) => {
-    const nomeA = resolverNomeExibicao(a, exibicao) ?? '';
-    const nomeB = resolverNomeExibicao(b, exibicao) ?? '';
-    return nomeA.localeCompare(nomeB, 'pt-BR', { sensitivity: 'base' });
-  });
-}
-
-export default function ListaClientes({
-  clientes,
-  aoEditar,
-  aoExcluir,
-  aoVisualizar,
-  aoReativar,
-  modoVisualizacao,
-  exibicaoNomeCliente = 'razaoSocial',
-}) {
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const filtered = clientes.filter((c) => {
-    const term = searchTerm.toLowerCase();
-    if (!term) return true;
-    return (
-      (c.name && c.name.toLowerCase().includes(term)) ||
-      (c.nomeFantasia && c.nomeFantasia.toLowerCase().includes(term)) ||
-      (c.documento && c.documento.toLowerCase().includes(term))
-    );
-  });
-
-  const ativos = ordenarClientes(filtered.filter((c) => c.active), exibicaoNomeCliente);
-  const inativos = ordenarClientes(filtered.filter((c) => !c.active), exibicaoNomeCliente);
-
-  const ClienteCard = ({ cliente }) => (
+function ClienteCard({ cliente, exibicaoNomeCliente, aoVisualizar, aoEditar, aoExcluir, aoReativar }) {
+  return (
     <Card className="hover:shadow-md transition-shadow border-l-4 border-l-brand-blue">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
@@ -150,8 +117,10 @@ export default function ListaClientes({
       </CardContent>
     </Card>
   );
+}
 
-  const ClienteRow = ({ cliente }) => (
+function ClienteRow({ cliente, exibicaoNomeCliente, aoVisualizar, aoEditar, aoExcluir, aoReativar }) {
+  return (
     <TableRow className="hover:bg-muted/50">
       <TableCell className="font-medium">
         <div>{cliente.name}</div>
@@ -204,6 +173,68 @@ export default function ListaClientes({
       </TableCell>
     </TableRow>
   );
+}
+
+const CABECALHOS = ['Nome/Razão Social', 'Documento', 'Tipo', 'Status', 'Ações'];
+
+function SecaoDeClientes({ titulo, ativos, clientes, pagina, aoMudarPagina, modoVisualizacao, ...acoes }) {
+  if (clientes.length === 0) return null;
+  const { itens, ...paginacao } = paginar(clientes, pagina);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3>{titulo}</h3>
+        <Badge variant="outline" className={ativos ? 'border-brand-blue text-brand-blue' : ''}>
+          {clientes.length}
+        </Badge>
+      </div>
+      {modoVisualizacao === 'cards' ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {itens.map((c) => (<ClienteCard key={c.id} cliente={c} {...acoes} />))}
+        </div>
+      ) : (
+        <div className="border rounded-lg">
+          <Table>
+            <TableHeader>
+              <TableRow className={ativos ? 'bg-brand-blue/5' : 'bg-muted/30'}>
+                {CABECALHOS.map((cabecalho) => (
+                  <TableHead
+                    key={cabecalho}
+                    className={cn(cabecalho === 'Ações' && 'text-right', ativos && 'font-medium text-brand-blue')}
+                  >
+                    {cabecalho}
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {itens.map((c) => (<ClienteRow key={c.id} cliente={c} {...acoes} />))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+      <Paginacao {...paginacao} aoMudarPagina={aoMudarPagina} />
+    </div>
+  );
+}
+
+export default function ListaClientes({
+  clientes,
+  aoEditar,
+  aoExcluir,
+  aoVisualizar,
+  aoReativar,
+  modoVisualizacao,
+  exibicaoNomeCliente = 'razaoSocial',
+}) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [paginas, setPaginas] = useState({ ativos: 1, inativos: 1 });
+
+  const preparados = useMemo(() => prepararClientes(clientes, exibicaoNomeCliente), [clientes, exibicaoNomeCliente]);
+  const { ativos, inativos } = useMemo(() => clientesDaBusca(preparados, searchTerm), [preparados, searchTerm]);
+
+  const comum = { modoVisualizacao, exibicaoNomeCliente, aoVisualizar, aoEditar, aoExcluir, aoReativar };
 
   return (
     <div id="tour-lista-ativos" className="space-y-6">
@@ -212,96 +243,28 @@ export default function ListaClientes({
         <Input
           placeholder="Buscar clientes por nome ou CPF/CNPJ..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={(e) => { setSearchTerm(e.target.value); setPaginas({ ativos: 1, inativos: 1 }); }}
           className="pl-10"
         />
       </div>
 
-      {modoVisualizacao === 'cards' ? (
-        <>
-          {ativos.length > 0 && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3>Clientes Ativos</h3>
-                <Badge variant="outline" className="border-brand-blue text-brand-blue">
-                  {ativos.length}
-                </Badge>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {ativos.map((c) => (<ClienteCard key={c.id} cliente={c} />))}
-              </div>
-            </div>
-          )}
+      <SecaoDeClientes
+        titulo="Clientes Ativos"
+        ativos
+        clientes={ativos}
+        pagina={paginas.ativos}
+        aoMudarPagina={(pagina) => setPaginas((atual) => ({ ...atual, ativos: pagina }))}
+        {...comum}
+      />
+      <SecaoDeClientes
+        titulo="Clientes Inativos"
+        clientes={inativos}
+        pagina={paginas.inativos}
+        aoMudarPagina={(pagina) => setPaginas((atual) => ({ ...atual, inativos: pagina }))}
+        {...comum}
+      />
 
-          {inativos.length > 0 && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3>Clientes Inativos</h3>
-                <Badge variant="outline">{inativos.length}</Badge>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {inativos.map((c) => (<ClienteCard key={c.id} cliente={c} />))}
-              </div>
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          {ativos.length > 0 && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3>Clientes Ativos</h3>
-                <Badge variant="outline" className="border-brand-blue text-brand-blue">
-                  {ativos.length}
-                </Badge>
-              </div>
-              <div className="border rounded-lg">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-brand-blue/5">
-                      <TableHead className="font-medium text-brand-blue">Nome/Razão Social</TableHead>
-                      <TableHead className="font-medium text-brand-blue">Documento</TableHead>
-                      <TableHead className="font-medium text-brand-blue">Tipo</TableHead>
-                      <TableHead className="font-medium text-brand-blue">Status</TableHead>
-                      <TableHead className="text-right font-medium text-brand-blue">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {ativos.map((c) => (<ClienteRow key={c.id} cliente={c} />))}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          )}
-
-          {inativos.length > 0 && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3>Clientes Inativos</h3>
-                <Badge variant="outline">{inativos.length}</Badge>
-              </div>
-              <div className="border rounded-lg">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/30">
-                      <TableHead>Nome/Razão Social</TableHead>
-                      <TableHead>Documento</TableHead>
-                      <TableHead>Tipo</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {inativos.map((c) => (<ClienteRow key={c.id} cliente={c} />))}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {filtered.length === 0 && (
+      {ativos.length + inativos.length === 0 && (
         <div className="text-center py-12">
           <div className="space-y-3">
             <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center">
