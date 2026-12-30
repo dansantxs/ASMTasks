@@ -9,12 +9,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "./utils";
-
-const DIACRITICOS = /[̀-ͯ]/g;
-
-function normalizar(texto) {
-  return (texto ?? "").normalize("NFD").replace(DIACRITICOS, "").toLowerCase();
-}
+import { filtrarOpcoes } from "../../../utils/busca";
 
 /**
  * Select com campo de busca por digitação, para listas com muitas opções
@@ -27,7 +22,8 @@ function normalizar(texto) {
  *     placeholder="Selecione o cliente"
  *   />
  *
- * `value` e `option.value` são comparados como string.
+ * `value` e `option.value` são comparados como string. `option.busca` (opcional) são outros textos pelos
+ * quais a opção também é achada, sem aparecer na lista.
  */
 export function Combobox({
   value,
@@ -49,11 +45,7 @@ export function Combobox({
 
   const selected = options.find((o) => String(o.value) === String(value ?? ""));
 
-  const filtered = React.useMemo(() => {
-    const q = normalizar(query).trim();
-    if (!q) return options;
-    return options.filter((o) => normalizar(o.label).includes(q));
-  }, [options, query]);
+  const filtered = React.useMemo(() => filtrarOpcoes(options, query), [options, query]);
 
   React.useEffect(() => {
     if (!open) return;

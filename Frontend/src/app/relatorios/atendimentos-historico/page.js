@@ -25,6 +25,7 @@ import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
 import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
+import { opcaoDeCliente } from '../../../utils/nomeCliente';
 
 const columns = [
   { id: 'dataHoraAcao', label: 'Data/Hora' },
@@ -497,7 +498,7 @@ export default function HistoricoAtendimentosReportPage() {
                     searchPlaceholder="Buscar cliente..."
                     options={[
                       { value: 'todos', label: 'Todos' },
-                      ...clientes.map((cliente) => ({ value: String(cliente.id), label: resolverNomeCliente(cliente) })),
+                      ...clientes.map((c) => opcaoDeCliente(c, systemSettings.exibicaoNomeCliente)),
                     ]}
                   />
                 </div>

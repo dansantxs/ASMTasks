@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { criarCliente, criarPrioridade, criarSetor } from '../api/projetos';
 import FormularioCliente from '../../cadastros/clientes/components/FormularioCliente';
 import ModalBuscaCliente from '../../../components/clientes/ModalBuscaCliente';
+import { opcaoDeCliente } from '../../../utils/nomeCliente';
 import { useConfiguracoesSistema, configuracoesPadrao } from '../../../services/configuracoes/api';
 import FormularioPrioridade from '../../cadastros/prioridades/components/FormularioPrioridade';
 import FormularioSetor from '../../cadastros/setores/components/FormularioSetor';
@@ -701,10 +702,7 @@ export default function FormularioProjeto({
                       placeholder="Selecione o cliente"
                       searchPlaceholder="Buscar cliente..."
                       aria-invalid={errors.clienteId ? true : undefined}
-                      options={clientesParaSelecao.map((cliente) => ({
-                        value: String(cliente.id),
-                        label: resolverNomeCliente(cliente),
-                      }))}
+                      options={clientesParaSelecao.map((cliente) => opcaoDeCliente(cliente, config.exibicaoNomeCliente))}
                     />
                     <Button
                       type="button"

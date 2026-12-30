@@ -4,7 +4,7 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Fechamento da versão 1.15.0, branch `chore/versao-1.15.0-fechamento`.
+- Busca de cliente pelos dois nomes (#39), branch `fix/39-busca-de-cliente`.
 
 ## Marco atual
 
@@ -37,3 +37,8 @@ PRs #64 a #69.
 A 1.15.0, ainda sem deploy, leva o M02, a correção do período (#52), o M03 (#43 e #41) e as correções #82, #83, #84,
 #48, #50, #89, #55, #42 e #32, todas já no `versao.js`. O que entrar antes do deploy vai na mesma entrada, e a data
 dela (30/12) é acertada para o dia do deploy.
+
+A juntar na 1.15.0:
+
+- Busca de cliente: nas combos, no filtro do Kanban e na lupa, o cliente é achado pela razão social e pelo nome
+  fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).

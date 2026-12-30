@@ -24,6 +24,7 @@ import { Combobox } from '../../../../components/ui/form/combobox';
 import { buscarEnderecoPorCep } from '../../../../api/viacep';
 import { getClientesMatrizes } from '../api/cliente';
 import ModalBuscaMatriz from './ModalBuscaMatriz';
+import { opcaoDeCliente } from '../../../../utils/nomeCliente';
 
 const validarCPF = (cpf) => {
   cpf = cpf.replace(/\D/g, '');
@@ -535,7 +536,7 @@ export default function FormularioCliente({
                     searchPlaceholder="Buscar matriz..."
                     options={[
                       { value: '__none__', label: 'Nenhuma' },
-                      ...matrizes.map((m) => ({ value: String(m.id), label: resolverNomeMatriz(m, exibicaoNomeCliente) })),
+                      ...matrizes.map((m) => opcaoDeCliente(m, exibicaoNomeCliente)),
                     ]}
                   />
                   <Button
