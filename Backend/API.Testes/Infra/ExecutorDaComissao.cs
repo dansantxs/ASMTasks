@@ -358,7 +358,10 @@ namespace API.Testes.Infra
                         ColaboradorNome = colaborador.Nome,
                         DataHoraAcao = Data(evento, "dataHora")!.Value,
                         Observacao = Texto(evento, "observacao"),
-                        AtendimentoStatusAtual = Texto(doRecorte!, "status")![0]
+                        AtendimentoStatusAtual = Texto(doRecorte!, "status")![0],
+                        // O histórico do `dado` está em ordem cronológica; olha todo ele, e não só o recorte.
+                        HaConclusaoPosterior = Lista(atendimento["historico"])
+                            .SkipWhile(e => !ReferenceEquals(e, evento)).Skip(1).Any(e => Texto(e, "tipo") == "C")
                     });
                 }
             }

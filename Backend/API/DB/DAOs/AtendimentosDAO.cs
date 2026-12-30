@@ -437,7 +437,14 @@ namespace API.DB.DAOs
                     c.Nome AS ColaboradorNome,
                     hs.DataHoraAcao,
                     hs.Observacao,
-                    a.Status AS AtendimentoStatusAtual
+                    a.Status AS AtendimentoStatusAtual,
+                    -- COM-04: olha o histórico inteiro, e não só o período e os filtros pedidos.
+                    CASE WHEN EXISTS (
+                        SELECT 1 FROM AtendimentoHistoricoStatus depois
+                        WHERE depois.AtendimentoId = hs.AtendimentoId AND depois.Tipo = 'C'
+                          AND (depois.DataHoraAcao > hs.DataHoraAcao
+                               OR (depois.DataHoraAcao = hs.DataHoraAcao AND depois.Id > hs.Id))
+                    ) THEN 1 ELSE 0 END AS HaConclusaoPosterior
                 FROM AtendimentoHistoricoStatus hs
                 INNER JOIN Atendimento a ON a.Id = hs.AtendimentoId
                 INNER JOIN Cliente cl ON cl.Id = a.ClienteId
@@ -479,7 +486,8 @@ namespace API.DB.DAOs
                     ColaboradorNome = dr["ColaboradorNome"]?.ToString() ?? string.Empty,
                     DataHoraAcao = Convert.ToDateTime(dr["DataHoraAcao"]),
                     Observacao = dr["Observacao"] == DBNull.Value ? null : dr["Observacao"].ToString(),
-                    AtendimentoStatusAtual = Convert.ToChar(dr["AtendimentoStatusAtual"])
+                    AtendimentoStatusAtual = Convert.ToChar(dr["AtendimentoStatusAtual"]),
+                    HaConclusaoPosterior = Convert.ToBoolean(dr["HaConclusaoPosterior"])
                 });
             }
 

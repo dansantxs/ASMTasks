@@ -359,9 +359,8 @@ namespace API.Regras
         // Atendimentos
 
         /// <summary>
-        /// COM-04: um item por atendimento com conclusão no período e ainda Realizado. Concluído mais de uma vez,
-        /// conta uma vez. Quem concluiu e a data são os atuais do cadastro, mesmo que a última conclusão seja de
-        /// outro mês (issue #59).
+        /// COM-04: um item por atendimento cuja última conclusão está no período e que continua Realizado. Concluído
+        /// mais de uma vez, conta uma vez, no mês da última; por isso quem concluiu e a data são os atuais do cadastro.
         /// </summary>
         private static IEnumerable<ItemDoRelatorio> Atendimentos(DadosDoRelatorio dados)
         {
@@ -369,7 +368,7 @@ namespace API.Regras
             var nomes = dados.Colaboradores.ToDictionary(c => c.Id, c => c.Nome);
 
             foreach (var evento in dados.EventosDeAtendimento
-                         .Where(e => e.Tipo == 'C' && e.AtendimentoStatusAtual == 'R')
+                         .Where(e => e.Tipo == 'C' && e.AtendimentoStatusAtual == 'R' && !e.HaConclusaoPosterior)
                          .DistinctBy(e => e.AtendimentoId))
             {
                 var atendimento = cadastro.GetValueOrDefault(evento.AtendimentoId);

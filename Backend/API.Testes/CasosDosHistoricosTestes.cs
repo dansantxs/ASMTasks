@@ -67,6 +67,26 @@ namespace API.Testes
             Assert.Equal("0 eventos, itens: ", await Ler("dataInicio=2026-11-04T00:00:00&dataFim=2026-11-04T10:39:59"));
         }
 
+        [Fact(DisplayName = "COM-04 · M01-117 · concluído em novembro e de novo em dezembro, o atendimento só vem agrupado em dezembro, e a Detalhada mostra as duas conclusões")]
+        public async Task ConcluidoDeNovoEmOutroMes()
+        {
+            var cadastro = await MontarAsync(Casos.Ler("comissao/M01-115.json").Dado);
+            const string novembro = "dataInicio=2026-11-01T00:00:00&dataFim=2026-11-30T23:59:59";
+            const string dezembro = "dataInicio=2026-12-01T00:00:00&dataFim=2026-12-31T23:59:59";
+
+            foreach (var consulta in new[] { novembro, $"{novembro}&tipo=C", $"{novembro}&colaboradorId={cadastro.Colaborador("bia").Id}" })
+            {
+                var antigo = await LerAsync(cadastro, $"{Atendimentos}?{consulta}");
+                Assert.Single(antigo["registros"]!.AsArray());
+                Assert.Empty(antigo["itens"]!.AsArray());
+            }
+
+            var novo = await LerAsync(cadastro, $"{Atendimentos}?{dezembro}");
+            Assert.Equal(2, novo["registros"]!.AsArray().Count);
+            var item = Assert.Single(novo["itens"]!.AsArray())!;
+            Assert.Equal(cadastro.Colaborador("caio").Id, item["desenvolvedorId"]!.GetValue<int>());
+        }
+
         [Fact(DisplayName = "COM-04 · M03-04 · o Histórico de Atendimentos conclui antes os agendamentos vencidos")]
         public async Task AgendamentoVencido()
         {
