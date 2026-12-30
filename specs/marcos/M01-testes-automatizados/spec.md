@@ -121,6 +121,7 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-52 | Tarefas e atendimentos concluídos em novembro | O Resumo por aprovação é gerado | Só tarefas contam (COM-20) | `backend + frontend · Testes/casos/comissao/M01-52.json` |
 | M01-53 | Tarefa creditada a Ana por elaboração, com 3h de execução e 1h de teste | O Resumo por elaboração e o por aprovação são gerados | Ana soma 3h no por elaboração; o aprovador soma 1h no por aprovação; o previsto não entra (COM-21) | `backend + frontend · Testes/casos/comissao/M01-53.json` |
 | M01-54 | Atendimento agendado das 09:00 às 10:30 e outro sem horário de fim | O Resumo é gerado | O primeiro soma 1h 30min e o segundo zero (COM-21) | `backend + frontend · Testes/casos/comissao/M01-54.json` |
+| M01-110 | Tarefa que saiu da Elaboração de Ana, hoje inativa, para o Concluído sem responsável | O relatório de novembro é gerado | A tarefa entra, com o crédito de Ana (COM-03, COM-10). Acrescentado depois do marco, pela #89. | `backend · Testes/casos/comissao/M01-110.json` |
 
 ### Regras de mover, permissão e histórico do Kanban (M01b a M01d)
 
@@ -175,6 +176,8 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-84 | Duas tarefas com sugestões de responsável diferentes para a etapa de destino | O diálogo de mover várias abre | O seletor vem em "Manter o sugerido de cada tarefa" (ETP-16) | `backend + frontend · Testes/casos/kanban/M01-84.json` |
 | M01-105 | Adm marca três tarefas: duas na Análise e uma já na Elaboração | Arrasta as três para a Elaboração | O diálogo traz só as duas da Análise; a que já estava na Elaboração não aparece, nem riscada, e não é enviada (ETP-16). Entregue no M01e. | `backend + frontend · Testes/casos/kanban/M01-105.json` |
 | M01-107 | Tarefa do Desenvolvimento, na Análise, com Beto, do Suporte | O diálogo de mover para o Concluído abre | Beto, o responsável atual, vem selecionado e a lista abre mostrando todos os setores (ETP-06, ETP-08). Acrescentado depois do marco, pela #50. | `backend + frontend · Testes/casos/kanban/M01-107.json` |
+| M01-108 | Tarefa na Análise com Ana, que ficou inativa | O diálogo de mover para o Concluído abre | O seletor vem em "Sem responsável", e é assim que a tarefa vai (ETP-06). Acrescentado depois do marco, pela #89. | `backend + frontend · Testes/casos/kanban/M01-108.json` |
+| M01-109 | Duas tarefas na Análise, a de Ana, inativa, e a de Caio | O diálogo de mover as duas para o Concluído abre | A de Ana é sugerida sem responsável e a de Caio, com ele (ETP-06, ETP-16). Acrescentado depois do marco, pela #89. | `backend + frontend · Testes/casos/kanban/M01-109.json` |
 
 **Situação da tarefa (M01c)**
 
