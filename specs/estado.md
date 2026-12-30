@@ -4,7 +4,8 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Changelog da 1.15.0 com o M03 e a #82 (branch `chore/versao-1.15.0-m03`).
+- Correções dos Históricos: filtro "Agendamento" (#83) e aviso quando a busca falha (#84), branch
+  `fix/83-84-historicos`.
 
 ## Marco atual
 
@@ -15,7 +16,8 @@ Spec e design aprovados (PR #75); M03a a M03f mesclados (PRs #76 a #81): marco c
 
 Pendências do M03, a conferir antes do deploy:
 
-- Nível de compatibilidade do banco de produção: 130 ou mais, por causa do `OPENJSON` do ranking do Início.
+- Nível de compatibilidade do banco (130 ou mais, por causa do `OPENJSON` do ranking do Início): conferido em 30/12,
+  160 no `ASMTasksTest`, o único ambiente no ar. O de produção está parado.
 - Tempo do Início, antes e depois (`notas/roteiro-medicao-M03e.md`).
 - Aviso no quadro quando o servidor recusa um arraste (M03-57), na tela.
 - Ordem do deploy: o servidor antes da tela.
@@ -36,4 +38,8 @@ PRs #64 a #69.
 A 1.15.0, ainda sem deploy, leva o M02, a correção do período (#52), o M03 (#43 e #41) e a correção do
 "Exportar Excel" dos Históricos (#82). O que entrar antes do deploy vai na mesma entrada do `versao.js`.
 
-- Nada acumulado para a seguinte.
+A juntar na 1.15.0:
+
+- Histórico de Atendimentos: o filtro Ação = "Agendamento" volta a mostrar os agendamentos, na visão Detalhada (#83).
+- Histórico de Tarefas e Histórico de Atendimentos: quando a busca falha, a tela avisa o motivo, em vez de mostrar a
+  lista vazia, e não deixa exportar (#84).
