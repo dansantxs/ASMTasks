@@ -12,16 +12,18 @@ import {
 import { getHistoricoAtendimentos } from '@/app/relatorios/atendimentos-historico/api/historicoAtendimentos';
 import { getHistoricoTarefas } from '@/app/relatorios/projetos-historico/api/historicoTarefas';
 
-const linha = (etapaNome, dataHora) => ({ etapaNome, dataHora });
+const linha = (etapaNome, dataHora) => ({ etapaNome, dataHora, ehEtapaElaboracao: false });
+// ETP-22: a marcação vem do servidor; o nome da etapa pode ser qualquer um.
+const elaboracao = (dataHora, etapaNome = 'Elaboração') => ({ ...linha(etapaNome, dataHora), ehEtapaElaboracao: true });
 const item = (id, ...linhas) => ({ id, linhas });
 const ids = (itens) => itens.map((i) => i.id);
 
 describe('visão Agrupada dos Históricos', () => {
   it('COM-10 · M03-04 · tarefas pela data da elaboração; as que não têm elaboração vão para o fim, pelo lançamento', () => {
     const itens = [
-      item(1, linha('Atendimento', '2026-11-01T08:00:00'), linha('Análise', '2026-11-01T09:00:00')),
-      item(2, linha('Atendimento', '2026-11-01T07:00:00'), linha('Elaboração', '2026-11-09T09:00:00')),
-      item(3, linha('Atendimento', '2026-11-08T07:00:00'), linha('Desenvolvimento', '2026-11-08T09:00:00')),
+      item(1, linha('Atendimento', '2026-11-01T08:00:00'), linha('Desenvolvimento de testes', '2026-11-01T09:00:00')),
+      item(2, linha('Atendimento', '2026-11-01T07:00:00'), elaboracao('2026-11-09T09:00:00')),
+      item(3, linha('Atendimento', '2026-11-08T07:00:00'), elaboracao('2026-11-08T09:00:00', 'Programação')),
       // Sem data no lançamento vale a linha mais antiga.
       item(4, linha('Atendimento', null), linha('Aprovação', '2026-10-31T09:00:00'), linha('Análise', '2026-10-30T09:00:00')),
     ];
@@ -32,11 +34,11 @@ describe('visão Agrupada dos Históricos', () => {
   });
 
   it('M03-04 · no empate fica a ordem do servidor, e a elaboração deduzida posiciona o bloco como as outras', () => {
-    const deduzida = { ...linha('Desenvolvimento', '2026-11-02T08:00:00'), observacao: 'Sem passagem pela elaboração — creditado pela etapa Análise' };
+    const deduzida = { ...elaboracao('2026-11-02T08:00:00'), observacao: 'Sem passagem pela elaboração — creditado pela etapa Análise' };
     const itens = [
-      item(5, linha('Reservado', '2026-11-01T08:00:00'), linha('Elaboração', '2026-11-03T08:00:00')),
+      item(5, linha('Reservado', '2026-11-01T08:00:00'), elaboracao('2026-11-03T08:00:00')),
       item(9, linha('Análise', '2026-11-01T08:00:00'), deduzida),
-      item(4, linha('Elaboração', '2026-11-03T08:00:00')),
+      item(4, elaboracao('2026-11-03T08:00:00')),
       item(8, linha('Atendimento', '2026-11-04T08:00:00')),
       item(2, linha('Atendimento', '2026-11-04T08:00:00')),
     ];
@@ -50,7 +52,7 @@ describe('visão Agrupada dos Históricos', () => {
   });
 
   it('M03-04 · só aparecem as tarefas dos registros que passaram pelo filtro de situação', () => {
-    const itens = [item(1, linha('Elaboração', '2026-11-01T08:00:00')), item(2, linha('Elaboração', '2026-11-02T08:00:00'))];
+    const itens = [item(1, elaboracao('2026-11-01T08:00:00')), item(2, elaboracao('2026-11-02T08:00:00'))];
     expect(ids(tarefasDaVisaoAgrupada(itens, [{ tarefaId: 2 }, { tarefaId: 2 }]))).toEqual([2]);
     expect(tarefasDaVisaoAgrupada(itens, [])).toEqual([]);
   });

@@ -1,12 +1,12 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "A tarefa de M01-24 (reservada de 03/11 a 04/11) com a etapa já renomeada quando a tarefa passou por ela: o histórico grava o nome da etapa no evento (EtapaNome), e é por ele que a elaboração é reconhecida. Sem etapa cujo nome contenha 'elabora' ou 'desenvolv', a linha deduzida leva o nome genérico 'Elaboração' e vai para o começo do fluxo, ainda antes da final (COM-11).",
+  "$comentario": "A tarefa de M01-24 com a etapa já renomeada quando a tarefa passou por ela. Até o M04 a renomeação quebrava esta regra; agora a etapa é reconhecida pela marcação do cadastro (ETP-22).",
   "cenario": "M01-35",
   "regras": [
-    "COM-11",
+    "COM-10",
     "COM-08"
   ],
-  "descricao": "com a Elaboração renomeada para Programação o crédito cai na COM-11 e vai para Beto",
+  "descricao": "com a Elaboração renomeada para Programação o crédito e o Reservado continuam de Ana",
   "dado": {
     "etapas": {
       "elaboracao": {
@@ -82,7 +82,7 @@
     ],
     "itens": {
       "t1": {
-        "desenvolvedor": "beto",
+        "desenvolvedor": "ana",
         "aprovador": "beto",
         "linhas": [
           {
@@ -92,15 +92,15 @@
             "observacao": null
           },
           {
-            "etapa": "Elaboração",
-            "colaborador": "beto",
-            "data": "2026-11-04T16:00:00",
-            "observacao": "Sem passagem pela elaboração — creditado pela etapa Aprovação"
+            "etapa": "Reservado",
+            "colaborador": "ana",
+            "data": "2026-11-03T09:00:00",
+            "observacao": null
           },
           {
             "etapa": "Programação",
             "colaborador": "ana",
-            "data": "2026-11-03T09:00:00",
+            "data": "2026-11-04T10:00:00",
             "observacao": null
           },
           {
@@ -120,7 +120,7 @@
     },
     "secoes": [
       {
-        "colaborador": "beto",
+        "colaborador": "ana",
         "itens": [
           "t1"
         ]

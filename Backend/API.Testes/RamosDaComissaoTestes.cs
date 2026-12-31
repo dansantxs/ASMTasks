@@ -16,7 +16,7 @@ namespace API.Testes
     {
         public static IEnumerable<TheoryDataRow<string, string, string>> Ramos()
         {
-            yield return Ramo("COM-10 · M03-01 · a etapa de elaboração é reconhecida pelo nome sem diferenciar maiúsculas",
+            yield return Ramo("COM-10 · M03-01 · a linha da elaboração leva o nome que a etapa tem, qualquer que seja",
                 """
                 { "etapas": { "elaboracao": { "nome": "EM ELABORAÇÃO" } },
                   "tarefas": { "t1": { "historico": [
@@ -51,9 +51,9 @@ namespace API.Testes
                     { "etapa": "Concluído", "colaborador": "beto" } ] } } }
                 """);
 
-            yield return Ramo("COM-11 · M03-01 · sem nenhuma etapa com nome de elaboração a linha deduzida se chama Elaboração",
+            yield return Ramo("COM-11 · M03-01 · sem nenhuma etapa marcada como de elaboração a linha deduzida se chama Elaboração",
                 """
-                { "etapas": { "elaboracao": { "nome": "Programação" } },
+                { "etapas": { "elaboracao": { "nome": "Programação", "elaboracao": false } },
                   "tarefas": { "t1": { "historico": [
                     { "tipo": "A", "colaborador": "ana", "dataHora": "2026-11-01T09:00:00" },
                     { "tipo": "E", "etapa": "elaboracao", "dataHora": "2026-11-01T09:00:00" },
@@ -364,7 +364,7 @@ namespace API.Testes
             var dia = new DateTime(2026, 11, 10, 10, 0, 0);
             TarefaHistoricoRelatorioResponse Evento(int id, char tipo, int? etapaId, string? etapa) => new()
             {
-                Id = id, TarefaId = 7, Tipo = tipo, EtapaId = etapaId, EtapaNome = etapa,
+                Id = id, TarefaId = 7, Tipo = tipo, EtapaId = etapaId, EtapaNome = etapa, EhEtapaElaboracao = etapaId == 1,
                 ColaboradorId = tipo == 'A' || etapaId == 2 ? 100 : null,
                 ColaboradorNome = tipo == 'A' || etapaId == 2 ? "Ana" : null,
                 TarefaTitulo = "Tela nova", TarefaDescricao = "detalhe", ProjetoTitulo = "Portal", ClienteNome = "Alfa",
@@ -380,7 +380,7 @@ namespace API.Testes
                 }],
                 [new Atendimento { Id = 3, Descricao = "", CadastradoPorColaboradorId = 999, DataHoraInicio = dia, DataCadastro = dia }],
                 [new Colaborador { Id = 100, Nome = "Ana" }],
-                [new Etapa { Id = 1, Nome = "Elaboração", Ordem = 1 }, new Etapa { Id = 2, Nome = "Concluído", Ordem = 2, EhEtapaFinal = true }],
+                [new Etapa { Id = 1, Nome = "Elaboração", Ordem = 1, EhEtapaElaboracao = true }, new Etapa { Id = 2, Nome = "Concluído", Ordem = 2, EhEtapaFinal = true }],
                 false);
 
             var relatorio = RelatorioDeComissao.Gerar(dados, new OpcoesDaComissao());

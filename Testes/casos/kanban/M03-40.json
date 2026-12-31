@@ -28,7 +28,7 @@
     "responsavel": "caio"
   },
   "entao": {
-    "erro": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.",
+    "erro": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor de teste.",
     "codigo": 400,
     "tarefa": {
       "etapa": "elaboracao",

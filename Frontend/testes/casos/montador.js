@@ -46,6 +46,7 @@ export function montarCadastro(dado, padrao) {
           nome: col.nome ?? chave,
           setorId,
           setorNome: setorId == null ? null : efetivo.setores[col.setor].nome,
+          ehSetorTeste: setorId == null ? false : efetivo.setores[col.setor].teste ?? false,
           ativo: col.ativo ?? true,
           ehAdministrador: col.administrador ?? false,
         },

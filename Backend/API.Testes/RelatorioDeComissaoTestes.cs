@@ -168,7 +168,7 @@ namespace API.Testes
                 Evento(i, 1, 'A', "Ana", null, null, nome)
             });
             var dados = new DadosDoRelatorio(eventos, [], [], [],
-                [new Etapa { Id = Elaboracao, Nome = "Elaboração", Ordem = 1 }, new Etapa { Id = Concluido, Nome = "Concluído", Ordem = 2, EhEtapaFinal = true }],
+                [new Etapa { Id = Elaboracao, Nome = "Elaboração", Ordem = 1, EhEtapaElaboracao = true }, new Etapa { Id = Concluido, Nome = "Concluído", Ordem = 2, EhEtapaFinal = true }],
                 false);
             return Assert.Single(RelatorioDeComissao.Gerar(dados, opcoes).Secoes).Itens.Select(i => i.ClienteNome).ToList();
         }
@@ -183,6 +183,7 @@ namespace API.Testes
                 ColaboradorNome = colaborador,
                 EtapaId = etapaId,
                 EtapaNome = etapa,
+                EhEtapaElaboracao = etapaId == Elaboracao,
                 ClienteNome = cliente,
                 DataHoraAcao = _dia
             };

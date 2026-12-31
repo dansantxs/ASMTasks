@@ -1,11 +1,11 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Dependências do cadastro (etapas-e-fluxo.md): a etapa de elaboração é reconhecida pelo nome, no servidor (último responsável pela elaboração vem vazio) e no diálogo (cai em 'demais etapas'). Nenhum erro aparece.",
+  "$comentario": "Até o M04 a renomeação quebrava esta regra; agora a etapa é reconhecida pela marcação do cadastro (ETP-22).",
   "cenario": "M01-77",
   "regras": [
     "ETP-06"
   ],
-  "descricao": "Com a Elaboração renomeada para Programação, a tarefa volta para ela com Beto, o responsável atual, sugerido",
+  "descricao": "Com a Elaboração renomeada para Programação, a tarefa volta para ela com Ana, que a elaborou, sugerida",
   "dado": {
     "etapas": {
       "elaboracao": {
@@ -57,15 +57,15 @@
           "etapa": "aprovacao",
           "responsavel": "beto",
           "ultimoResponsavelTeste": null,
-          "ultimoResponsavelElaboracao": null
+          "ultimoResponsavelElaboracao": "ana"
         }
       }
     },
     "sugeridos": {
-      "t1": "beto"
+      "t1": "ana"
     },
     "seletor": {
-      "responsavel": "beto",
+      "responsavel": "ana",
       "manterSugeridoDeCadaTarefa": false
     }
   }

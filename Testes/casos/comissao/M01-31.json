@@ -1,6 +1,6 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "t2: o cadastro tem também a etapa 'Desenvolvimento', reconhecida pelo nome como elaboração; Ana elabora numa e Caio na outra. Sem a COM-06 reduzir as duas a uma, é a COM-10 que escolhe a última.",
+  "$comentario": "t2: o cadastro tem também a etapa 'Desenvolvimento', sem a marcação de elaboração; Ana passa pela marcada e Caio, por ela. Até o M04 o nome bastava, e o crédito era de Caio (ETP-22, M04-15).",
   "cenario": "M01-31",
   "regras": [
     "COM-10"
@@ -134,15 +134,20 @@
         "desenvolvedor": "caio"
       },
       "t2": {
-        "desenvolvedor": "caio"
+        "desenvolvedor": "ana"
       }
     },
     "secoes": [
       {
+        "colaborador": "ana",
+        "itens": [
+          "t2"
+        ]
+      },
+      {
         "colaborador": "caio",
         "itens": [
-          "t1",
-          "t2"
+          "t1"
         ]
       }
     ]

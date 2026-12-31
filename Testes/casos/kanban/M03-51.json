@@ -1,10 +1,11 @@
 {
   "$schema": "../caso.schema.json",
+  "$comentario": "Até o M04 a renomeação quebrava esta regra; agora o setor é reconhecido pela marcação do cadastro (ETP-23).",
   "cenario": "M03-51",
   "regras": [
     "ETP-07"
   ],
-  "descricao": "com o setor Suporte renomeado, a troca no teste não aceita ninguém",
+  "descricao": "com o setor Suporte renomeado, a troca no teste continua aceitando Bia",
   "dado": {
     "setores": {
       "suporte": {
@@ -26,13 +27,19 @@
     "responsavel": "bia"
   },
   "entao": {
-    "erro": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.",
-    "codigo": 400,
+    "erro": null,
+    "codigo": 204,
     "tarefa": {
       "etapa": "aprovacao",
-      "responsavel": "beto",
+      "responsavel": "bia",
       "cronometroAberto": false
     },
-    "historico": []
+    "historico": [
+      {
+        "tipo": "A",
+        "colaborador": "bia",
+        "realizadoPor": "beto"
+      }
+    ]
   }
 }

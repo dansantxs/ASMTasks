@@ -1,12 +1,12 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Dependência do cadastro (etapas-e-fluxo.md): a etapa de elaboração é reconhecida pelo nome (\"elabora\" ou \"desenvolv\"). A chave da etapa continua elaboracao; o nome passa a ser Produção, e nenhuma coluna tem a divisão.",
+  "$comentario": "Até o M04 a renomeação quebrava esta regra; agora a etapa é reconhecida pela marcação do cadastro (ETP-22).",
   "cenario": "M02-28",
   "regras": [
     "ETP-18",
     "ETP-09"
   ],
-  "descricao": "Com a Elaboração renomeada para Produção a divisão Reservado e Em elaboração some e os números não mudam",
+  "descricao": "Com a Elaboração renomeada para Produção a divisão Reservado e Em elaboração continua",
   "dado": {
     "etapas": {
       "elaboracao": {
@@ -82,7 +82,16 @@
           "elaboracao": {
             "quantidade": 3,
             "texto": "3",
-            "divisao": null
+            "divisao": [
+              {
+                "faixa": "Reservado",
+                "quantidade": 2
+              },
+              {
+                "faixa": "Em elaboração",
+                "quantidade": 1
+              }
+            ]
           },
           "aprovacao": {
             "quantidade": 0,
@@ -101,7 +110,16 @@
         "elaboracao": {
           "quantidade": 3,
           "texto": "3",
-          "divisao": null
+          "divisao": [
+            {
+              "faixa": "Reservado",
+              "quantidade": 2
+            },
+            {
+              "faixa": "Em elaboração",
+              "quantidade": 1
+            }
+          ]
         }
       },
       "total": {

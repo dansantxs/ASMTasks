@@ -25,7 +25,7 @@ describe('recusa do servidor no Kanban', () => {
   });
 
   it('ETP-07 · M03-56 · trocar o responsável de uma tarefa recusada dá um erro com a mensagem do servidor', async () => {
-    const mensagem = 'Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.';
+    const mensagem = 'Na etapa de teste, o responsável tem de ser um colaborador ativo do setor de teste.';
     responder(400, { erro: mensagem });
 
     await expect(trocarColaboradorTarefa(7, 5)).rejects.toMatchObject({ message: mensagem, status: 400 });

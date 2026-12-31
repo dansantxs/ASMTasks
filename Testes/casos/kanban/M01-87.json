@@ -1,9 +1,11 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Dependências do cadastro (etapas-e-fluxo.md): a etapa de elaboração é reconhecida pelo nome. O servidor continua dizendo que a tarefa nunca foi iniciada; é o quadro que deixa de mostrar a faixa Reservado, sem erro.",
+  "$comentario": "Até o M04 a renomeação quebrava esta regra; agora a etapa é reconhecida pela marcação do cadastro (ETP-22).",
   "cenario": "M01-87",
-  "regras": ["ETP-09"],
-  "descricao": "Com a Elaboração renomeada para Programação, a tarefa nunca iniciada não aparece como Reservada",
+  "regras": [
+    "ETP-09"
+  ],
+  "descricao": "Com a Elaboração renomeada para Programação, a tarefa nunca iniciada aparece como Reservada",
   "dado": {
     "etapas": {
       "elaboracao": {
@@ -38,6 +40,8 @@
         }
       }
     },
-    "reservadas": []
+    "reservadas": [
+      "t1"
+    ]
   }
 }

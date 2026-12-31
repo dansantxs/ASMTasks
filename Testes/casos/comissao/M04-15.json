@@ -1,0 +1,137 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Caio passa pela etapa sem marcação depois de Ana elaborar. t2 só passou por ela: o crédito segue COM-11, com a linha deduzida.",
+  "cenario": "M04-15",
+  "regras": [
+    "COM-10"
+  ],
+  "descricao": "a etapa Desenvolvimento de testes, sem a marcação, não dá o crédito de elaboração a Caio",
+  "dado": {
+    "etapas": {
+      "testesDev": {
+        "nome": "Desenvolvimento de testes",
+        "ordem": 1
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "testesDev",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T09:00:00"
+          }
+        ]
+      },
+      "t2": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "testesDev",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "concluido",
+            "dataHora": "2026-11-05T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "t1",
+      "t2"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "ana"
+      },
+      "t2": {
+        "desenvolvedor": "caio",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "observacao": null
+          },
+          {
+            "etapa": "Desenvolvimento de testes",
+            "colaborador": "caio",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "caio",
+            "observacao": "Sem passagem pela elaboração — creditado pela etapa Desenvolvimento de testes"
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "observacao": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
 // são injetáveis: o teste de M01-03 troca uma delas por uma versão quebrada e confere que um caso falha.
 import {
   MANTER_SUGERIDO,
-  avisoSuporteVazio,
+  avisoSetorDeTesteVazio,
   motivoParaNaoMover,
   opcoesDoSeletor,
   podeMoverTarefa,
@@ -52,7 +52,7 @@ export const REGRAS_DO_FRONTEND = {
   valorInicialDoSeletor,
   setorComumDasTarefas,
   opcoesDoSeletor,
-  avisoSuporteVazio,
+  avisoSetorDeTesteVazio,
   responsaveisEscolhidos,
   moverEmSequencia,
   avisoFinalDeMoverVarias,
@@ -339,7 +339,7 @@ function abrirDialogo(tarefas, etapaDestino, cadastro, regras) {
       opcoes: opcoes
         .filter((o) => o.value !== '' && o.value !== MANTER_SUGERIDO)
         .map((o) => chaveDoColaborador(cadastro, Number(o.value))),
-      aviso: regras.avisoSuporteVazio(etapaDestino, colaboradores),
+      aviso: regras.avisoSetorDeTesteVazio(etapaDestino, colaboradores),
     },
   };
 }
@@ -714,7 +714,7 @@ const ACOES = {
     const porColuna = regras.tarefasPorColuna(tarefas, colunas);
     const reservadas = colunas.flatMap((coluna) => {
       const daColuna = porColuna.get(coluna.id) ?? [];
-      const faixas = regras.faixasDaColuna({ titulo: coluna.nome, tarefas: daColuna, isAtendimento: coluna.id === null });
+      const faixas = regras.faixasDaColuna({ ehEtapaElaboracao: coluna.ehEtapaElaboracao, tarefas: daColuna, isAtendimento: coluna.id === null });
       return (faixas?.find((faixa) => faixa.chave === 'reservado')?.tarefas ?? []).map(chave);
     });
     const cartoes = Object.fromEntries(

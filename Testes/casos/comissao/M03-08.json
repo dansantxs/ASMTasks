@@ -1,12 +1,12 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "etapaNome é o nome gravado na passagem; o cadastro já tem o nome novo.",
+  "$comentario": "etapaNome é o nome gravado na passagem; o cadastro já tem o nome novo. Até o M04 valia o nome da passagem; agora vale a etapa marcada hoje (decisão P1 do M04), e a linha mantém o nome gravado.",
   "cenario": "M03-08",
   "regras": [
-    "COM-11",
+    "COM-10",
     "COM-22"
   ],
-  "descricao": "a etapa que só depois passou a se chamar Elaboração não dá o crédito de quem passou por ela",
+  "descricao": "a etapa que só depois passou a se chamar Elaboração dá o crédito de quem passou por ela",
   "dado": {
     "tarefas": {
       "t1": {
@@ -60,7 +60,7 @@
     ],
     "itens": {
       "t1": {
-        "desenvolvedor": "beto",
+        "desenvolvedor": "ana",
         "linhas": [
           {
             "etapa": "Atendimento",
@@ -69,11 +69,6 @@
           {
             "etapa": "Produção",
             "colaborador": "ana"
-          },
-          {
-            "etapa": "Elaboração",
-            "colaborador": "beto",
-            "observacao": "Sem passagem pela elaboração — creditado pela etapa Aprovação"
           },
           {
             "etapa": "Aprovação",
@@ -89,7 +84,7 @@
     "resumo": {
       "linhas": [
         {
-          "colaborador": "beto",
+          "colaborador": "ana",
           "total": 1
         }
       ],
@@ -99,7 +94,7 @@
     },
     "ranking": [
       {
-        "colaborador": "beto",
+        "colaborador": "ana",
         "total": 1,
         "tarefas": [
           "t1"

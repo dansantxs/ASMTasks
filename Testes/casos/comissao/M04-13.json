@@ -1,0 +1,211 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "t1 passou pela etapa quando ela se chamava Elaboração (etapaNome); t2, já como Programação. O ranking do Início com nomes trocados está em M03-07 e M03-08.",
+  "cenario": "M04-13",
+  "regras": [
+    "COM-10",
+    "COM-08"
+  ],
+  "descricao": "com a Elaboração renomeada entre uma tarefa e outra, o crédito é de Ana e de Caio, com a linha Reservado",
+  "dado": {
+    "etapas": {
+      "elaboracao": {
+        "nome": "Programação"
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "etapaNome": "Elaboração",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "F",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T16:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-04T10:00:00"
+          }
+        ]
+      },
+      "t2": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-10T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-10T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "caio",
+            "dataHora": "2026-11-10T10:00:00"
+          },
+          {
+            "tipo": "F",
+            "colaborador": "caio",
+            "dataHora": "2026-11-10T16:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-10T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-10T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-11T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "minutosElaboracao": 360,
+          "elaboracaoIniciadaDesde": 2
+        },
+        "t2": {
+          "minutosElaboracao": 360,
+          "elaboracaoIniciadaDesde": 2
+        }
+      }
+    },
+    "entram": [
+      "t1",
+      "t2"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "ana",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "observacao": null
+          },
+          {
+            "etapa": "Reservado",
+            "colaborador": "ana",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "ana",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "observacao": null
+          }
+        ]
+      },
+      "t2": {
+        "desenvolvedor": "caio",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "observacao": null
+          },
+          {
+            "etapa": "Reservado",
+            "colaborador": "caio",
+            "observacao": null
+          },
+          {
+            "etapa": "Programação",
+            "colaborador": "caio",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "observacao": null
+          }
+        ]
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "ana",
+        "itens": [
+          "t1"
+        ]
+      },
+      {
+        "colaborador": "caio",
+        "itens": [
+          "t2"
+        ]
+      }
+    ]
+  }
+}
