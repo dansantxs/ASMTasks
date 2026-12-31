@@ -27,7 +27,7 @@ const PASSOS_TOUR = [
     element: '#tour-card-agenda',
     popover: {
       title: 'Agenda e Identificação',
-      description: 'Define o intervalo de horário visível na agenda de atendimentos e os dados institucionais (razão social, CNPJ, e-mail, telefone e endereço) usados nos relatórios e documentos gerados pelo sistema.',
+      description: 'Define o intervalo de horário visível na agenda de atendimentos, o fim do expediente, em que as tarefas em andamento são pausadas, e os dados institucionais (razão social, CNPJ, e-mail, telefone e endereço) usados nos relatórios e documentos gerados pelo sistema.',
       side: 'right',
       align: 'start',
     },
@@ -36,7 +36,7 @@ const PASSOS_TOUR = [
     element: '#tour-agenda-horarios',
     popover: {
       title: 'Horário da Agenda',
-      description: 'O calendário de atendimentos exibe apenas o intervalo definido aqui. Novos agendamentos devem estar dentro deste período — por isso é importante manter os horários alinhados com o expediente da empresa.',
+      description: 'O calendário de atendimentos exibe apenas o intervalo definido aqui. Novos agendamentos devem estar dentro deste período — por isso é importante manter os horários alinhados com o expediente da empresa.<br><br>No fim do expediente, todos os dias, as tarefas em andamento são pausadas automaticamente. Quem inicia uma tarefa depois desse horário não é pausado naquele dia. Uma mudança no horário vale na hora: se o novo horário já passou, as tarefas em andamento são pausadas ao salvar.',
       side: 'bottom',
     },
   },
@@ -96,7 +96,7 @@ const PASSOS_TOUR = [
     element: '#tour-btn-salvar',
     popover: {
       title: 'Possíveis Erros ao Salvar',
-      description: '⛔ <strong>Hora de início obrigatória:</strong> informe o horário de início da agenda.<br>⛔ <strong>Hora de fim obrigatória:</strong> informe o horário de fim da agenda.<br>⛔ <strong>Hora final menor que inicial:</strong> o horário de fim deve ser posterior ao de início.<br>⛔ <strong>SMTP incompleto:</strong> se qualquer campo SMTP for preenchido, todos são obrigatórios (servidor, porta, usuário e senha).<br>⛔ <strong>Porta SMTP inválida:</strong> informe um número entre 1 e 65535.<br>⛔ <strong>Imagem inválida:</strong> o arquivo selecionado não pôde ser carregado — use PNG, JPG ou GIF.<br>⛔ <strong>Erro de conexão:</strong> verifique sua conexão e tente novamente.',
+      description: '⛔ <strong>Hora de início obrigatória:</strong> informe o horário de início da agenda.<br>⛔ <strong>Fim do expediente obrigatório:</strong> informe o horário de fim do expediente.<br>⛔ <strong>Hora final menor que inicial:</strong> o horário de fim deve ser posterior ao de início.<br>⛔ <strong>SMTP incompleto:</strong> se qualquer campo SMTP for preenchido, todos são obrigatórios (servidor, porta, usuário e senha).<br>⛔ <strong>Porta SMTP inválida:</strong> informe um número entre 1 e 65535.<br>⛔ <strong>Imagem inválida:</strong> o arquivo selecionado não pôde ser carregado — use PNG, JPG ou GIF.<br>⛔ <strong>Erro de conexão:</strong> verifique sua conexão e tente novamente.',
       side: 'top',
       align: 'end',
     },
@@ -291,7 +291,7 @@ export default function ConfiguracoesSistemaPage() {
                   </div>
 
                   <div>
-                    <Label htmlFor="horaFimAgenda">Hora de fim da agenda</Label>
+                    <Label htmlFor="horaFimAgenda">Fim do expediente (agenda e pausa automática)</Label>
                     <Input
                       id="horaFimAgenda"
                       type="time"

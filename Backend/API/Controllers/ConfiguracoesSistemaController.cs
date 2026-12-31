@@ -2,6 +2,7 @@ using API.DB;
 using API.DTOs.ConfiguracoesSistema;
 using API.Models;
 using API.Security;
+using API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
@@ -13,7 +14,7 @@ namespace API.Controllers
     [Route("api/[controller]")]
     [Authorize]
     [Produces("application/json")]
-    public class ConfiguracoesSistemaController(DBContext dbContext) : ControllerBase
+    public class ConfiguracoesSistemaController(DBContext dbContext, PausaAutomaticaProcessor pausaAutomatica) : ControllerBase
     {
 
         [HttpGet]
@@ -62,7 +63,9 @@ namespace API.Controllers
                     ExibicaoNomeCliente = request.ExibicaoNomeCliente == "nomeFantasia" ? "nomeFantasia" : "razaoSocial"
                 };
 
-                await configuracao.SalvarAsync(dbContext);
+                // ETP-25: o novo fim do expediente vale na hora; o que ele já teria pausado para agora, sem perder tempo.
+                await configuracao.SalvarAsync(dbContext, () =>
+                    pausaAutomatica.MudarFimDoExpedienteAsync(configuracao.HoraFimAgenda, DateTime.Now, HttpContext.RequestAborted));
                 return Ok(Mapear(configuracao));
             }
             catch (ValidationException ex)

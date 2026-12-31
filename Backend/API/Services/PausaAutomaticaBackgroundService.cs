@@ -1,15 +1,15 @@
 namespace API.Services
 {
-    public class SessaoExpiradaBackgroundService : BackgroundService
+    public class PausaAutomaticaBackgroundService : BackgroundService
     {
         private static readonly TimeSpan IntervaloExecucao = TimeSpan.FromSeconds(60);
 
         private readonly IServiceProvider _serviceProvider;
-        private readonly ILogger<SessaoExpiradaBackgroundService> _logger;
+        private readonly ILogger<PausaAutomaticaBackgroundService> _logger;
 
-        public SessaoExpiradaBackgroundService(
+        public PausaAutomaticaBackgroundService(
             IServiceProvider serviceProvider,
-            ILogger<SessaoExpiradaBackgroundService> logger)
+            ILogger<PausaAutomaticaBackgroundService> logger)
         {
             _serviceProvider = serviceProvider;
             _logger = logger;
@@ -24,13 +24,13 @@ namespace API.Services
                 try
                 {
                     using var scope = _serviceProvider.CreateScope();
-                    var processor = scope.ServiceProvider.GetRequiredService<SessaoExpiradaProcessor>();
+                    var processor = scope.ServiceProvider.GetRequiredService<PausaAutomaticaProcessor>();
                     var tarefasPausadas = await processor.ProcessarAsync(DateTime.Now, stoppingToken);
 
                     if (tarefasPausadas > 0)
                     {
                         _logger.LogInformation(
-                            "Processamento de sessoes expiradas pausou {Quantidade} tarefa(s) automaticamente.",
+                            "A pausa automatica pausou {Quantidade} tarefa(s).",
                             tarefasPausadas);
                     }
                 }
@@ -40,7 +40,7 @@ namespace API.Services
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Erro durante processamento periodico de sessoes expiradas.");
+                    _logger.LogError(ex, "Erro durante a pausa automatica periodica.");
                 }
 
                 try
