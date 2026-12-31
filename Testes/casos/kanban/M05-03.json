@@ -1,0 +1,80 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Ana mandou a tarefa para o teste sem abrir o cronômetro. A que foi iniciada na Elaboração não volta a ser Reservada: M01-86.",
+  "cenario": "M05-03",
+  "regras": [
+    "ETP-09"
+  ],
+  "descricao": "a tarefa que só foi iniciada no teste volta para a Elaboração como Reservada",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "beto",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T14:00:00"
+          },
+          {
+            "tipo": "F",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "ana"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "elaboracaoJaIniciada": false
+        }
+      }
+    },
+    "reservadas": [
+      "t1"
+    ]
+  }
+}

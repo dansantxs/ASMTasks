@@ -1,0 +1,65 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O início seguinte, já na Elaboração, está em M01-86 e na Comissão, em M05-05.",
+  "cenario": "M05-01",
+  "regras": [
+    "ETP-09"
+  ],
+  "descricao": "a tarefa iniciada só na Análise aparece como Reservada ao chegar na Elaboração",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T11:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T12:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "ana"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "etapa": "elaboracao",
+          "elaboracaoJaIniciada": false
+        }
+      }
+    },
+    "reservadas": [
+      "t1"
+    ]
+  }
+}
