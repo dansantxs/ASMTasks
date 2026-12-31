@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `COM`
 - **Tela:** Relatórios › Comissão
-- **Última revisão:** 2026-12-30, COM-04 (#59, #73); antes, 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
+- **Última revisão:** 2026-12-30, COM-04 (#59, #73) e COM-12 (#58); antes, 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
 - **Origem:** `RelOrcaTempoDesenv.frm` do sistema antigo (SisAlwaysNFe), reformulado na 1.9.0;
   crédito por teste na 1.12.0.
 
@@ -89,8 +89,8 @@ O relatório não calcula valores, só conta itens por colaborador.
   O Atendimento não é etapa: o tempo nele não conta como passagem, mesmo que a tarefa tenha ficado lá com um
   responsável. *Acréscimo: M03 (#43), decisão P4.*
 - **COM-12. Atendimento: quem concluiu.** O desenvolvedor é quem concluiu o atendimento. Sem
-  esse registro, o crédito vai para quem disparou o evento de conclusão e, por último, para o
-  primeiro colaborador atribuído ao atendimento.
+  esse registro, o crédito vai para quem disparou o evento de conclusão, que toda conclusão grava. *Mudança: #58
+  tirou o terceiro passo, o "primeiro colaborador atribuído", que nunca era alcançado.*
 - **COM-13. Participar não dá crédito.** Ter lançado, testado ou feito outra etapa do item não
   dá crédito por elaboração.
 
@@ -154,16 +154,7 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 
 ## Perguntas em aberto
 
-- **COM-12, item 3 (primeiro colaborador atribuído), achado no M01f.** O último passo de COM-12 não
-  é alcançável hoje, e a ordem que ele usa não é a de atribuição:
-  - `AtendimentoHistoricoStatus.ColaboradorId` é NOT NULL, e `historico-acoes` faz INNER JOIN com
-    `Colaborador`: todo evento de conclusão traz quem o disparou. Na montagem (`MontagemDeItens`),
-    quem concluiu cai no colaborador do evento, e o "primeiro atribuído" só seria usado com um
-    evento sem colaborador, que o servidor não devolve.
-  - `AtendimentoColaborador` não guarda a ordem de atribuição: `ObterColaboradoresIdsAsync` devolve
-    os atribuídos por `ColaboradorId`. O "primeiro atribuído" é o de menor id.
-  - Cenário afetado: M01-38, tirado do M01 por decisão do Daniel (23/12). Tratado na issue #58.
-    Nada foi mudado na regra nem no código.
+Nenhuma.
 
 ## Onde está no código
 
@@ -174,8 +165,9 @@ O relatório depende do cadastro de Etapas, e duas dessas dependências são pel
 - API: `RelatoriosController`, em `GET api/relatorios/comissao` e
   `GET api/relatorios/comissao/periodo-padrao`
 - Tela: `Frontend/src/app/relatorios/comissao/`. `page.js` tem os filtros e as visões;
-  `apresentacaoComissao.js`, os textos e as linhas do PDF e do Excel; `regrasComissao.js`, os
-  limites do período no pedido (COM-02)
+  `apresentacaoComissao.js`, os textos e as linhas do PDF e do Excel; `regrasComissao.js`, quando
+  buscar; `Frontend/src/utils/periodoRelatorio.js` (`periodoDoPedido`), os limites do período no pedido (COM-02), nos
+  três relatórios
 - Busca dos eventos: `ProjetosDAO.ObterRelatorioHistoricoAsync` (com `historicoCompleto`) e, nos
   atendimentos, `AtendimentosDAO.ObterHistoricoStatusRelatorioAsync` e `ObterDasConclusoesAsync`,
   depois de `ConcluirVencidosAsync`

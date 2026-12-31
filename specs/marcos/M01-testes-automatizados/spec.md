@@ -80,6 +80,7 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-115 | Atendimento concluído por Bia em 10/11, reaberto em 02/12 e concluído de novo por Caio em 05/12 | O relatório de novembro é gerado | O atendimento não entra (COM-04). Acrescentado depois do marco, pela #59. | `backend · Testes/casos/comissao/M01-115.json` |
 | M01-116 | O mesmo atendimento | O relatório de dezembro é gerado | O atendimento entra uma vez, com o crédito de Caio (COM-04, COM-12). Acrescentado depois do marco, pela #59. | `backend · Testes/casos/comissao/M01-116.json` |
 | M01-117 | O mesmo atendimento | O Histórico de Atendimentos de novembro e o de dezembro são abertos | Na Agrupada ele só aparece em dezembro, com Caio; a Detalhada mostra cada conclusão no mês dela (COM-04). Acrescentado depois do marco, pela #73. | `backend · Backend/API.Testes/CasosDosHistoricosTestes.cs` |
+| M01-118 | Período de 01/11 a 30/11 nos Históricos de Tarefas e de Atendimentos | A tela busca | O pedido vai de 01/11 00:00:00 a 30/11 23:59:59, em hora local; data em branco ou incompleta vai sem limite (COM-02). Acrescentado depois do marco, pela #56. | `frontend · Frontend/testes/periodoDosHistoricos.test.js` |
 
 **Montagem de cada item (M01f)**
 

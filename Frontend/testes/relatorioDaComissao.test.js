@@ -3,7 +3,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getPeriodoPadrao, getRelatorioComissao } from '@/app/relatorios/comissao/api/comissao';
 import { planilhaDoExcel, rotuloTotalResumo, tabelaDoPdf } from '@/app/relatorios/comissao/apresentacaoComissao';
-import { periodoParaBuscar, toIsoEndOfDay, toIsoStartOfDay } from '@/app/relatorios/comissao/regrasComissao';
+import { periodoParaBuscar } from '@/app/relatorios/comissao/regrasComissao';
+import { periodoDoPedido } from '@/utils/periodoRelatorio';
 
 const responder = (resposta) => {
   const fetchFalso = vi.fn(async () => resposta());
@@ -18,7 +19,7 @@ describe('pedido e erro do Relatório de Comissão', () => {
     const relatorio = { secoes: [], resumo: { linhas: [], total: { total: 0, minutos: 0 } } };
     const fetchFalso = responder(() => new Response(JSON.stringify(relatorio)));
 
-    const opcoes = { dataInicio: toIsoStartOfDay(''), dataFim: toIsoEndOfDay('2026-11-30'), tipo: 'teste', colaboradorId: null, clienteId: '7' };
+    const opcoes = { ...periodoDoPedido({ inicio: '', fim: '2026-11-30' }), tipo: 'teste', colaboradorId: null, clienteId: '7' };
     expect(await getRelatorioComissao(opcoes)).toEqual(relatorio);
 
     const url = new URL(fetchFalso.mock.calls[0][0]);
@@ -70,7 +71,7 @@ describe('período', () => {
   });
 
   it('COM-02 · M03-05 · o ano ainda sendo digitado não vai como data', () => {
-    expect([toIsoStartOfDay('0020-11-01'), toIsoEndOfDay('0202-11-30')]).toEqual([null, null]);
+    expect(periodoDoPedido({ inicio: '0020-11-01', fim: '0202-11-30' })).toEqual({ dataInicio: null, dataFim: null });
   });
 });
 

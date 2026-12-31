@@ -373,8 +373,7 @@ namespace API.Regras
             {
                 var atendimento = cadastro.GetValueOrDefault(evento.AtendimentoId);
 
-                // COM-12: quem concluiu e, sem o registro, quem disparou o evento. O terceiro passo da regra (o
-                // primeiro atribuído) não é alcançável: todo evento tem colaborador (issue #58).
+                // COM-12: quem concluiu e, sem o registro, quem disparou o evento. Todo evento tem colaborador.
                 var concluidoPorId = atendimento?.ConcluidoPorColaboradorId ?? evento.ColaboradorId;
                 var concluidoPor = new Credito(concluidoPorId, nomes.GetValueOrDefault(concluidoPorId) ?? evento.ColaboradorNome);
 

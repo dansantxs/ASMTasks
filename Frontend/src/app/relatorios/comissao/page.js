@@ -20,7 +20,8 @@ import TourGuia from '../../../components/TourGuia';
 import { getColaboradoresKanban, getClientesKanban } from '../../projetos/kanban/api/kanban';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { getPeriodoPadrao, getRelatorioComissao } from './api/comissao';
-import { compararTexto, periodoParaBuscar, toIsoEndOfDay, toIsoStartOfDay } from './regrasComissao';
+import { compararTexto, periodoParaBuscar } from './regrasComissao';
+import { periodoDoPedido } from '../../../utils/periodoRelatorio';
 import {
   TITULO_DO_RELATORIO,
   cabecalhoDoItem,
@@ -74,8 +75,7 @@ export default function RelatorioComissaoPage() {
   const tipoAprovacao = tipoItemFilter === 'teste';
   // A visão (Detalhada ou Resumo) fica fora: as duas vêm na mesma resposta.
   const opcoes = {
-    dataInicio: toIsoStartOfDay(periodoDaBusca?.inicio),
-    dataFim: toIsoEndOfDay(periodoDaBusca?.fim),
+    ...periodoDoPedido(periodoDaBusca ?? {}),
     tipo: tipoItemFilter,
     colaboradorId: colaboradorFilter === 'todos' ? null : colaboradorFilter,
     clienteId: clienteFilter === 'todos' ? null : clienteFilter,

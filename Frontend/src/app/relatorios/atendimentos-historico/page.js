@@ -24,7 +24,7 @@ import AvisoDeFalha from '../AvisoDeFalha';
 import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
-import { mesAtualParaInputs } from '../../../utils/periodoRelatorio';
+import { mesAtualParaInputs, periodoDoPedido } from '../../../utils/periodoRelatorio';
 import { opcaoDeCliente } from '../../../utils/nomeCliente';
 
 const columns = [
@@ -61,27 +61,6 @@ const getTipoLabel = (tipo) =>
   tipo === 'C' ? 'Conclusão' : tipo === 'R' ? 'Reabertura' : tipo === 'A' ? 'Agendamento' : ' ';
 const getStatusLabel = (status) => (status === 'R' ? 'Concluído' : status === 'A' ? 'Agendado' : status ?? ' ');
 
-// Enquanto o usuário ainda está digitando o ano no <input type="date">, o navegador já reporta
-// um valor "completo" com o ano truncado (ex.: 0020-08-26 depois de digitar só "20") — sem essa
-// checagem, isso vira uma busca com uma data absurda a cada tecla, derrubando o backend com
-// "SqlDateTime overflow" antes do usuário terminar de digitar o ano.
-function anoCompleto(dateValue) {
-  const ano = Number(dateValue?.slice(0, 4));
-  return Number.isFinite(ano) && ano >= 1753;
-}
-
-function toIsoStartOfDay(dateValue) {
-  if (!dateValue || !anoCompleto(dateValue)) return null;
-  // COM-02: o período vai em hora local, sem fuso, como o banco grava (DateTime.Now); com
-  // toISOString() ele chegava em UTC e o recorte do servidor andava 3 horas (issue #52).
-  return `${dateValue}T00:00:00`;
-}
-
-function toIsoEndOfDay(dateValue) {
-  if (!dateValue || !anoCompleto(dateValue)) return null;
-  return `${dateValue}T23:59:59`;
-}
-
 export default function HistoricoAtendimentosReportPage() {
   const [search, setSearch] = useState('');
   const [tipoFilter, setTipoFilter] = useState('todos');
@@ -101,8 +80,7 @@ export default function HistoricoAtendimentosReportPage() {
       tipo: tipoFilter,
       clienteId: clienteFilter,
       colaboradorId: colaboradorFilter,
-      dataInicio: toIsoStartOfDay(dataInicioFilter),
-      dataFim: toIsoEndOfDay(dataFimFilter),
+      ...periodoDoPedido({ inicio: dataInicioFilter, fim: dataFimFilter }),
     }),
     [tipoFilter, clienteFilter, colaboradorFilter, dataInicioFilter, dataFimFilter]
   );
