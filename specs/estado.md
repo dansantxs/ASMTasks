@@ -4,12 +4,14 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Spec e design do M04 (#23), branch `docs/M04-spec`.
+- M04a (#23): script de banco e marcações nos cadastros, branch `feat/M04a-banco-e-cadastros`.
 
 ## Marco atual
 
 **M04 — Marcações da etapa de elaboração e do setor de teste no cadastro** (#23), em
-`specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aguardando aprovação.
+`specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aprovados (PR #100).
+
+No deploy: rodar `migration_M04.sql` antes de subir o servidor, e conferir antes a consulta da seção 6 da spec.
 
 ## Marco anterior
 

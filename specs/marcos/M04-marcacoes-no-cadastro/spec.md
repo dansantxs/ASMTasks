@@ -4,7 +4,7 @@ O **quê** o marco entrega. O **como** fica em [design.md](design.md). Processo:
 
 | | |
 |---|---|
-| **Status** | Rascunho |
+| **Status** | Aprovada (PR #100) |
 | **Data** | 31/12/2026 |
 | **Requisitos** | ETP-06, ETP-07, ETP-09, ETP-18, ETP-19, ETP-21 ([etapas-e-fluxo.md](../../dominio/etapas-e-fluxo.md)); COM-08, COM-10, COM-11, COM-22 ([comissao.md](../../dominio/comissao.md)); regras novas de cadastro na seção 4 |
 | **ADRs** | 0001, 0002, 0003 |
@@ -30,15 +30,15 @@ marcação "Setor de Teste"); **Análise**, **Elaboração** (marcação "Etapa 
 
 | Id | Dado | Quando | Então | Teste |
 |---|---|---|---|---|
-| M04-01 | Banco da 1.14.0 com a etapa "Elaboração" e o setor "Suporte" | O script do marco roda | Só a etapa "Elaboração" fica marcada como de elaboração, e só o setor "Suporte", como de teste (CA-3) | — |
-| M04-02 | Banco em que o script já rodou e a marcação foi trocada depois no cadastro | O script roda de novo | Nada muda, e não há erro | — |
-| M04-03 | Banco com uma etapa inativa "Desenvolvimento" e a ativa "Elaboração" | O script roda | Só a ativa fica marcada, e o script avisa que havia mais de uma candidata e quais eram | — |
-| M04-04 | Banco sem nenhuma etapa nem setor com esses nomes | O script roda | Nada fica marcado, o script avisa, e não há erro | — |
-| M04-05 | "Elaboração" marcada | "Análise" é salva com a marcação | "Análise" fica marcada e "Elaboração", desmarcada (CA-1) | — |
-| M04-06 | Etapa marcada como final, ou como de teste | Ela é salva também como de elaboração, ao criar ou ao alterar | O cadastro recusa, diz o motivo e não muda nenhuma etapa (CA-2) | — |
-| M04-07 | "Suporte" marcado | "Desenvolvimento" é salvo com a marcação | "Desenvolvimento" fica marcado e "Suporte", desmarcado (CA-8) | — |
-| M04-08 | Nenhuma etapa ativa marcada como de elaboração (nenhuma, ou só uma inativa) | A tela de Etapas abre | Aparece um aviso de que a marcação está faltando e do que deixa de funcionar; com uma ativa marcada, não aparece (CA-6) | — |
-| M04-09 | Etapa e setor marcados | As telas de Etapas e de Setores abrem | A marcação aparece na lista, no detalhe e no formulário, ao lado das que já existem | — |
+| M04-01 | Banco da 1.14.0 com a etapa "Elaboração" e o setor "Suporte" | O script do marco roda | Só a etapa "Elaboração" fica marcada como de elaboração, e só o setor "Suporte", como de teste (CA-3) | `MarcacoesDoCadastroTestes`, `MigracaoM04Testes` |
+| M04-02 | Banco em que o script já rodou e a marcação foi trocada depois no cadastro | O script roda de novo | Nada muda, e não há erro | `MarcacoesDoCadastroTestes` |
+| M04-03 | Banco com uma etapa inativa "Desenvolvimento" e a ativa "Elaboração" | O script roda | Só a ativa fica marcada, e o script avisa que havia mais de uma candidata e quais eram | `MarcacoesDoCadastroTestes` |
+| M04-04 | Banco sem nenhuma etapa nem setor com esses nomes | O script roda | Nada fica marcado, o script avisa, e não há erro | `MarcacoesDoCadastroTestes` |
+| M04-05 | "Elaboração" marcada | "Análise" é salva com a marcação | "Análise" fica marcada e "Elaboração", desmarcada (CA-1) | `MarcacoesDoCadastroTestes` |
+| M04-06 | Etapa marcada como final, ou como de teste | Ela é salva também como de elaboração, ao criar ou ao alterar | O cadastro recusa, diz o motivo e não muda nenhuma etapa (CA-2) | `MarcacoesDoCadastroTestes`, `marcacoesDoCadastro.test.js` |
+| M04-07 | "Suporte" marcado | "Desenvolvimento" é salvo com a marcação | "Desenvolvimento" fica marcado e "Suporte", desmarcado (CA-8) | `MarcacoesDoCadastroTestes` |
+| M04-08 | Nenhuma etapa ativa marcada como de elaboração (nenhuma, ou só uma inativa) | A tela de Etapas abre | Aparece um aviso de que a marcação está faltando e do que deixa de funcionar; com uma ativa marcada, não aparece (CA-6) | `marcacoesDoCadastro.test.js` |
+| M04-09 | Etapa e setor marcados | As telas de Etapas e de Setores abrem | A marcação aparece na lista, no detalhe e no formulário, ao lado das que já existem | `MarcacoesDoCadastroTestes`, `marcacoesDoCadastro.test.js`; conferência na tela |
 
 ### As regras usam as marcações (M04b)
 

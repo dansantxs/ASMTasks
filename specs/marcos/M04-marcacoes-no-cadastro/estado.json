@@ -1,11 +1,11 @@
 {
   "marco": "M04",
   "issue": 23,
-  "etapa": "AGUARDANDO_G2",
-  "branch": "docs/M04-spec",
+  "etapa": "AGUARDANDO_MERGE",
+  "branch": "feat/M04a-banco-e-cadastros",
   "pr": {
-    "id": null,
-    "numero": 100
+    "id": "M04a",
+    "numero": null
   },
   "feitos": [],
   "contadores": {
@@ -17,10 +17,10 @@
   ],
   "portoes": {
     "G1": "\"Aprovo o plano da 23\" (Daniel, 2026-12-31)",
-    "G2": null
+    "G2": "PR #100 mesclado (2026-12-31)"
   },
   "ressalvas": [
-    "Spec e design escritos sem os subagentes da fábrica",
+    "Spec, design e M04a escritos sem os subagentes da fábrica",
     "Consulta das etapas e do setor no banco em uso (seção 6 da spec) sem resposta: conferir antes de rodar o script"
   ],
   "bloqueios": [],
