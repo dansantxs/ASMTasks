@@ -1,10 +1,10 @@
 # Ajustes no Início e no Histórico de Tarefas
 
-- **Status:** aprovada (Daniel, 2026-11-17)
+- **Status:** implementada (aprovada por Daniel em 2026-11-17; plano revisto e aprovado em 2026-12-31)
 - **Pedido por:** Daniel, 2026-11-17 (com prints da tela); item F em 2026-11-18
 - **Branches:** uma por item, indicada em cada seção
-- **Versão:** <!-- preencher ao implementar -->
-- **Specs de domínio afetadas:** `dashboard.md` (a escrever); `relatorios-historico.md` (a escrever);
+- **Versão:** 1.15.0
+- **Specs de domínio afetadas:** `dominio/inicio.md`; `dominio/relatorios-historico.md`;
   `dominio/comissao.md` (COM-10, COM-11, só citadas)
 
 Seis ajustes pequenos e independentes, numa spec só. Cada seção vira uma branch.

@@ -46,5 +46,7 @@ A juntar na 1.15.0:
   a busca procura em todos, sem diferenciar acentos (#65).
 - Kanban: o detalhe da tarefa mostra quem a elaborou, e, na etapa de teste, o cartão também, com o responsável como
   "Testando:" (#71).
+- Histórico de Tarefas: o filtro de etapa traz só as tarefas que estão hoje na etapa escolhida, e o filtro Colaborador
+  vem em ordem alfabética (#14).
 - Comissão e Histórico de Atendimentos: o atendimento reaberto e concluído de novo em outro mês conta só no mês da
   última conclusão. Antes entrava nos dois, e o mês antigo creditava quem fez a conclusão nova (#59, #73).
