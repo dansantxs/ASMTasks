@@ -153,6 +153,17 @@ namespace API.DB.DAOs
             return await cmd.ExecuteNonQueryAsync() > 0;
         }
 
+        /// <summary>ETP-24: até quando vai a sessão mais recente do usuário (hora local, como DataHoraInicio).</summary>
+        public async Task AtualizarFimDaSessaoAsync(DBContext dbContext, int usuarioId, DateTime expiraEm)
+        {
+            await using var con = await dbContext.GetConnectionAsync();
+            await using var cmd = con.CreateCommand();
+            cmd.CommandText = "UPDATE Usuario SET SessaoExpiraEm = @ExpiraEm WHERE Id = @Id";
+            cmd.Parameters.AddWithValue("@Id", usuarioId);
+            cmd.Parameters.AddWithValue("@ExpiraEm", expiraEm);
+            await cmd.ExecuteNonQueryAsync();
+        }
+
         public async Task AtualizarStatusPorColaboradorIdAsync(DBContext dbContext, int colaboradorId, bool ativo)
         {
             await using var con = await dbContext.GetConnectionAsync();

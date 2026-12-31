@@ -1,6 +1,7 @@
 using API.DB;
 using API.DTOs.Auth;
 using API.Models;
+using API.Regras;
 using API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +17,7 @@ namespace API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
-    public class AuthController(DBContext dbContext, IConfiguration configuration, SessaoAtivaTracker sessaoAtivaTracker) : ControllerBase
+    public class AuthController(DBContext dbContext, IConfiguration configuration, SessaoExpiradaProcessor sessaoExpirada) : ControllerBase
     {
 
         [HttpPost("login")]
@@ -34,12 +35,13 @@ namespace API.Controllers
             var jwtKey = configuration["Jwt:Key"] ?? "***REMOVED***";
             var jwtIssuer = configuration["Jwt:Issuer"] ?? "ASMTasks";
             var jwtAudience = configuration["Jwt:Audience"] ?? "ASMTasks.Frontend";
-            var expirationMinutes = int.TryParse(configuration["Jwt:ExpirationMinutes"], out var parsedExp) ? parsedExp : 720;
 
-            var expiresAt = DateTime.UtcNow.AddMinutes(expirationMinutes);
+            var agora = DateTime.Now;
+            var expiresAt = agora.ToUniversalTime() + LimiteDaSessao.Duracao(configuration);
             var token = GerarToken(usuario, jwtKey, jwtIssuer, jwtAudience, expiresAt);
 
-            sessaoAtivaTracker.RegistrarSessao(usuario.Id, expiresAt);
+            // ETP-24: o limite das tarefas em andamento passa a ser o desta sessão.
+            await sessaoExpirada.RenovarSessaoAsync(usuario.Id, usuario.ColaboradorId, agora, HttpContext.RequestAborted);
 
             // SameSite=None é necessário quando frontend e backend estão em origens distintas (dev).
             // Em produção, com mesmo domínio, defina Jwt:SameSite=Strict no appsettings.
@@ -76,10 +78,7 @@ namespace API.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         public IActionResult Logout()
         {
-            var usuarioIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (int.TryParse(usuarioIdClaim, out var usuarioId))
-                sessaoAtivaTracker.RemoverSessao(usuarioId);
-
+            // ETP-24: sair não pausa a tarefa nem muda o limite dela.
             var sameSiteConfig = configuration["Jwt:SameSite"] ?? "None";
             var sameSiteMode = sameSiteConfig.Equals("Strict", StringComparison.OrdinalIgnoreCase)
                 ? SameSiteMode.Strict

@@ -25,7 +25,7 @@ namespace API.Services
                 {
                     using var scope = _serviceProvider.CreateScope();
                     var processor = scope.ServiceProvider.GetRequiredService<SessaoExpiradaProcessor>();
-                    var tarefasPausadas = await processor.ProcessarAsync(stoppingToken);
+                    var tarefasPausadas = await processor.ProcessarAsync(DateTime.Now, stoppingToken);
 
                     if (tarefasPausadas > 0)
                     {
