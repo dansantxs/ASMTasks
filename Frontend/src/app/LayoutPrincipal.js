@@ -2,6 +2,8 @@
 
 import { BarraLateral } from "../components/BarraLateral";
 import CronometroTarefa from "../components/CronometroTarefa";
+import { TOASTER_DE_AVISOS } from '../hooks/useAvisoDePausa';
+import { Toaster } from 'sonner';
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
@@ -145,6 +147,7 @@ export default function LayoutPrincipal({ children }) {
       </main>
 
       <CronometroTarefa enabled={autenticacaoVerificada} />
+      <Toaster id={TOASTER_DE_AVISOS} position="top-center" />
     </div>
   );
 }

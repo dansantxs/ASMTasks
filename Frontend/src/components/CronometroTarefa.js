@@ -6,7 +6,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { PictureInPicture2, Pause, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { pausarTarefa } from '../app/projetos/kanban/api/kanban';
+import { useAvisoDePausa } from '../hooks/useAvisoDePausa';
 import { useTarefaEmAndamento } from '../hooks/useTarefaEmAndamento';
+import { pausaEstaProxima, textoDaPausaProxima } from '../utils/avisoDePausa';
 
 function formatarDuracao(segundos) {
   const h = Math.floor(segundos / 3600);
@@ -36,6 +38,7 @@ function useCronometro(dataHoraInicio) {
 function ConteudoPip({
   tarefa,
   tempoFormatado,
+  avisoPausa,
   formPausaAberto,
   observacao,
   onObservacaoChange,
@@ -74,6 +77,7 @@ function ConteudoPip({
       <p style={{ fontSize: 30, fontWeight: 700, margin: '2px 0 8px', fontVariantNumeric: 'tabular-nums' }}>
         {tempoFormatado}
       </p>
+      {avisoPausa && <p style={{ fontSize: 12, color: '#fdba74', margin: '-6px 0 2px' }}>{avisoPausa}</p>}
 
       {formPausaAberto ? (
         <>
@@ -160,6 +164,8 @@ export default function CronometroTarefa({ enabled = true }) {
   const { tarefa } = useTarefaEmAndamento({ enabled });
   const segundos = useCronometro(tarefa?.dataHoraInicio);
   const tempoFormatado = formatarDuracao(segundos);
+  const avisoPausa = pausaEstaProxima(tarefa, Date.now()) ? textoDaPausaProxima(tarefa) : null;
+  useAvisoDePausa(tarefa);
   const queryClient = useQueryClient();
 
   const [minimizado, setMinimizado] = useState(false);
@@ -219,6 +225,7 @@ export default function CronometroTarefa({ enabled = true }) {
       <ConteudoPip
         tarefa={tarefa}
         tempoFormatado={tempoFormatado}
+        avisoPausa={avisoPausa}
         formPausaAberto={formPausaAberto}
         observacao={observacao}
         onObservacaoChange={setObservacao}
@@ -274,6 +281,7 @@ export default function CronometroTarefa({ enabled = true }) {
           {tarefa.titulo}
         </p>
         <p className="text-2xl font-bold font-mono tabular-nums mb-3">{tempoFormatado}</p>
+        {avisoPausa && <p className="text-xs text-orange-300 -mt-2 mb-3">{avisoPausa}</p>}
 
         {formPausaAberto ? (
           <div className="space-y-2">

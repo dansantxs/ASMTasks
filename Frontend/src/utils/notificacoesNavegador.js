@@ -13,10 +13,10 @@ export function solicitarPermissaoNotificacao() {
   }
 }
 
-export async function exibirNotificacaoNativa(titulo, { body } = {}) {
+export async function exibirNotificacaoNativa(titulo, { body, tag } = {}) {
   if (!suportado() || Notification.permission !== 'granted') return;
 
-  const opcoes = { body, icon: ICONE, badge: ICONE, tag: `asmtasks-notificacao-${Date.now()}` };
+  const opcoes = { body, icon: ICONE, badge: ICONE, tag: tag ?? `asmtasks-notificacao-${Date.now()}` };
 
   try {
     if (navigator.serviceWorker) {

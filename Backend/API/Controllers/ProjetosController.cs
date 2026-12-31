@@ -5,6 +5,7 @@ using API.DTOs.Projetos;
 using API.DTOs.Relatorios;
 using API.Models;
 using API.Regras;
+using API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
@@ -666,12 +667,18 @@ namespace API.Controllers
 
         [HttpGet("tarefas/minha-atual")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> ObterMinhaTarefaEmAndamento()
+        public async Task<IActionResult> ObterMinhaTarefaEmAndamento([FromServices] PausaAutomaticaProcessor pausaAutomatica)
         {
             try
             {
                 var colaboradorLogado = ObterColaboradorIdLogado();
                 var tarefa = await _projetosDAO.ObterTarefaEmAndamentoDetalhadaAsync(_dbContext, colaboradorLogado);
+                if (tarefa != null)
+                {
+                    var (hora, motivo) = await pausaAutomatica.ObterLimiteAsync(tarefa.DataHoraInicio, tarefa.SessaoExpiraEm);
+                    tarefa.PausaAutomaticaEm = hora;
+                    tarefa.PausaAutomaticaMotivo = motivo == MotivoDoLimite.FimDoExpediente ? "expediente" : "sessao";
+                }
                 return Ok(tarefa);
             }
             catch (ValidationException ex)
