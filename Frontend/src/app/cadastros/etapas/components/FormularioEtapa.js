@@ -7,7 +7,7 @@ import { Input } from '../../../../components/ui/form/input';
 import { Label } from '../../../../components/ui/form/label';
 import { Textarea } from '../../../../components/ui/form/textarea';
 import { Switch } from '../../../../components/ui/form/switch';
-import { toast } from 'sonner';
+import { conflitoDeMarcacoes } from '../utils/marcacoesDaEtapa';
 
 export default function FormularioEtapa({
   open,
@@ -22,6 +22,7 @@ export default function FormularioEtapa({
     active: true,
     isFinalStage: false,
     isTestStage: false,
+    isElaborationStage: false,
   });
   const [errors, setErrors] = useState({});
 
@@ -33,6 +34,7 @@ export default function FormularioEtapa({
         active: etapa.active,
         isFinalStage: etapa.isFinalStage ?? false,
         isTestStage: etapa.isTestStage ?? false,
+        isElaborationStage: etapa.isElaborationStage ?? false,
       });
     } else {
       setFormData({
@@ -41,6 +43,7 @@ export default function FormularioEtapa({
         active: true,
         isFinalStage: false,
         isTestStage: false,
+        isElaborationStage: false,
       });
     }
     setErrors({});
@@ -60,6 +63,9 @@ export default function FormularioEtapa({
         newErrors.name = 'Já existe uma etapa com este nome';
       }
     }
+
+    const conflito = conflitoDeMarcacoes(formData);
+    if (conflito) newErrors.marcacoes = conflito;
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -152,6 +158,35 @@ export default function FormularioEtapa({
               </div>
             );
           })()}
+
+          {(() => {
+            const atual = etapasExistentes.find(
+              (e) => e.isElaborationStage && e.id !== (etapa?.id ?? null)
+            );
+            return (
+              <div id="tour-etapa-form-elaboracao" className="rounded-lg border p-3 bg-purple-50 border-purple-200">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="isElaborationStage" className="text-sm font-medium cursor-pointer text-purple-800">
+                    Etapa de Elaboração
+                  </Label>
+                  <Switch
+                    id="isElaborationStage"
+                    checked={formData.isElaborationStage}
+                    onCheckedChange={(v) => setFormData(prev => ({ ...prev, isElaborationStage: v }))}
+                  />
+                </div>
+                {atual && formData.isElaborationStage && (
+                  <p className="mt-2 text-xs text-purple-800">
+                    Ao salvar, a etapa &quot;{atual.name}&quot; deixa de ser a de elaboração.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          {errors.marcacoes && (
+            <p className="text-sm text-destructive">{errors.marcacoes}</p>
+          )}
 
           <div id="tour-etapa-form-botoes" className="flex justify-end gap-3 pt-4">
             <Button

@@ -3,7 +3,7 @@ import { useState, useCallback } from 'react';
 import { usePreferenciaLocal } from '../../../hooks/usePreferenciaLocal';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from '../../../components/ui/base/button';
-import { Plus, Workflow } from 'lucide-react';
+import { AlertTriangle, Plus, Workflow } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { DialogoConfirmarExclusao } from './components/DialogoConfirmarExclusao';
 import FormularioEtapa from './components/FormularioEtapa';
@@ -11,6 +11,7 @@ import ListaEtapas from './components/ListaEtapas';
 import DialogoVisualizarEtapa from './components/DialogoVisualizarEtapa';
 import AlternarVisualizacao from '../../../components/AlternarVisualizacao';
 import TourGuia from '../../../components/TourGuia';
+import { etapaDaApi, etapaParaApi, faltaEtapaDeElaboracao } from './utils/marcacoesDaEtapa';
 import { getEtapas, criarEtapa, atualizarEtapa, inativarEtapa, reativarEtapa } from './api/etapas';
 
 export default function EtapasPage() {
@@ -27,15 +28,7 @@ export default function EtapasPage() {
     queryFn: getEtapas,
   });
 
-  const etapas = etapasApi.map(e => ({
-    id: e.id,
-    name: e.nome,
-    description: e.descricao,
-    active: e.ativo,
-    hasActiveTasks: e.possuiTarefasAtivas ?? false,
-    isFinalStage: e.ehEtapaFinal ?? false,
-    isTestStage: e.ehEtapaTeste ?? false,
-  }));
+  const etapas = etapasApi.map(etapaDaApi);
 
   const criar = useMutation({
     mutationFn: criarEtapa,
@@ -77,12 +70,7 @@ export default function EtapasPage() {
   });
 
   const handleSalvarEtapa = (stageData) => {
-    const dataAPI = {
-      nome: stageData.name,
-      descricao: stageData.description,
-      ehEtapaFinal: stageData.isFinalStage ?? false,
-      ehEtapaTeste: stageData.isTestStage ?? false,
-    };
+    const dataAPI = etapaParaApi(stageData);
     if (etapaSelecionada) atualizar.mutate({ id: etapaSelecionada.id, data: dataAPI });
     else criar.mutate(dataAPI);
   };
@@ -220,6 +208,14 @@ export default function EtapasPage() {
             },
           },
           {
+            element: '#tour-etapa-form-elaboracao',
+            popover: {
+              title: 'Etapa de Elaboração',
+              description: 'Ative na etapa em que a tarefa é <strong>elaborada</strong>. Só pode haver uma: marcar outra desmarca a anterior. Ela não pode ser a etapa final nem a de teste.',
+              side: 'top',
+            },
+          },
+          {
             element: '#tour-etapa-form-botoes',
             popover: {
               title: 'Possíveis Erros ao Salvar',
@@ -300,6 +296,16 @@ export default function EtapasPage() {
             </Button>
           </div>
         </div>
+
+        {faltaEtapaDeElaboracao(etapas) && (
+          <div role="alert" className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            <AlertTriangle className="h-5 w-5 flex-shrink-0 text-amber-600" />
+            <p>
+              <strong>Nenhuma etapa ativa está marcada como Etapa de Elaboração.</strong> Sem ela, nenhuma tarefa
+              aparece como Reservada, e a Comissão não reconhece quem elaborou. Edite a etapa e ligue a marcação.
+            </p>
+          </div>
+        )}
 
         <ListaEtapas
           etapas={etapas}

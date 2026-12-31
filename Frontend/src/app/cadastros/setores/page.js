@@ -12,6 +12,7 @@ import AlternarVisualizacao from '../../../components/AlternarVisualizacao';
 import { DialogoConfirmarExclusao } from './components/DialogoConfirmarExclusao';
 import DialogoVisualizarSetor from './components/DialogoVisualizarSetor';
 import TourGuia from '../../../components/TourGuia';
+import { setorDaApi, setorParaApi } from './utils/setorDaApi';
 import { getSetores, criarSetor, atualizarSetor, inativarSetor, reativarSetor } from './api/setores';
 
 export default function SetoresPage() {
@@ -28,14 +29,7 @@ export default function SetoresPage() {
     queryFn: getSetores,
   });
 
-  const setores = setoresApi.map(s => ({
-    id: s.id,
-    name: s.nome,
-    description: s.descricao,
-    active: s.ativo,
-    hasActiveEmployees: s.possuiFuncionariosAtivos,
-    hasActiveTasks: s.possuiTarefasAtivas ?? false,
-  }));
+  const setores = setoresApi.map(setorDaApi);
 
   const criar = useMutation({
     mutationFn: criarSetor,
@@ -77,7 +71,7 @@ export default function SetoresPage() {
   });
 
   const handleSalvarSetor = (sectorData) => {
-    const dataAPI = { nome: sectorData.name, descricao: sectorData.description };
+    const dataAPI = setorParaApi(sectorData);
     if (setorSelecionado) atualizar.mutate({ id: setorSelecionado.id, data: dataAPI });
     else criar.mutate(dataAPI);
   };
@@ -204,6 +198,14 @@ export default function SetoresPage() {
               title: 'Descrição',
               description: 'Campo <strong>opcional</strong>. Descreva as responsabilidades ou o propósito do setor.',
               side: 'bottom',
+            },
+          },
+          {
+            element: '#tour-setor-form-teste',
+            popover: {
+              title: 'Setor de Teste',
+              description: 'Ative no setor que <strong>testa</strong> as tarefas. Só pode haver um: marcar outro desmarca o anterior.',
+              side: 'top',
             },
           },
           {
