@@ -81,6 +81,10 @@ regras próprias desses relatórios não são verificadas aqui.
 | M01-116 | O mesmo atendimento | O relatório de dezembro é gerado | O atendimento entra uma vez, com o crédito de Caio (COM-04, COM-12). Acrescentado depois do marco, pela #59. | `backend · Testes/casos/comissao/M01-116.json` |
 | M01-117 | O mesmo atendimento | O Histórico de Atendimentos de novembro e o de dezembro são abertos | Na Agrupada ele só aparece em dezembro, com Caio; a Detalhada mostra cada conclusão no mês dela (COM-04). Acrescentado depois do marco, pela #73. | `backend · Backend/API.Testes/CasosDosHistoricosTestes.cs` |
 | M01-118 | Período de 01/11 a 30/11 nos Históricos de Tarefas e de Atendimentos | A tela busca | O pedido vai de 01/11 00:00:00 a 30/11 23:59:59, em hora local; data em branco ou incompleta vai sem limite (COM-02). Acrescentado depois do marco, pela #56. | `frontend · Frontend/testes/periodoDosHistoricos.test.js` |
+| M01-119 | Tarefa com mais horas do que o previsto na execução e no teste | O Início abre, com ela na etapa final e fora dela | Na etapa final, não está em nenhum Em Atraso; fora dela, está nos dois (DSH-01). Acrescentado depois do marco, pela #14. | `backend · Backend/API.Testes/ListasDoInicioTestes.cs` |
+| M01-120 | Ana só com tarefa em Concluído, Beto com uma em Concluído e outra em aberto | O Início abre | Ana aparece em Sem Tarefas Atribuídas e Beto, na Carga por Colaborador (DSH-02). Acrescentado depois do marco, pela #14. | `backend · Backend/API.Testes/ListasDoInicioTestes.cs` |
+| M01-121 | Tarefas de três clientes, lançadas em dias diferentes | O Início abre com cada ordem, pela razão social e pelo nome fantasia | As listas saem pelo nome mostrado do cliente ou pelas mais recentes, também em Por Etapa (DSH-03). Acrescentado depois do marco, pela #14. | `backend · Backend/API.Testes/ListasDoInicioTestes.cs` |
+| M01-122 | Navegador com "Etapa e colaborador" guardado | O Início abre | A ordem é Cliente (DSH-03). Acrescentado depois do marco, pela #14. | `frontend · Frontend/testes/ordemDasListas.test.js` |
 
 **Montagem de cada item (M01f)**
 
