@@ -30,7 +30,7 @@ namespace API.Testes.Infra
         public async ValueTask InitializeAsync()
         {
             _stringConexaoServidor = await SubirServidorAsync();
-            await CriarBancoAsync();
+            StringConexao = await CriarBancoAsync(NomeDoBanco);
 
             Api = new ApiDeTeste(StringConexao);
             // Força a subida agora: o Program.cs sincroniza os níveis de acesso no banco novo.
@@ -51,15 +51,7 @@ namespace API.Testes.Infra
 
             if (_servidorExterno && !string.IsNullOrEmpty(_stringConexaoServidor))
             {
-                SqlConnection.ClearAllPools();
-                await using var con = new SqlConnection(_stringConexaoServidor);
-                await con.OpenAsync();
-                await using var cmd = con.CreateCommand();
-                cmd.CommandText =
-                    $"IF DB_ID(N'{NomeDoBanco}') IS NOT NULL BEGIN " +
-                    $"ALTER DATABASE [{NomeDoBanco}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; " +
-                    $"DROP DATABASE [{NomeDoBanco}]; END";
-                await cmd.ExecuteNonQueryAsync();
+                await ApagarBancoAsync(NomeDoBanco);
             }
 
             if (_container != null)
@@ -79,6 +71,38 @@ namespace API.Testes.Infra
             var con = new SqlConnection(StringConexao);
             await con.OpenAsync();
             return con;
+        }
+
+        /// <summary>
+        /// Um banco só do teste, com a estrutura do schema.sql e sem a API, para o que muda a estrutura (scripts de
+        /// migração). É apagado no fim.
+        /// </summary>
+        public async Task ComBancoProprioAsync(Func<SqlConnection, Task> usar)
+        {
+            var nome = ConfiguracaoDeTeste.PrefixoDoBanco + Guid.NewGuid().ToString("N")[..12];
+            try
+            {
+                await using var con = new SqlConnection(await CriarBancoAsync(nome));
+                await con.OpenAsync();
+                await usar(con);
+            }
+            finally
+            {
+                await ApagarBancoAsync(nome);
+            }
+        }
+
+        private async Task ApagarBancoAsync(string nome)
+        {
+            SqlConnection.ClearAllPools();
+            await using var con = new SqlConnection(_stringConexaoServidor);
+            await con.OpenAsync();
+            await using var cmd = con.CreateCommand();
+            cmd.CommandText =
+                $"IF DB_ID(N'{nome}') IS NOT NULL BEGIN " +
+                $"ALTER DATABASE [{nome}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; " +
+                $"DROP DATABASE [{nome}]; END";
+            await cmd.ExecuteNonQueryAsync();
         }
 
         private async Task<string> SubirServidorAsync()
@@ -109,23 +133,24 @@ namespace API.Testes.Infra
             }
         }
 
-        private async Task CriarBancoAsync()
+        private async Task<string> CriarBancoAsync(string nome)
         {
             await using (var con = new SqlConnection(_stringConexaoServidor))
             {
                 await con.OpenAsync();
                 await using var cmd = con.CreateCommand();
-                cmd.CommandText = $"CREATE DATABASE [{NomeDoBanco}]";
+                cmd.CommandText = $"CREATE DATABASE [{nome}]";
                 await cmd.ExecuteNonQueryAsync();
             }
 
-            StringConexao = new SqlConnectionStringBuilder(_stringConexaoServidor)
+            var stringConexao = new SqlConnectionStringBuilder(_stringConexaoServidor)
             {
-                InitialCatalog = NomeDoBanco,
+                InitialCatalog = nome,
                 TrustServerCertificate = true
             }.ConnectionString;
 
-            await using var conBanco = await AbrirConexaoAsync();
+            await using var conBanco = new SqlConnection(stringConexao);
+            await conBanco.OpenAsync();
             foreach (var lote in EsquemaDoBanco.LerLotes())
             {
                 await using var cmd = conBanco.CreateCommand();
@@ -140,6 +165,8 @@ namespace API.Testes.Infra
                     throw new InvalidOperationException($"O schema.sql falhou num banco vazio, no lote:\n{inicio}", ex);
                 }
             }
+
+            return stringConexao;
         }
     }
 

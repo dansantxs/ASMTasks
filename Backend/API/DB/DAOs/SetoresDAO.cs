@@ -9,14 +9,15 @@ namespace API.DB.DAOs
             await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
             cmd.CommandText = @"
-                INSERT INTO Setor (Nome, Descricao, Ativo)
-                VALUES (@Nome, @Descricao, @Ativo);
+                INSERT INTO Setor (Nome, Descricao, Ativo, EhSetorTeste)
+                VALUES (@Nome, @Descricao, @Ativo, @EhSetorTeste);
                 SELECT CAST(SCOPE_IDENTITY() AS int);
             ";
 
             cmd.Parameters.AddWithValue("@Nome", setor.Nome);
             cmd.Parameters.AddWithValue("@Descricao", (object?)setor.Descricao ?? DBNull.Value);
             cmd.Parameters.AddWithValue("@Ativo", setor.Ativo);
+            cmd.Parameters.AddWithValue("@EhSetorTeste", setor.EhSetorTeste);
             var result = await cmd.ExecuteScalarAsync();
             setor.Id = Convert.ToInt32(result);
 
@@ -28,13 +29,23 @@ namespace API.DB.DAOs
             await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
             cmd.CommandText = @"UPDATE Setor 
-                                SET Nome = @Nome, Descricao = @Descricao 
+                                SET Nome = @Nome, Descricao = @Descricao, EhSetorTeste = @EhSetorTeste
                                 WHERE Id = @Id";
             cmd.Parameters.AddWithValue("@Id", setor.Id);
             cmd.Parameters.AddWithValue("@Nome", setor.Nome);
             cmd.Parameters.AddWithValue("@Descricao", (object?)setor.Descricao ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@EhSetorTeste", setor.EhSetorTeste);
             int linhas = await cmd.ExecuteNonQueryAsync();
             return linhas > 0;
+        }
+
+        public async Task DesmarcarSetorTesteAsync(DBContext dbContext, int? excluirId)
+        {
+            await using var con = await dbContext.GetConnectionAsync();
+            await using var cmd = con.CreateCommand();
+            cmd.CommandText = "UPDATE Setor SET EhSetorTeste = 0 WHERE EhSetorTeste = 1 AND (@ExcluirId IS NULL OR Id <> @ExcluirId)";
+            cmd.Parameters.AddWithValue("@ExcluirId", (object?)excluirId ?? DBNull.Value);
+            await cmd.ExecuteNonQueryAsync();
         }
 
         public async Task<bool> InativarAsync(DBContext dbContext, int id)
@@ -65,7 +76,7 @@ namespace API.DB.DAOs
 
             await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
-            cmd.CommandText = "SELECT Id, Nome, Descricao, Ativo FROM Setor";
+            cmd.CommandText = "SELECT Id, Nome, Descricao, Ativo, EhSetorTeste FROM Setor";
 
             await using var dr = await cmd.ExecuteReaderAsync();
             while (await dr.ReadAsync())
@@ -75,7 +86,8 @@ namespace API.DB.DAOs
                     Id = Convert.ToInt32(dr["Id"]),
                     Nome = dr["Nome"].ToString()!,
                     Descricao = dr["Descricao"]?.ToString(),
-                    Ativo = Convert.ToBoolean(dr["Ativo"])
+                    Ativo = Convert.ToBoolean(dr["Ativo"]),
+                    EhSetorTeste = Convert.ToBoolean(dr["EhSetorTeste"])
                 };
                 setores.Add(setor);
             }
@@ -89,7 +101,7 @@ namespace API.DB.DAOs
 
             await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
-            cmd.CommandText = "SELECT Id, Nome, Descricao, Ativo FROM Setor WHERE Id = @Id";
+            cmd.CommandText = "SELECT Id, Nome, Descricao, Ativo, EhSetorTeste FROM Setor WHERE Id = @Id";
             cmd.Parameters.AddWithValue("@Id", id);
 
             await using var dr = await cmd.ExecuteReaderAsync();
@@ -100,7 +112,8 @@ namespace API.DB.DAOs
                     Id = Convert.ToInt32(dr["Id"]),
                     Nome = dr["Nome"].ToString()!,
                     Descricao = dr["Descricao"]?.ToString(),
-                    Ativo = Convert.ToBoolean(dr["Ativo"])
+                    Ativo = Convert.ToBoolean(dr["Ativo"]),
+                    EhSetorTeste = Convert.ToBoolean(dr["EhSetorTeste"])
                 };
             }
 

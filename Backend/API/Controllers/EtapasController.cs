@@ -46,7 +46,8 @@ namespace API.Controllers
                     Descricao = request.Descricao,
                     Ordem = request.Ordem,
                     EhEtapaFinal = request.EhEtapaFinal,
-                    EhEtapaTeste = request.EhEtapaTeste
+                    EhEtapaTeste = request.EhEtapaTeste,
+                    EhEtapaElaboracao = request.EhEtapaElaboracao ?? false
                 };
 
                 var id = await etapa.CriarAsync(dbContext);
@@ -92,6 +93,7 @@ namespace API.Controllers
                 etapa.Ordem = request.Ordem;
                 etapa.EhEtapaFinal = request.EhEtapaFinal;
                 etapa.EhEtapaTeste = request.EhEtapaTeste;
+                etapa.EhEtapaElaboracao = request.EhEtapaElaboracao ?? etapa.EhEtapaElaboracao;
 
                 await etapa.AtualizarAsync(dbContext);
                 return NoContent();
@@ -210,7 +212,8 @@ namespace API.Controllers
                 PossuiTarefasAtivas = false,
                 Ordem = etapa.Ordem,
                 EhEtapaFinal = etapa.EhEtapaFinal,
-                EhEtapaTeste = etapa.EhEtapaTeste
+                EhEtapaTeste = etapa.EhEtapaTeste,
+                EhEtapaElaboracao = etapa.EhEtapaElaboracao
             });
 
             return Ok(response);
@@ -241,7 +244,8 @@ namespace API.Controllers
                 PossuiTarefasAtivas = false,
                 Ordem = etapa.Ordem,
                 EhEtapaFinal = etapa.EhEtapaFinal,
-                EhEtapaTeste = etapa.EhEtapaTeste
+                EhEtapaTeste = etapa.EhEtapaTeste,
+                EhEtapaElaboracao = etapa.EhEtapaElaboracao
             };
 
             return Ok(response);

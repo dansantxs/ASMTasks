@@ -39,6 +39,7 @@
             "additionalProperties": false,
             "properties": {
               "nome": { "type": "string" },
+              "teste": { "description": "Flag 'Setor de Teste' (ETP-23).", "type": "boolean", "default": false },
               "ativo": { "type": "boolean", "default": true }
             }
           }
@@ -65,6 +66,7 @@
               "nome": { "type": "string" },
               "ordem": { "type": "integer" },
               "teste": { "description": "Flag 'Etapa de Teste'.", "type": "boolean", "default": false },
+              "elaboracao": { "description": "Flag 'Etapa de Elaboração' (ETP-22).", "type": "boolean", "default": false },
               "final": { "description": "Flag 'Etapa Final'.", "type": "boolean", "default": false },
               "ativo": { "type": "boolean", "default": true }
             }

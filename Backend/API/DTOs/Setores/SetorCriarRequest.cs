@@ -10,5 +10,8 @@ namespace API.DTOs.Setores
 
         [StringLength(500)]
         public string? Descricao { get; set; }
+
+        /// <summary>ETP-23. Ausente, a alteração mantém a marcação: a tela aberta desde antes do M04 não a envia.</summary>
+        public bool? EhSetorTeste { get; set; }
     }
 }
