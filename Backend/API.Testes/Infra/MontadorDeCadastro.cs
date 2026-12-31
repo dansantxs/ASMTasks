@@ -69,7 +69,7 @@ namespace API.Testes.Infra
     {
         public static readonly string[] SecoesDoCadastro = ["setores", "colaboradores", "etapas", "clientes", "projetos"];
 
-        private const string SenhaDeTeste = "teste123";
+        public const string SenhaDeTeste = "teste123";
 
         /// <summary>Cadastro efetivo: padrão + `dado` (chave nova acrescenta, existente altera os campos escritos, null remove).</summary>
         public static JsonObject JuntarCadastro(JsonObject? dado, JsonObject? padrao = null)
