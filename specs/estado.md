@@ -4,10 +4,14 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Ajustes no Início (#14, itens A, B, E e F), branch `feat/14-inicio`. O outro PR da #14 é o do Histórico de Tarefas
-  (itens C e D).
+- Spec e design do M04 (#23), branch `docs/M04-spec`.
 
 ## Marco atual
+
+**M04 — Marcações da etapa de elaboração e do setor de teste no cadastro** (#23), em
+`specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aguardando aprovação.
+
+## Marco anterior
 
 **M03 — Regras de negócio no servidor** (#43, que absorve a #41): crédito da Comissão com um cálculo
 só, no servidor, usado também pelo ranking do Início, e regras de mover e trocar conferidas no
@@ -27,11 +31,11 @@ PRs #64 a #69.
 
 ## Próximos marcos já combinados
 
-- Nenhum além do M03.
+- Nenhum além do M04.
 
 ## Fluxo antigo em andamento
 
-- Ajustes no Início e no Histórico (#14): plano revisto e aprovado em 31/12, em dois PRs.
+- Nenhum. O último foi o dos ajustes no Início e no Histórico (#14), PRs #98 e #99.
 
 ## Próxima versão (changelog acumulado)
 
