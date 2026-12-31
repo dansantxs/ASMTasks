@@ -22,7 +22,7 @@ namespace API.Testes.Infra
         private static readonly Type[] _servicosEmSegundoPlano =
         [
             typeof(AtendimentoNotificacaoBackgroundService),
-            typeof(SessaoExpiradaBackgroundService)
+            typeof(PausaAutomaticaBackgroundService)
         ];
 
         public ApiDeTeste(string stringConexao)
