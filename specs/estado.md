@@ -4,17 +4,21 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M04b (#23): as regras usam as marcações do cadastro, branch `feat/M04b-regras-pelas-marcacoes`. Último PR do marco.
+- M05a (#25): Reservado só com início na elaboração, branch `feat/M05-reservado-inicio-na-elaboracao`. PR único do marco.
 
 ## Marco atual
 
+**M05 — Reservado conta só o início feito na elaboração** (#25), em
+`specs/marcos/M05-reservado-inicio-na-elaboracao/`, um PR só, com spec e código. Sem script de banco.
+
+## Marcos anteriores
+
 **M04 — Marcações da etapa de elaboração e do setor de teste no cadastro** (#23), em
-`specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aprovados (PR #100); M04a mesclado (PR #101).
+`specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aprovados (PR #100); M04a e M04b
+mesclados (PRs #101 e #102): marco concluído, ainda sem deploy.
 
 Ordem do deploy: a consulta da seção 6 da spec, `migration_M04.sql`, conferir na saída a etapa e o setor marcados, o
 servidor e, por último, a tela.
-
-## Marco anterior
 
 **M03 — Regras de negócio no servidor** (#43, que absorve a #41): crédito da Comissão com um cálculo
 só, no servidor, usado também pelo ranking do Início, e regras de mover e trocar conferidas no
@@ -34,7 +38,7 @@ PRs #64 a #69.
 
 ## Próximos marcos já combinados
 
-- Nenhum além do M04.
+- Nenhum além do M05.
 
 ## Fluxo antigo em andamento
 
@@ -50,6 +54,8 @@ A juntar na 1.15.0:
 
 - Cadastros: a etapa de elaboração e o setor de teste agora são escolhidos por uma marcação em Etapas e em Setores.
   Renomear a etapa ou o setor não afeta mais o Reservado, o responsável sugerido, a etapa de teste nem a Comissão (#23).
+- Reservado: a tarefa iniciada só em outra etapa, como a Análise, agora aparece como Reservada ao chegar na elaboração,
+  até ser iniciada nela, no Kanban, no Início, em Projetos, no Histórico e na Comissão. O crédito não muda (#25).
 - Busca de cliente: nas combos, no filtro do Kanban e na lupa, o cliente é achado pela razão social e pelo nome
   fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).
 - Cadastro de Clientes: a tela abre e pesquisa rápido mesmo com milhares de clientes. A lista mostra 30 por página, e

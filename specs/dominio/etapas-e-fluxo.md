@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-31, marco M04 (ETP-07, ETP-19, ETP-22 e ETP-23: marcações no cadastro, #23); antes, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39), ETP-21 (#71) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
+- **Última revisão:** 2026-12-31, marco M05 (ETP-09, #25); antes, marco M04 (ETP-07, ETP-19, ETP-22 e ETP-23: marcações no cadastro, #23); antes, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39), ETP-21 (#71) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
   ETP-04, ETP-07, ETP-15 e ETP-17), versão 1.15.0
 
 ## Propósito
@@ -138,8 +138,9 @@ o trabalho". Detalhes e exemplos em
 ### Situação da tarefa
 
 - **ETP-09. Reservado.** A tarefa está "Reservada" quando está na etapa de elaboração e **nunca**
-  foi iniciada (não há nenhum `I` no histórico dela). Se voltar do teste para a elaboração, ela
-  não volta a ser reservada, porque já foi elaborada. *Por quê:* separa o que alguém vai fazer
+  foi iniciada nessa etapa. O início em outra etapa, como a análise ou o teste, não conta (vale a etapa
+  gravada no `I`; o `I` antigo sem etapa conta). Se voltar do teste para a elaboração depois de iniciada
+  nela, não volta a ser reservada, porque já foi elaborada. *Alterada: M05 (#25).* *Por quê:* separa o que alguém vai fazer
   do que já está sendo feito, como o status "Reservado" do sistema antigo.
 - **ETP-10. Status.** "Em andamento" com o cronômetro aberto; "Pausada" se houve pausa depois da
   última mudança de etapa; senão, "Ociosa".
@@ -174,10 +175,7 @@ o trabalho". Detalhes e exemplos em
 
 ## Problemas conhecidos
 
-- **Início fora da elaboração esconde o Reservado.** Hoje, um início em qualquer etapa conta para
-  ETP-09, e uma tarefa iniciada na análise nunca aparece como Reservada. Daniel confirmou em
-  2026-10-30 que isso não é o desejado. Correção em
-  [reservado-so-inicio-na-elaboracao](../mudancas/2026-10-30-reservado-so-inicio-na-elaboracao/spec.md).
+- Nenhum.
 
 ## Perguntas em aberto
 
@@ -243,6 +241,7 @@ o trabalho". Detalhes e exemplos em
   `Frontend/src/app/cadastros/setores/utils/setorDaApi.js`
 - Marcação inicial em banco já existente: `Backend/Database/migration_M04.sql`. Testes das marcações e do
   script: `Backend/API.Testes/MarcacoesDoCadastroTestes.cs`
+- ETP-09: `TarefaSql.EhInicioDaElaboracao`. Testes: `Backend/API.Testes/ReservadoPeloInicioNaElaboracaoTestes.cs` e os casos M05
 - As regras pela marcação: `TarefaSql.EhEtapaElaboracao` e `PassagemPelaElaboracao` nas consultas; a API devolve
   `ehEtapaElaboracao` (etapas, tarefas, eventos e linhas) e `ehSetorTeste` (colaborador), e a tela só lê esses campos.
   Testes: `Backend/API.Testes/RegrasPelasMarcacoesTestes.cs` e os casos M04

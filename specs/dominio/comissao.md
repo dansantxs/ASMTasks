@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `COM`
 - **Tela:** Relatórios › Comissão
-- **Última revisão:** 2026-12-31, marco M04 (COM-10 e dependências: marcação da etapa de elaboração, #23); antes, COM-04 (#59, #73) e COM-12 (#58); antes, 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
+- **Última revisão:** 2026-12-31, marco M05 (COM-08, #25); antes, marco M04 (COM-10 e dependências: marcação da etapa de elaboração, #23); antes, COM-04 (#59, #73) e COM-12 (#58); antes, 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
 - **Origem:** `RelOrcaTempoDesenv.frm` do sistema antigo (SisAlwaysNFe), reformulado na 1.9.0;
   crédito por teste na 1.12.0.
 
@@ -64,8 +64,9 @@ O relatório não calcula valores, só conta itens por colaborador.
 - **COM-07. Linha "Atendimento".** A primeira linha de todo item mostra quem lançou a demanda e
   quando (colaborador e data de cadastro da tarefa ou do atendimento). Não é uma etapa cadastrada.
 - **COM-08. Linha "Reservado".** Quando a tarefa entrou na elaboração e ficou parada antes do
-  primeiro início, esse intervalo aparece como uma linha "Reservado", e a linha da elaboração
-  passa a contar a partir do início. Reinícios depois de pausa não geram nova linha.
+  primeiro início feito nela (ETP-09), esse intervalo aparece como uma linha "Reservado", e a linha da
+  elaboração passa a contar a partir do início. Reinícios depois de pausa não geram nova linha, e o
+  início em outra etapa não conta. *Alterada: M05 (#25).*
 - **COM-09. Tempos.** O tempo previsto vem do cadastro da tarefa. O tempo realizado (execução e
   teste) soma **todo** o histórico da tarefa, inclusive o que aconteceu antes do período.
   Atendimento não tem tempos.
