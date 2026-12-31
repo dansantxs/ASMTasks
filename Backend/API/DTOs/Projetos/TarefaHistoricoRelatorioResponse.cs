@@ -30,6 +30,9 @@ namespace API.DTOs.Projetos
         /// </summary>
         public bool ElaboracaoJaIniciadaNoEvento { get; set; }
 
+        /// <summary>ETP-22: a etapa do evento é a que está marcada hoje como de elaboração, qualquer que seja o nome gravado nele.</summary>
+        public bool EhEtapaElaboracao { get; set; }
+
         /// <summary>
         /// Quem ficou com a tarefa ao entrar na etapa. O responsável gravado na linha de troca de
         /// etapa é o de ANTES da troca, então não serve para dizer de quem é a reserva.

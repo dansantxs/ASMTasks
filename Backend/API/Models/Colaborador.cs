@@ -31,6 +31,8 @@ namespace API.Models
         public Cargo? Cargo { get; set; }
         public string? CargoNome { get; set; }
         public string? SetorNome { get; set; }
+        /// <summary>Só leitura: o setor dele é o marcado como setor de teste (ETP-23).</summary>
+        public bool EhSetorTeste { get; set; }
 
         private static string ApenasDigitos(string? valor)
         {

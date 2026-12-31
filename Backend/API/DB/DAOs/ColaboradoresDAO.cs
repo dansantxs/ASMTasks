@@ -98,7 +98,8 @@ namespace API.DB.DAOs
             cmd.CommandText = @"
                 SELECT col.Id, col.Nome, col.CPF, col.Email, col.Telefone, col.CEP, col.Cidade, col.UF,
                        col.Logradouro, col.Bairro, col.Numero, col.DataNascimento, col.DataAdmissao,
-                       col.Ativo, col.SetorId, col.CargoId, c.Nome AS CargoNome, s.Nome AS SetorNome
+                       col.Ativo, col.SetorId, col.CargoId, c.Nome AS CargoNome, s.Nome AS SetorNome,
+                       COALESCE(s.EhSetorTeste, 0) AS EhSetorTeste
                 FROM Colaborador col
                 LEFT JOIN Cargo c ON col.CargoId = c.Id
                 LEFT JOIN Setor s ON col.SetorId = s.Id";
@@ -125,7 +126,8 @@ namespace API.DB.DAOs
                     SetorId = Convert.ToInt32(dr["SetorId"]),
                     CargoId = Convert.ToInt32(dr["CargoId"]),
                     CargoNome = dr["CargoNome"] == DBNull.Value ? null : dr["CargoNome"].ToString(),
-                    SetorNome = dr["SetorNome"] == DBNull.Value ? null : dr["SetorNome"].ToString()
+                    SetorNome = dr["SetorNome"] == DBNull.Value ? null : dr["SetorNome"].ToString(),
+                    EhSetorTeste = Convert.ToBoolean(dr["EhSetorTeste"])
                 });
             }
 
@@ -139,7 +141,8 @@ namespace API.DB.DAOs
             cmd.CommandText = @"
                 SELECT col.Id, col.Nome, col.CPF, col.Email, col.Telefone, col.CEP, col.Cidade, col.UF,
                        col.Logradouro, col.Bairro, col.Numero, col.DataNascimento, col.DataAdmissao,
-                       col.Ativo, col.SetorId, col.CargoId, c.Nome AS CargoNome, s.Nome AS SetorNome
+                       col.Ativo, col.SetorId, col.CargoId, c.Nome AS CargoNome, s.Nome AS SetorNome,
+                       COALESCE(s.EhSetorTeste, 0) AS EhSetorTeste
                 FROM Colaborador col
                 LEFT JOIN Cargo c ON col.CargoId = c.Id
                 LEFT JOIN Setor s ON col.SetorId = s.Id
@@ -168,7 +171,8 @@ namespace API.DB.DAOs
                     SetorId = Convert.ToInt32(dr["SetorId"]),
                     CargoId = Convert.ToInt32(dr["CargoId"]),
                     CargoNome = dr["CargoNome"] == DBNull.Value ? null : dr["CargoNome"].ToString(),
-                    SetorNome = dr["SetorNome"] == DBNull.Value ? null : dr["SetorNome"].ToString()
+                    SetorNome = dr["SetorNome"] == DBNull.Value ? null : dr["SetorNome"].ToString(),
+                    EhSetorTeste = Convert.ToBoolean(dr["EhSetorTeste"])
                 };
             }
 

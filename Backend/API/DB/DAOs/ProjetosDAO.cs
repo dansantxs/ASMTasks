@@ -347,7 +347,7 @@ namespace API.DB.DAOs
             await using var cmd = con.CreateCommand();
             cmd.Transaction = transaction;
             cmd.CommandText = @"
-                SELECT col.Ativo, s.Nome AS SetorNome
+                SELECT col.Ativo, COALESCE(s.EhSetorTeste, 0) AS EhSetorTeste
                 FROM Colaborador col
                 LEFT JOIN Setor s ON col.SetorId = s.Id
                 WHERE col.Id = @Id;
@@ -357,7 +357,7 @@ namespace API.DB.DAOs
             await using var dr = await cmd.ExecuteReaderAsync();
             if (!await dr.ReadAsync()) return null;
 
-            return new ColaboradorEscolhido(Convert.ToBoolean(dr["Ativo"]), dr["SetorNome"] as string);
+            return new ColaboradorEscolhido(Convert.ToBoolean(dr["Ativo"]), Convert.ToBoolean(dr["EhSetorTeste"]));
         }
 
         /// <summary>Grava a etapa e o responsável e fecha o cronômetro, na transação de quem conferiu o pedido.</summary>
@@ -722,13 +722,16 @@ namespace API.DB.DAOs
             // qualquer início. O responsável gravado nela é o de ANTES da troca de etapa, então
             // quem está com a reserva vem da atribuição do próprio movimento (OUTER APPLY assumiu).
             // A regra fica numa expressão só para a tela e o filtro não discordarem.
-            const string condicaoReservada = @"h.Tipo = 'E'
-                AND (LOWER(h.EtapaNome) LIKE '%elabora%' OR LOWER(h.EtapaNome) LIKE '%desenvolv%')
+            string condicaoReservada = $@"h.Tipo = 'E'
+                AND {TarefaSql.PassagemPelaElaboracao("h.EtapaId")}
                 AND NOT EXISTS (
                     SELECT 1 FROM ProjetoTarefaHistorico hr
                     WHERE hr.TarefaId = h.TarefaId AND hr.Tipo = 'I'
                       AND (hr.DataHoraAcao < h.DataHoraAcao
                            OR (hr.DataHoraAcao = h.DataHoraAcao AND hr.Id <= h.Id)))";
+            // ETP-22: vale para todos os eventos, e não só para o 'E'; a tela e MontagemDeItens leem daqui.
+            string colunaElaboracao = $@",
+                    CASE WHEN {TarefaSql.PassagemPelaElaboracao("h.EtapaId")} THEN 1 ELSE 0 END AS EhEtapaElaboracao";
             string colaboradorEfetivoId = $"CASE WHEN {condicaoReservada} THEN COALESCE(assumiu.ColaboradorId, h.ColaboradorId) ELSE h.ColaboradorId END";
             string colaboradorEfetivoNome = $"CASE WHEN {condicaoReservada} THEN COALESCE(assumiu.ColaboradorNome, h.ColaboradorNome) ELSE h.ColaboradorNome END";
 
@@ -887,7 +890,7 @@ namespace API.DB.DAOs
                                OR (hi.DataHoraAcao = h.DataHoraAcao AND hi.Id <= h.Id))
                     ) THEN 1 ELSE 0 END AS ElaboracaoJaIniciadaNoEvento,
                     " + colaboradorEfetivoId + @" AS ResponsavelReservaId,
-                    " + colaboradorEfetivoNome + @" AS ResponsavelReservaNome" + colunasTempos + colunaDentroDoFiltro + colunaTarefaConcluida + @"
+                    " + colaboradorEfetivoNome + @" AS ResponsavelReservaNome" + colunaElaboracao + colunasTempos + colunaDentroDoFiltro + colunaTarefaConcluida + @"
                 FROM ProjetoTarefaHistorico h
                 INNER JOIN ProjetoTarefa pt ON h.TarefaId = pt.Id
                 INNER JOIN Projeto p ON pt.ProjetoId = p.Id
@@ -925,7 +928,7 @@ namespace API.DB.DAOs
                                           OR (hi.DataHoraAcao = h.DataHoraAcao AND hi.Id <= h.Id))
                                ) THEN 1 ELSE 0 END AS ElaboracaoJaIniciadaNoEvento,
                                {colaboradorEfetivoId} AS ResponsavelReservaId,
-                               {colaboradorEfetivoNome} AS ResponsavelReservaNome,
+                               {colaboradorEfetivoNome} AS ResponsavelReservaNome{colunaElaboracao},
                                pt.TempoExecucaoValor, pt.TempoExecucaoUnidade,
                                pt.TempoTesteValor, pt.TempoTesteUnidade,
                                {colunasRealizados}{colunaTarefaConcluida},
@@ -951,7 +954,7 @@ namespace API.DB.DAOs
                            Tipo, ColaboradorId, ColaboradorNome, EtapaId, EtapaNome, Observacao, DataHoraAcao,
                            RealizadoPorColaboradorId, RealizadoPorColaboradorNome,
                            CadastradoPorColaboradorId, CadastradoPorNome, TarefaDataCadastro,
-                           ElaboracaoJaIniciadaNoEvento, ResponsavelReservaId, ResponsavelReservaNome,
+                           ElaboracaoJaIniciadaNoEvento, ResponsavelReservaId, ResponsavelReservaNome, EhEtapaElaboracao,
                            TempoExecucaoValor, TempoExecucaoUnidade, TempoTesteValor, TempoTesteUnidade,
                            MinutosElaboracao, MinutosTeste, TarefaConcluida,
                            CAST(1 AS bit) AS DentroDoFiltro
@@ -1018,6 +1021,7 @@ namespace API.DB.DAOs
                     CadastradoPorNome = dr["CadastradoPorNome"] == DBNull.Value ? null : dr["CadastradoPorNome"].ToString(),
                     TarefaDataCadastro = dr["TarefaDataCadastro"] == DBNull.Value ? null : Convert.ToDateTime(dr["TarefaDataCadastro"]),
                     ElaboracaoJaIniciadaNoEvento = Convert.ToBoolean(dr["ElaboracaoJaIniciadaNoEvento"]),
+                    EhEtapaElaboracao = Convert.ToBoolean(dr["EhEtapaElaboracao"]),
                     ResponsavelReservaId = dr["ResponsavelReservaId"] == DBNull.Value ? null : Convert.ToInt32(dr["ResponsavelReservaId"]),
                     ResponsavelReservaNome = dr["ResponsavelReservaNome"] == DBNull.Value ? null : dr["ResponsavelReservaNome"].ToString(),
                     TempoExecucaoValor = dr["TempoExecucaoValor"] == DBNull.Value ? null : Convert.ToInt32(dr["TempoExecucaoValor"]),
@@ -1046,8 +1050,9 @@ namespace API.DB.DAOs
 
             await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
-            cmd.CommandText = @"
+            cmd.CommandText = $@"
                 SELECT h.Id, h.TarefaId, h.Tipo, h.ColaboradorId, h.ColaboradorNome, h.EtapaId, h.EtapaNome, h.DataHoraAcao,
+                       CASE WHEN {TarefaSql.PassagemPelaElaboracao("h.EtapaId")} THEN 1 ELSE 0 END AS EhEtapaElaboracao,
                        MAX(CASE WHEN h.Tipo = 'I' THEN 1 ELSE 0 END) OVER (
                            PARTITION BY h.TarefaId ORDER BY h.DataHoraAcao, h.Id ROWS UNBOUNDED PRECEDING) AS JaIniciada
                 FROM ProjetoTarefaHistorico h
@@ -1069,6 +1074,7 @@ namespace API.DB.DAOs
                     EtapaNome = dr["EtapaNome"] == DBNull.Value ? null : dr["EtapaNome"].ToString(),
                     DataHoraAcao = Convert.ToDateTime(dr["DataHoraAcao"]),
                     ElaboracaoJaIniciadaNoEvento = Convert.ToBoolean(dr["JaIniciada"]),
+                    EhEtapaElaboracao = Convert.ToBoolean(dr["EhEtapaElaboracao"]),
                 });
             }
 
@@ -1454,7 +1460,8 @@ namespace API.DB.DAOs
                        TempoExecucaoValor, TempoExecucaoUnidade, TempoTesteValor, TempoTesteUnidade,
                        (SELECT COUNT(*) FROM ProjetoTarefaAnexo WHERE TarefaId = pt.Id) AS QuantidadeAnexos,
                        {TarefaSql.StatusAtual("pt")} AS StatusAtual,
-                       {TarefaSql.ElaboracaoJaIniciada("pt")} AS ElaboracaoJaIniciada
+                       {TarefaSql.ElaboracaoJaIniciada("pt")} AS ElaboracaoJaIniciada,
+                       CASE WHEN {TarefaSql.PassagemPelaElaboracao("pt.EtapaId")} THEN 1 ELSE 0 END AS EhEtapaElaboracao
                 FROM ProjetoTarefa pt
                 ORDER BY pt.ProjetoId, pt.Id;
             ";
@@ -1488,7 +1495,8 @@ namespace API.DB.DAOs
                     TempoTesteValor = dr["TempoTesteValor"] == DBNull.Value ? null : (int?)Convert.ToInt32(dr["TempoTesteValor"]),
                     TempoTesteUnidade = dr["TempoTesteUnidade"] == DBNull.Value ? null : dr["TempoTesteUnidade"].ToString(),
                     StatusAtual = dr["StatusAtual"].ToString() ?? "Ociosa",
-                    ElaboracaoJaIniciada = Convert.ToBoolean(dr["ElaboracaoJaIniciada"])
+                    ElaboracaoJaIniciada = Convert.ToBoolean(dr["ElaboracaoJaIniciada"]),
+                    EhEtapaElaboracao = Convert.ToBoolean(dr["EhEtapaElaboracao"])
                 };
 
                 if (!mapa.TryGetValue(tarefa.ProjetoId, out var bucket))
@@ -1512,7 +1520,8 @@ namespace API.DB.DAOs
                        TempoExecucaoValor, TempoExecucaoUnidade, TempoTesteValor, TempoTesteUnidade,
                        (SELECT COUNT(*) FROM ProjetoTarefaAnexo WHERE TarefaId = pt.Id) AS QuantidadeAnexos,
                        {TarefaSql.StatusAtual("pt")} AS StatusAtual,
-                       {TarefaSql.ElaboracaoJaIniciada("pt")} AS ElaboracaoJaIniciada
+                       {TarefaSql.ElaboracaoJaIniciada("pt")} AS ElaboracaoJaIniciada,
+                       CASE WHEN {TarefaSql.PassagemPelaElaboracao("pt.EtapaId")} THEN 1 ELSE 0 END AS EhEtapaElaboracao
                 FROM ProjetoTarefa pt
                 WHERE ProjetoId = @ProjetoId
                 ORDER BY pt.Id;
@@ -1548,7 +1557,8 @@ namespace API.DB.DAOs
                     TempoTesteValor = dr["TempoTesteValor"] == DBNull.Value ? null : (int?)Convert.ToInt32(dr["TempoTesteValor"]),
                     TempoTesteUnidade = dr["TempoTesteUnidade"] == DBNull.Value ? null : dr["TempoTesteUnidade"].ToString(),
                     StatusAtual = dr["StatusAtual"].ToString() ?? "Ociosa",
-                    ElaboracaoJaIniciada = Convert.ToBoolean(dr["ElaboracaoJaIniciada"])
+                    ElaboracaoJaIniciada = Convert.ToBoolean(dr["ElaboracaoJaIniciada"]),
+                    EhEtapaElaboracao = Convert.ToBoolean(dr["EhEtapaElaboracao"])
                 });
             }
 

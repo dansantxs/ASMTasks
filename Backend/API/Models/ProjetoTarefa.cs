@@ -26,6 +26,8 @@ namespace API.Models
         public string StatusAtual { get; set; } = "Ociosa";
         /// <summary>A elaboração já foi iniciada alguma vez — separa Reservado de Em elaboração.</summary>
         public bool ElaboracaoJaIniciada { get; set; }
+        /// <summary>ETP-22: está na etapa de elaboração (a marcada no cadastro).</summary>
+        public bool EhEtapaElaboracao { get; set; }
 
         public void ValidarDados()
         {

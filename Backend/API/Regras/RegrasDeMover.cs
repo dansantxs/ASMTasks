@@ -7,7 +7,7 @@ namespace API.Regras
     public sealed record QuemPede(int ColaboradorId, bool EhAdministrador);
 
     /// <summary>O colaborador escolhido como responsável, como está no cadastro.</summary>
-    public sealed record ColaboradorEscolhido(bool Ativo, string? SetorNome);
+    public sealed record ColaboradorEscolhido(bool Ativo, bool DoSetorDeTeste);
 
     /// <summary>O pedido de mover. <c>EtapaId</c> null = Atendimento; <c>ResponsavelId</c> null = sem responsável.</summary>
     /// <param name="EhEtapaTeste">A etapa de destino tem a flag "Etapa de Teste" (ETP-02).</param>
@@ -53,7 +53,7 @@ namespace API.Regras
         public const string SoResponsavelOuAdministradorMove = "Apenas o responsável ou um administrador pode mover esta tarefa.";
         public const string SoResponsavelOuAdministradorTroca = "Apenas o responsável ou um administrador pode alterar o responsável desta tarefa.";
         public const string AtendimentoSemResponsavel = "Em Atendimento a tarefa não tem responsável.";
-        public const string TesteSoComSuporte = "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.";
+        public const string TesteSoComSetorDeTeste = "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor de teste.";
 
         /// <summary>Observação do 'P' gravado quando o responsável muda com o cronômetro aberto (ETP-05, ETP-17).</summary>
         private const string TrocaDeColaborador = "Troca de colaborador";
@@ -86,7 +86,7 @@ namespace API.Regras
             // ETP-07: vale para quem fica responsável no teste, também quando o administrador escolhe. Quem já
             // estava lá não é conferido de novo.
             if (pedido.EhEtapaTeste && (etapaMudou || responsavelMudou) && !PodeFicarNoTeste(responsavelId, pedido.Escolhido))
-                return Recusar(MotivoDaRecusa.EscolhaInvalida, TesteSoComSuporte);
+                return Recusar(MotivoDaRecusa.EscolhaInvalida, TesteSoComSetorDeTeste);
 
             return new DecisaoDeMover(null, responsavelId, etapaMudou,
                 EventosDoMovimento(tarefa, pedido.EtapaId, responsavelId, etapaMudou, responsavelMudou));
@@ -116,7 +116,7 @@ namespace API.Regras
 
             // ETP-07
             if (pedido.TarefaNaEtapaDeTeste && !PodeFicarNoTeste(pedido.ResponsavelId, pedido.Escolhido))
-                return RecusarTroca(MotivoDaRecusa.EscolhaInvalida, TesteSoComSuporte);
+                return RecusarTroca(MotivoDaRecusa.EscolhaInvalida, TesteSoComSetorDeTeste);
 
             // ETP-17: o 'P' leva o responsável de antes e a etapa, como o de ETP-05 (issue #42).
             var eventos = new List<EventoDeMover>();
@@ -130,16 +130,9 @@ namespace API.Regras
         private static bool PodeAlterar(TarefaAtual tarefa, QuemPede quem) =>
             quem.EhAdministrador || tarefa.ResponsavelId == null || tarefa.ResponsavelId == quem.ColaboradorId;
 
-        /// <summary>ETP-07: sem responsável, ou um colaborador que existe, está ativo e é do Suporte.</summary>
+        /// <summary>ETP-07: sem responsável, ou um colaborador que existe, está ativo e é do setor de teste (ETP-23).</summary>
         private static bool PodeFicarNoTeste(int? responsavelId, ColaboradorEscolhido? escolhido) =>
-            responsavelId == null || (escolhido is { Ativo: true } && EhSetorSuporte(escolhido.SetorNome));
-
-        /// <summary>
-        /// O setor Suporte é reconhecido pelo nome ("Dependências do cadastro" de etapas-e-fluxo.md), como na
-        /// tela (ehSetorSuporte, em opcoesResponsavel.js).
-        /// </summary>
-        private static bool EhSetorSuporte(string? setorNome) =>
-            setorNome?.Contains("suporte", StringComparison.OrdinalIgnoreCase) == true;
+            responsavelId == null || escolhido is { Ativo: true, DoSetorDeTeste: true };
 
         /// <summary>ETP-05: o que é gravado ao mover, nesta ordem.</summary>
         private static List<EventoDeMover> EventosDoMovimento(TarefaAtual tarefa, int? etapaId, int? responsavelId,

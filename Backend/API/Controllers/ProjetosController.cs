@@ -1005,7 +1005,8 @@ namespace API.Controllers
                     TempoTesteValor = t.TempoTesteValor,
                     TempoTesteUnidade = t.TempoTesteUnidade,
                     StatusAtual = t.StatusAtual,
-                    ElaboracaoJaIniciada = t.ElaboracaoJaIniciada
+                    ElaboracaoJaIniciada = t.ElaboracaoJaIniciada,
+                    EhEtapaElaboracao = t.EhEtapaElaboracao
                 })]
             };
         }
