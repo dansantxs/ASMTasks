@@ -1,64 +1,74 @@
 using API.DB;
 using API.DB.DAOs;
+using API.Regras;
 
 namespace API.Services
 {
-    // Quando a sessao de um usuario expira sem logout explicito, pausa automaticamente
-    // qualquer tarefa que ele tenha deixado em andamento (ex.: saiu para o almoco e esqueceu de pausar).
-    public class SessaoExpiradaProcessor
+    /// <summary>
+    /// ETP-24: pausa a tarefa que passou do limite da sessão do responsável, com a hora do limite. O fim da sessão fica
+    /// no banco (Usuario.SessaoExpiraEm), então a pausa não depende de a API ter ficado no ar desde o login.
+    /// </summary>
+    public class SessaoExpiradaProcessor(
+        DBContext dbContext,
+        UsuariosDAO usuariosDAO,
+        ProjetosDAO projetosDAO,
+        IConfiguration configuracao,
+        ILogger<SessaoExpiradaProcessor> logger)
     {
-        private const string ObservacaoPausaAutomatica = "Pausada automaticamente: sessão expirada.";
+        public const string ObservacaoPausaAutomatica = "Pausada automaticamente: sessão expirada.";
 
-        private readonly DBContext _dbContext;
-        private readonly SessaoAtivaTracker _tracker;
-        private readonly UsuariosDAO _usuariosDAO;
-        private readonly ProjetosDAO _projetosDAO;
-        private readonly ILogger<SessaoExpiradaProcessor> _logger;
+        /// <summary>A rotina: todas as tarefas em andamento. Devolve quantas pausou.</summary>
+        public async Task<int> ProcessarAsync(DateTime agora, CancellationToken cancellationToken) =>
+            (await PausarVencidasAsync(agora, colaboradorId: null, cancellationToken)).Pausadas;
 
-        public SessaoExpiradaProcessor(
-            DBContext dbContext,
-            SessaoAtivaTracker tracker,
-            UsuariosDAO usuariosDAO,
-            ProjetosDAO projetosDAO,
-            ILogger<SessaoExpiradaProcessor> logger)
+        /// <summary>
+        /// O login renova o limite. Antes, pausa o que já tinha vencido: sem isso, o limite antigo se perderia, e o tempo
+        /// entre ele e o login entraria na tarefa. Se a pausa ou a gravação falhar, o limite antigo fica, a rotina tenta de
+        /// novo, e o login segue.
+        /// </summary>
+        public async Task RenovarSessaoAsync(int usuarioId, int colaboradorId, DateTime agora, CancellationToken cancellationToken)
         {
-            _dbContext = dbContext;
-            _tracker = tracker;
-            _usuariosDAO = usuariosDAO;
-            _projetosDAO = projetosDAO;
-            _logger = logger;
+            try
+            {
+                var (_, falhas) = await PausarVencidasAsync(agora, colaboradorId, cancellationToken);
+                if (falhas == 0)
+                    await usuariosDAO.AtualizarFimDaSessaoAsync(dbContext, usuarioId, agora + LimiteDaSessao.Duracao(configuracao));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogError(ex, "Erro ao renovar o fim da sessao do usuario {UsuarioId}.", usuarioId);
+            }
         }
 
-        public async Task<int> ProcessarAsync(CancellationToken cancellationToken)
+        private async Task<(int Pausadas, int Falhas)> PausarVencidasAsync(DateTime agora, int? colaboradorId, CancellationToken cancellationToken)
         {
-            var usuariosExpirados = _tracker.ExtrairSessoesExpiradas(DateTime.UtcNow);
-            var tarefasPausadas = 0;
+            var duracao = LimiteDaSessao.Duracao(configuracao);
+            var (pausadas, falhas) = (0, 0);
 
-            foreach (var usuarioId in usuariosExpirados)
+            foreach (var tarefa in await projetosDAO.ObterTarefasEmAndamentoAsync(dbContext, colaboradorId))
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                var usuario = await _usuariosDAO.ObterPorIdAsync(_dbContext, usuarioId);
-                if (usuario == null)
-                    continue;
+                var limite = LimiteDaSessao.DaTarefa(tarefa.Inicio, tarefa.SessaoExpiraEm, duracao);
+                if (limite > agora) continue;
 
-                var tarefasEmAndamento = await _projetosDAO.ObterTarefasEmAndamentoPorColaboradorAsync(_dbContext, usuario.ColaboradorId);
-                foreach (var tarefaId in tarefasEmAndamento)
+                try
                 {
-                    var pausada = await _projetosDAO.PausarTarefaAsync(
-                        _dbContext, tarefaId, DateTime.Now, ObservacaoPausaAutomatica);
-
-                    if (pausada)
-                    {
-                        tarefasPausadas++;
-                        _logger.LogInformation(
-                            "Tarefa {TarefaId} pausada automaticamente por expiracao de sessao do usuario {UsuarioId}.",
-                            tarefaId, usuarioId);
-                    }
+                    // Só o cronômetro lido acima: quem pausou e reiniciou neste meio-tempo não é pausado.
+                    if (!await projetosDAO.PausarTarefaAsync(dbContext, tarefa.TarefaId, limite, ObservacaoPausaAutomatica, tarefa.Inicio))
+                        continue;
+                    pausadas++;
+                    logger.LogInformation("Tarefa {TarefaId} pausada automaticamente no limite da sessao, {Limite}.", tarefa.TarefaId, limite);
+                }
+                catch (Exception ex)
+                {
+                    // A tarefa continua em andamento, e a próxima execução tenta de novo. As outras seguem.
+                    falhas++;
+                    logger.LogError(ex, "Erro ao pausar automaticamente a tarefa {TarefaId}.", tarefa.TarefaId);
                 }
             }
 
-            return tarefasPausadas;
+            return (pausadas, falhas);
         }
     }
 }

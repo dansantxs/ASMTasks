@@ -176,7 +176,6 @@ builder.Services.AddScoped<NotificacoesDAO>();
 builder.Services.AddScoped<AtendimentoNotificacaoProcessor>();
 builder.Services.AddHostedService<AtendimentoNotificacaoBackgroundService>();
 
-builder.Services.AddSingleton<SessaoAtivaTracker>();
 builder.Services.AddScoped<SessaoExpiradaProcessor>();
 builder.Services.AddHostedService<SessaoExpiradaBackgroundService>();
 

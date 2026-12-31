@@ -564,7 +564,9 @@ namespace API.DB.DAOs
             }
         }
 
-        public async Task<bool> PausarTarefaAsync(DBContext dbContext, int tarefaId, DateTime dataHoraPausa, string? observacao = null)
+        /// <summary><paramref name="inicioEsperado"/>: só pausa se o cronômetro ainda for o que começou nessa hora.</summary>
+        public async Task<bool> PausarTarefaAsync(DBContext dbContext, int tarefaId, DateTime dataHoraPausa, string? observacao = null,
+            DateTime? inicioEsperado = null)
         {
             await using var con = await dbContext.GetConnectionAsync();
             await using var transaction = (SqlTransaction)await con.BeginTransactionAsync();
@@ -576,9 +578,11 @@ namespace API.DB.DAOs
                     cmd.Transaction = transaction;
                     cmd.CommandText = @"
                         UPDATE ProjetoTarefa SET DataHoraInicio = NULL
-                        WHERE Id = @Id AND DataHoraInicio IS NOT NULL;
+                        WHERE Id = @Id AND DataHoraInicio IS NOT NULL
+                          AND (@InicioEsperado IS NULL OR DataHoraInicio = @InicioEsperado);
                     ";
                     cmd.Parameters.AddWithValue("@Id", tarefaId);
+                    cmd.Parameters.Add("@InicioEsperado", System.Data.SqlDbType.DateTime).Value = (object?)inicioEsperado ?? DBNull.Value;
 
                     var linhas = await cmd.ExecuteNonQueryAsync();
                     if (linhas == 0)
@@ -618,22 +622,28 @@ namespace API.DB.DAOs
             }
         }
 
-        public async Task<IEnumerable<int>> ObterTarefasEmAndamentoPorColaboradorAsync(DBContext dbContext, int colaboradorId)
+        /// <summary>
+        /// ETP-24: as tarefas com o cronômetro aberto, com o fim da sessão mais recente do responsável (null se ele nunca
+        /// entrou). <paramref name="colaboradorId"/>: só as desse responsável.
+        /// </summary>
+        public async Task<List<(int TarefaId, DateTime Inicio, DateTime? SessaoExpiraEm)>> ObterTarefasEmAndamentoAsync(DBContext dbContext, int? colaboradorId = null)
         {
             await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
             cmd.CommandText = @"
-                SELECT Id FROM ProjetoTarefa
-                WHERE ColaboradorResponsavelId = @ColaboradorId
-                AND DataHoraInicio IS NOT NULL;
+                SELECT pt.Id, pt.DataHoraInicio, u.SessaoExpiraEm
+                FROM ProjetoTarefa pt
+                LEFT JOIN Usuario u ON u.ColaboradorId = pt.ColaboradorResponsavelId
+                WHERE pt.DataHoraInicio IS NOT NULL
+                  AND (@ColaboradorId IS NULL OR pt.ColaboradorResponsavelId = @ColaboradorId);
             ";
-            cmd.Parameters.AddWithValue("@ColaboradorId", colaboradorId);
+            cmd.Parameters.Add("@ColaboradorId", System.Data.SqlDbType.Int).Value = (object?)colaboradorId ?? DBNull.Value;
 
-            var ids = new List<int>();
+            var tarefas = new List<(int, DateTime, DateTime?)>();
             await using var reader = await cmd.ExecuteReaderAsync();
             while (await reader.ReadAsync())
-                ids.Add(reader.GetInt32(0));
-            return ids;
+                tarefas.Add((reader.GetInt32(0), reader.GetDateTime(1), reader.IsDBNull(2) ? null : reader.GetDateTime(2)));
+            return tarefas;
         }
 
         public async Task<TarefaEmAndamentoResponse?> ObterTarefaEmAndamentoDetalhadaAsync(DBContext dbContext, int colaboradorId)
