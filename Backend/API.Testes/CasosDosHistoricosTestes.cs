@@ -46,6 +46,36 @@ namespace API.Testes
             Assert.Empty(soOsEventos["itens"]!.AsArray());
         }
 
+        [Fact(DisplayName = "HIS-01 · M01-123 · a etapa do filtro é a de hoje, e a tarefa vem com os eventos do período em qualquer etapa")]
+        public async Task EtapaAtual()
+        {
+            // As três passaram pela Elaboração em novembro; só t2 ainda está nela, e t3 voltou ao Atendimento.
+            static string Tarefa(string etapa) => $$"""
+                { "etapa": {{etapa}}, "responsavel": "ana", "dataCadastro": "2026-11-02T08:00:00", "historico": [
+                    { "tipo": "E", "colaborador": "ana", "etapa": "analise", "dataHora": "2026-11-03T08:00:00" },
+                    { "tipo": "E", "colaborador": "ana", "etapa": "elaboracao", "dataHora": "2026-11-04T08:00:00" }] }
+                """;
+            var cadastro = await MontarAsync(JsonNode.Parse($$"""
+                { "tarefas": { "t1": {{Tarefa("\"aprovacao\"")}}, "t2": {{Tarefa("\"elaboracao\"")}}, "t3": {{Tarefa("null")}} } }
+                """)!.AsObject());
+
+            async Task<string> Ler(string etapa, string periodo)
+            {
+                var resposta = await LerAsync(cadastro, $"{Tarefas}?historicoCompleto=true&etapaId={cadastro.Etapas[etapa]}&{periodo}");
+                var registros = resposta["registros"]!.AsArray();
+                Assert.All(registros, r => Assert.True(r!["dentroDoFiltro"]!.GetValue<bool>()));
+                var itens = resposta["itens"]!.AsArray().Select(i => cadastro.ChaveDaTarefa(i!["id"]!.GetValue<int>()));
+                return $"{string.Join(" ", itens)}: {string.Join(" ", registros.Select(r => r!["etapaNome"]!.GetValue<string>()).Order())}";
+            }
+
+            const string novembro = "dataInicio=2026-11-01T00:00:00&dataFim=2026-11-30T23:59:59";
+            Assert.Equal("t2: Análise Elaboração", await Ler("elaboracao", novembro));
+            Assert.Equal("t1: Análise Elaboração", await Ler("aprovacao", novembro));
+            Assert.Equal(": ", await Ler("analise", novembro));
+            // O período continua valendo: sem evento nele, a tarefa parada na etapa não aparece.
+            Assert.Equal(": ", await Ler("elaboracao", "dataInicio=2026-12-01T00:00:00&dataFim=2026-12-31T23:59:59"));
+        }
+
         [Fact(DisplayName = "COM-02, COM-04 · M03-04 · o Histórico de Atendimentos corta no segundo exato, e os filtros valem para os eventos e os itens")]
         public async Task FiltrosDosAtendimentos()
         {

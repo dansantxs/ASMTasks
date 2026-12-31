@@ -756,7 +756,8 @@ namespace API.DB.DAOs
             }
             if (etapaId.HasValue)
             {
-                filtros.Append(" AND h.EtapaId = @EtapaId");
+                // HIS-01: a etapa em que a tarefa está hoje, não a do evento. No Atendimento ela é nula e não entra.
+                filtros.Append(" AND pt.EtapaId = @EtapaId");
                 cmd.Parameters.AddWithValue("@EtapaId", etapaId.Value);
             }
             if (dataInicio.HasValue)
