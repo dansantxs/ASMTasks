@@ -146,6 +146,7 @@ Se a mudança inclui alteração de banco, aplique o script novo com o
 ```powershell
 Set-Location "C:\ASMTasks\app\Backend\Database"
 .\db.ps1 -File .\migration_M04.sql
+.\db.ps1 -File .\migration_M06.sql
 ```
 
 O `migration_M04.sql` mostra no fim a etapa de elaboração e o setor de teste que

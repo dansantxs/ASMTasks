@@ -4,14 +4,18 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M05a (#25): Reservado só com início na elaboração, branch `feat/M05-reservado-inicio-na-elaboracao`. PR único do marco.
+- M06a (#22): pausa automática com o limite no banco, branch `feat/M06-pausa-automatica-no-banco`. PR único do marco.
 
 ## Marco atual
 
-**M05 — Reservado conta só o início feito na elaboração** (#25), em
-`specs/marcos/M05-reservado-inicio-na-elaboracao/`, um PR só, com spec e código. Sem script de banco.
+**M06 — Pausa automática no limite da sessão, guardada no banco** (#22), em
+`specs/marcos/M06-pausa-automatica-no-banco/`, um PR só, com spec e código. No deploy, `migration_M06.sql` depois do
+`migration_M04.sql` e antes do servidor.
 
 ## Marcos anteriores
+
+**M05 — Reservado conta só o início feito na elaboração** (#25), em
+`specs/marcos/M05-reservado-inicio-na-elaboracao/`, PR #103: concluído, ainda sem deploy. Sem script de banco.
 
 **M04 — Marcações da etapa de elaboração e do setor de teste no cadastro** (#23), em
 `specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aprovados (PR #100); M04a e M04b
@@ -38,7 +42,7 @@ PRs #64 a #69.
 
 ## Próximos marcos já combinados
 
-- Nenhum além do M05.
+- Nenhum além do M06.
 
 ## Fluxo antigo em andamento
 
@@ -56,6 +60,8 @@ A juntar na 1.15.0:
   Renomear a etapa ou o setor não afeta mais o Reservado, o responsável sugerido, a etapa de teste nem a Comissão (#23).
 - Reservado: a tarefa iniciada só em outra etapa, como a Análise, agora aparece como Reservada ao chegar na elaboração,
   até ser iniciada nela, no Kanban, no Início, em Projetos, no Histórico e na Comissão. O crédito não muda (#25).
+- Pausa automática: a tarefa esquecida em andamento é pausada no fim da sessão mesmo que o servidor tenha reiniciado, e
+  com a hora em que a sessão terminou, não a de quando o sistema percebeu (#22).
 - Busca de cliente: nas combos, no filtro do Kanban e na lupa, o cliente é achado pela razão social e pelo nome
   fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).
 - Cadastro de Clientes: a tela abre e pesquisa rápido mesmo com milhares de clientes. A lista mostra 30 por página, e

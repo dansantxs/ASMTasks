@@ -1,0 +1,28 @@
+{
+  "marco": "M06",
+  "issue": 22,
+  "etapa": "AGUARDANDO_MERGE",
+  "branch": "feat/M06-pausa-automatica-no-banco",
+  "pr": {
+    "id": "M06a",
+    "numero": null
+  },
+  "feitos": [],
+  "contadores": {
+    "devolucoesNaEtapa": 0,
+    "rodadasNoPr": 0
+  },
+  "verificacao": [
+    "node <raiz do plugin>/scripts/conferir-specs.mjs"
+  ],
+  "portoes": {
+    "G1": "\"Aprovo o plano da 22\" (Daniel, 2026-12-31)",
+    "G2": "\"Aprovo o plano da 22\" (Daniel, 2026-12-31): spec e código no mesmo PR"
+  },
+  "ressalvas": [
+    "Spec, design e código escritos sem os subagentes da fábrica"
+  ],
+  "bloqueios": [],
+  "bloqueadoEm": null,
+  "atualizadoEm": "2026-12-31"
+}

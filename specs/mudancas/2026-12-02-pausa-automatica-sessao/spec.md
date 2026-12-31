@@ -1,6 +1,6 @@
 # Pausa automática da tarefa quando a sessão expira
 
-- **Status:** aprovada (2026-12-02)
+- **Status:** implementada (2026-12-31) no marco [M06](../../marcos/M06-pausa-automatica-no-banco/spec.md)
 - **Pedido por:** Daniel, 2026-09-29 (tarefa esquecida ficou 14h rodando; a sessão dura 12h)
 - **Branch:** `fix/pausa-automatica-sessao`
 - **Versão:** <!-- preencher ao implementar -->
