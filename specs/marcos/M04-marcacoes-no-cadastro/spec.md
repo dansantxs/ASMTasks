@@ -81,11 +81,11 @@ marcação "Setor de Teste"); **Análise**, **Elaboração** (marcação "Etapa 
 - **De 31/12/2026 (Daniel, plano aprovado no chat):** a entrega em spec e dois PRs, o script de banco e a P1.
 - **P1. O passado segue a marcação de hoje.** Substitui a decisão P2 do M03 ("vale o nome que a etapa tinha na
   passagem"). Muda o esperado do caso M03-08, em que a etapa só depois passou a se chamar Elaboração: o crédito passa de
-  Beto para Ana. O custo é que trocar a marcação muda o crédito de meses já fechados. A alternativa está na D1 do
-  design, e a escolha final é no G2.
+  Beto para Ana. O custo é que trocar a marcação muda o crédito de meses já fechados. Daniel confirmou em 31/12/2026,
+  depois de ver a alternativa (D1 do design): "Pode mudar o passado".
 
-## 6. Pendência antes do código
+## 6. Conferência antes de instalar
 
 - **Etapas que já tiveram "elabora" ou "desenvolv" no nome no banco em uso.** Consulta enviada a Daniel em 31/12, sem
-  resposta ainda. Com uma só, a P1 não muda nenhum número. Com mais de uma, o crédito das passagens pela que não ficar
-  marcada mudaria, e a opção (b) da D1 passa a ser a recomendada.
+  resposta ainda. Não impede o código, mas o resultado é conferido antes de rodar o script: com uma só, nenhum número
+  muda; com mais de uma, o crédito das passagens pela que não ficar marcada muda, e Daniel precisa saber quais são.

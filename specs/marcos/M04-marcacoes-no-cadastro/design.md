@@ -7,13 +7,13 @@ Spec: [spec.md](spec.md). Processo: skill `fabrica:processo`, §3.3. Issue #23.
 O G2 (merge deste PR) registra a escolha de cada D.
 
 1. **D1 — Como saber se uma passagem antiga foi pela elaboração**
-   - (a) Pelo `EtapaId` gravado no evento, comparado com a etapa marcada hoje — **recomendado**, e é o plano aprovado
-     no chat. É como a etapa final e a de teste já funcionam, não mexe no histórico, e uma marcação esquecida se corrige
+   - (a) Pelo `EtapaId` gravado no evento, comparado com a etapa marcada hoje — **escolhida** por Daniel em 31/12/2026
+     ("Pode mudar o passado"). É como a etapa final e a de teste já funcionam, não mexe no histórico, e uma marcação esquecida se corrige
      marcando a etapa. Custo: trocar a marcação para outra etapa muda o crédito de meses fechados.
    - (b) Gravar em cada evento se a etapa era a de elaboração naquele momento, com o histórico atual preenchido pela
      regra do nome. Nenhum mês fechado muda, nem na instalação nem ao trocar a marcação. Custo: uma coluna em
      `ProjetoTarefaHistorico`, os três `INSERT` do histórico, e uma marcação esquecida deixa o período errado até ser
-     corrigido à mão no banco. **Passa a ser a recomendada se a consulta da seção 6 da spec mostrar mais de uma etapa.**
+     corrigido à mão no banco.
 
 2. **D2 — Onde fica o script de banco**
    - (a) `Backend/Database/migration_M04.sql`, rodado com `db.ps1 -File`, e o `schema.sql` já com as colunas —
@@ -87,3 +87,4 @@ Total: 9 + 10 = 19 cenários. O último PR é o **M04b**: marca a spec `Concluí
 Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na implementação.
 
 - 31/12 — rascunho, escrito a partir da spec antiga e do plano aprovado no chat.
+- 31/12 — D1 (a) escolhida por Daniel no chat, antes do G2.

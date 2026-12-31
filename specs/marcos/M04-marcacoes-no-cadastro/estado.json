@@ -5,7 +5,7 @@
   "branch": "docs/M04-spec",
   "pr": {
     "id": null,
-    "numero": null
+    "numero": 100
   },
   "feitos": [],
   "contadores": {
@@ -20,11 +20,10 @@
     "G2": null
   },
   "ressalvas": [
-    "Spec e design escritos sem os subagentes da fábrica"
+    "Spec e design escritos sem os subagentes da fábrica",
+    "Consulta das etapas e do setor no banco em uso (seção 6 da spec) sem resposta: conferir antes de rodar o script"
   ],
-  "bloqueios": [
-    "Consulta das etapas e do setor no banco em uso (seção 6 da spec): sem ela não se fecha a D1"
-  ],
+  "bloqueios": [],
   "bloqueadoEm": null,
   "atualizadoEm": "2026-12-31"
 }
