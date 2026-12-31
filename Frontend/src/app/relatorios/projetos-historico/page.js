@@ -24,6 +24,7 @@ import { textoDaCelula } from '../comissao/apresentacaoComissao';
 import { cabecalhoDaTarefa, tarefasDaVisaoAgrupada } from '../itensDosHistoricos';
 import AvisoDeFalha from '../AvisoDeFalha';
 import { planilhaDoHistorico } from '../planilhaDosHistoricos';
+import { colaboradoresDoFiltro } from './colaboradoresDoFiltro';
 import { mesAtualParaInputs, periodoDoPedido } from '../../../utils/periodoRelatorio';
 import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../../utils/situacaoTarefa';
 import { opcaoDeCliente } from '../../../utils/nomeCliente';
@@ -144,7 +145,7 @@ export default function HistoricoTarefasReportPage() {
     queryFn: getEtapasKanban,
   });
 
-  const colaboradores = useMemo(() => colaboradoresRaw.filter((c) => c.ativo !== false), [colaboradoresRaw]);
+  const colaboradores = useMemo(() => colaboradoresDoFiltro(colaboradoresRaw), [colaboradoresRaw]);
   const exibicaoNomeCliente = systemSettings?.exibicaoNomeCliente ?? 'razaoSocial';
 
   // O cadastro traz nome/nomeFantasia; a linha do relatório, clienteNome/clienteNomeFantasia.
@@ -312,7 +313,7 @@ export default function HistoricoTarefasReportPage() {
         : null,
       colaboradorNome ? `Colaborador: ${colaboradorNome}` : null,
       clienteNome ? `Cliente: ${clienteNome}` : null,
-      etapaNome ? `Etapa: ${etapaNome}` : null,
+      etapaNome ? `Etapa atual: ${etapaNome}` : null,
       situacaoFilter !== 'todas' ? `Situação: ${situacaoFilter === 'concluidas' ? 'Concluídas' : 'Não concluídas'}` : null,
       dataInicioFilter ? `Data início: ${new Date(`${dataInicioFilter}T00:00:00`).toLocaleDateString('pt-BR')}` : null,
       dataFimFilter ? `Data fim: ${new Date(`${dataFimFilter}T00:00:00`).toLocaleDateString('pt-BR')}` : null,
@@ -449,7 +450,7 @@ export default function HistoricoTarefasReportPage() {
           },
           {
             element: '#tour-relatorio-filtros',
-            popover: { title: 'Filtros', description: 'Filtre por <strong>tipo de ação</strong>, <strong>colaborador</strong>, <strong>cliente</strong>, <strong>etapa</strong> e <strong>período</strong>, todos consultados no servidor. A <strong>situação</strong> é a de hoje: o relatório abre em <strong>Não concluídas</strong>, sem as tarefas que estão agora na etapa final — uma tarefa concluída e reaberta depois aparece como não concluída em qualquer período. A <strong>busca</strong> procura na tarefa, na descrição e no projeto — colaborador e cliente têm filtro próprio ao lado.<br>A ação <strong>Reservada</strong> é a entrada na etapa de elaboração antes de qualquer início — o fim desse período é a linha <strong>Início de Elaboração</strong>.', side: 'bottom', align: 'start' },
+            popover: { title: 'Filtros', description: 'Filtre por <strong>tipo de ação</strong>, <strong>colaborador</strong>, <strong>cliente</strong>, <strong>etapa atual</strong> e <strong>período</strong>, todos consultados no servidor. A <strong>etapa atual</strong> é a de hoje: entram só as tarefas que estão nela agora, com todos os eventos delas no período. A <strong>situação</strong> também é a de hoje: o relatório abre em <strong>Não concluídas</strong>, sem as tarefas que estão agora na etapa final — uma tarefa concluída e reaberta depois aparece como não concluída em qualquer período. A <strong>busca</strong> procura na tarefa, na descrição e no projeto — colaborador e cliente têm filtro próprio ao lado.<br>A ação <strong>Reservada</strong> é a entrada na etapa de elaboração antes de qualquer início — o fim desse período é a linha <strong>Início de Elaboração</strong>.', side: 'bottom', align: 'start' },
           },
           {
             element: '#tour-relatorio-colunas',
@@ -589,7 +590,7 @@ export default function HistoricoTarefasReportPage() {
                   />
                 </div>
                 <div>
-                  <Label>Etapa</Label>
+                  <Label>Etapa atual</Label>
                   <Select value={etapaFilter} onValueChange={setEtapaFilter}>
                     <SelectTrigger><SelectValue placeholder="Etapa" /></SelectTrigger>
                     <SelectContent>

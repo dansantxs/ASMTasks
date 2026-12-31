@@ -32,7 +32,7 @@ de forma verificável: dá para dizer, olhando um caso concreto, se o sistema cu
 | Início | [inicio.md](dominio/inicio.md) | `DSH` | parcial |
 | Relatório de Comissão | [comissao.md](dominio/comissao.md) | `COM` | escrita |
 | Etapas e fluxo do Kanban (Reservado, teste, Suporte) | [etapas-e-fluxo.md](dominio/etapas-e-fluxo.md) | `ETP` | escrita |
-| Relatórios de histórico | `relatorios-historico.md` | `HIS` | a escrever |
+| Relatórios de histórico | [relatorios-historico.md](dominio/relatorios-historico.md) | `HIS` | parcial |
 | Atendimentos | `atendimentos.md` | `ATD` | a escrever |
 | Permissões e níveis de acesso | `permissoes.md` | `PER` | a escrever |
 
