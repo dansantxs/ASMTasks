@@ -141,7 +141,15 @@ docker compose --project-name asmtasks-test --env-file .env.test `
 ```
 
 Se a mudança inclui alteração de banco, aplique o script novo com o
-`db.ps1` (seção 6) **antes** do restart/rebuild.
+`db.ps1` (seção 6) **antes** do restart/rebuild, depois de um backup (seção 4):
+
+```powershell
+Set-Location "C:\ASMTasks\app\Backend\Database"
+.\db.ps1 -File .\migration_M04.sql
+```
+
+O `migration_M04.sql` mostra no fim a etapa de elaboração e o setor de teste que
+ficaram marcados. Se aparecer `AVISO`, confira em Cadastros > Etapas e Setores.
 
 ---
 
@@ -217,9 +225,10 @@ docker exec asmtasks-sqlserver-1 /opt/mssql-tools18/bin/sqlcmd -S localhost -U s
 docker exec asmtasks-sqlserver-1 /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "SUA_SENHA" -No -i /tmp/seed.sql
 ```
 
-> Não existe pasta de migrations: `schema.sql` é a fonte única da estrutura do
-> banco. Alteração de estrutura entra no `schema.sql` e, em bancos já existentes,
-> é aplicada à mão com `db.ps1` (seção 6).
+> `schema.sql` é a fonte única da estrutura do banco. Alteração de estrutura entra
+> nele e, para os bancos já existentes, num script `migration_<marco>.sql` na mesma
+> pasta, aplicado com `db.ps1 -File` (seção 6). Um backup antigo restaurado aqui
+> também precisa dos scripts mais novos que ele.
 
 ---
 

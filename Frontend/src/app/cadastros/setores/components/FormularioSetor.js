@@ -6,6 +6,7 @@ import { Button } from '../../../../components/ui/base/button';
 import { Input } from '../../../../components/ui/form/input';
 import { Label } from '../../../../components/ui/form/label';
 import { Textarea } from '../../../../components/ui/form/textarea';
+import { Switch } from '../../../../components/ui/form/switch';
 
 export default function FormularioSetor({
   open,
@@ -18,6 +19,7 @@ export default function FormularioSetor({
     name: '',
     description: '',
     active: true,
+    isTestSector: false,
   });
   const [errors, setErrors] = useState({});
 
@@ -27,12 +29,14 @@ export default function FormularioSetor({
         name: setor.name,
         description: setor.description || '',
         active: setor.active,
+        isTestSector: setor.isTestSector ?? false,
       });
     } else {
       setFormData({
         name: '',
         description: '',
         active: true,
+        isTestSector: false,
       });
     }
     setErrors({});
@@ -102,6 +106,31 @@ export default function FormularioSetor({
               rows={3}
             />
           </div>
+
+          {(() => {
+            const atual = setoresExistentes.find(
+              (s) => s.isTestSector && s.id !== (setor?.id ?? null)
+            );
+            return (
+              <div id="tour-setor-form-teste" className="rounded-lg border p-3 bg-blue-50 border-blue-200">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="isTestSector" className="text-sm font-medium cursor-pointer text-blue-800">
+                    Setor de Teste
+                  </Label>
+                  <Switch
+                    id="isTestSector"
+                    checked={formData.isTestSector}
+                    onCheckedChange={(v) => setFormData(prev => ({ ...prev, isTestSector: v }))}
+                  />
+                </div>
+                {atual && formData.isTestSector && (
+                  <p className="mt-2 text-xs text-blue-800">
+                    Ao salvar, o setor &quot;{atual.name}&quot; deixa de ser o de teste.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           <div id="tour-setor-form-botoes" className="flex justify-end gap-3 pt-4">
             <Button

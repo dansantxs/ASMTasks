@@ -7,6 +7,7 @@ import { Badge } from '../../../../components/ui/base/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../../components/ui/layout/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../../../components/ui/layout/table';
 import { Search, Edit, Trash2, Eye, RefreshCw } from 'lucide-react';
+import MarcacaoSetorTeste from './MarcacaoSetorTeste';
 
 function useClientOnly() {
   const [isClient, setIsClient] = useState(false);
@@ -37,7 +38,10 @@ export default function ListaSetores({
     <Card key={setor.id} className="hover:shadow-md transition-shadow border-l-4 border-l-brand-blue">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">{setor.name}</CardTitle>
+          <div className="flex items-center gap-2 min-w-0">
+            <CardTitle className="text-lg truncate">{setor.name}</CardTitle>
+            <MarcacaoSetorTeste setor={setor} />
+          </div>
           <Badge variant={setor.active ? "default" : "secondary"} className={setor.active ? "bg-brand-blue hover:bg-brand-blue-dark" : ""}>
             {setor.active ? 'Ativo' : 'Inativo'}
           </Badge>
@@ -99,7 +103,12 @@ export default function ListaSetores({
 
   const SetorRow = ({ setor }) => (
     <TableRow key={setor.id} className="hover:bg-muted/50">
-      <TableCell className="font-medium">{setor.name}</TableCell>
+      <TableCell className="font-medium">
+        <div className="flex items-center gap-2">
+          {setor.name}
+          <MarcacaoSetorTeste setor={setor} />
+        </div>
+      </TableCell>
       <TableCell className="max-w-xs">
         <div className="text-sm text-muted-foreground truncate" title={setor.description || ''}>
           {setor.description || '-'}

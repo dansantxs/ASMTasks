@@ -123,8 +123,8 @@ namespace API.Testes.Infra
             foreach (var (chave, item) in Itens(efetivo, "setores"))
             {
                 montado.Setores[chave] = await InserirAsync(con,
-                    "INSERT INTO Setor (Nome, Descricao, Ativo) OUTPUT INSERTED.Id VALUES (@Nome, NULL, @Ativo)",
-                    ("@Nome", Texto(item, "nome", chave)), ("@Ativo", Logico(item, "ativo", true)));
+                    "INSERT INTO Setor (Nome, Descricao, Ativo, EhSetorTeste) OUTPUT INSERTED.Id VALUES (@Nome, NULL, @Ativo, @Teste)",
+                    ("@Nome", Texto(item, "nome", chave)), ("@Ativo", Logico(item, "ativo", true)), ("@Teste", Logico(item, "teste", false)));
             }
 
             var nivelAdministrador = await NivelAcessoAsync(con, "ADMINISTRADOR");
@@ -160,11 +160,12 @@ namespace API.Testes.Infra
             foreach (var (chave, item) in Itens(efetivo, "etapas"))
             {
                 montado.Etapas[chave] = await InserirAsync(con,
-                    @"INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste)
-                      OUTPUT INSERTED.Id VALUES (@Nome, NULL, @Ativo, @Ordem, @Final, @Teste)",
+                    @"INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste, EhEtapaElaboracao)
+                      OUTPUT INSERTED.Id VALUES (@Nome, NULL, @Ativo, @Ordem, @Final, @Teste, @Elaboracao)",
                     ("@Nome", Texto(item, "nome", chave)), ("@Ativo", Logico(item, "ativo", true)),
                     ("@Ordem", item["ordem"]?.GetValue<int>() ?? 0),
-                    ("@Final", Logico(item, "final", false)), ("@Teste", Logico(item, "teste", false)));
+                    ("@Final", Logico(item, "final", false)), ("@Teste", Logico(item, "teste", false)),
+                    ("@Elaboracao", Logico(item, "elaboracao", false)));
             }
 
             n = 0;

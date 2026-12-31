@@ -49,6 +49,14 @@ o trabalho". Detalhes e exemplos em
   Atendimento. O nome é único.
 - **ETP-02. Uma final e uma de teste.** Só pode haver uma etapa final e uma de teste. Marcar
   outra etapa desmarca a anterior.
+- **ETP-22. Etapa de elaboração.** É a etapa com a marcação "Etapa de Elaboração". Só uma pode
+  tê-la: marcar outra desmarca a anterior. Ela não pode ser a etapa final nem a de teste. Sem etapa
+  ativa marcada, a tela de Etapas avisa.
+- **ETP-23. Setor de teste.** É o setor com a marcação "Setor de Teste". Só um pode tê-la: marcar
+  outro desmarca o anterior.
+
+  *Até o M04b, as regras abaixo ainda reconhecem a etapa de elaboração e o setor pelo nome
+  (glossário); as marcações já podem ser feitas, mas ainda não mudam nenhuma delas.*
 
 ### Mover a tarefa
 
@@ -230,7 +238,12 @@ o trabalho". Detalhes e exemplos em
 - Elaborado por (ETP-21): `MontagemDeItens.QuemElaborou`, com os eventos de `ProjetosDAO.ObterEventosDasPassagensAsync`,
   em `GET api/projetos/kanban` (`elaboradoPorId`, `elaboradoPorNome`); na tela, `kanban/components/CartaoTarefa.js`,
   `DialogoVisualizarTarefa.js` e `kanban/utils/textoDoResponsavel.js`. Testes: `Backend/API.Testes/QuemElaborouTestes.cs`
-- Cadastro de etapas: `Backend/API/Models/Etapa.cs`, `EtapasController`
+- Cadastro de etapas (ETP-02, ETP-22): `Backend/API/Models/Etapa.cs`, `EtapasController`; na tela,
+  `Frontend/src/app/cadastros/etapas/utils/marcacoesDaEtapa.js` e o aviso em `etapas/page.js`
+- Cadastro de setores (ETP-23): `Backend/API/Models/Setor.cs`, `SetoresController`; na tela,
+  `Frontend/src/app/cadastros/setores/utils/setorDaApi.js`
+- Marcação inicial em banco já existente: `Backend/Database/migration_M04.sql`. Testes das marcações e do
+  script: `Backend/API.Testes/MarcacoesDoCadastroTestes.cs`
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
 - Casos de teste: `Testes/casos/kanban/` (um por cenário do M01 e do M02; os filtros do quadro,
   `abrirKanban` e `filtrarQuadro`, a partir do M02-60; o resumo, `abrirResumo`, de M02-03 a M02-20 e de

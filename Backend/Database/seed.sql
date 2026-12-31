@@ -13,14 +13,14 @@ DECLARE @ColabId       INT;
 --  etapa de desenvolvimento e a de aprovação pelo NOME — ver comissao/page.js)
 -- "Atendimento" não é cadastrada: é a coluna fixa do Kanban para tarefa sem etapa.
 -- =============================================
-INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste)
-VALUES (N'Elaboração', N'Desenvolvimento da funcionalidade ou correção solicitada.', 1, 2, 0, 0);
-INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste)
-VALUES (N'Aprovação', N'Validação do que foi elaborado, antes de liberar ao cliente.', 1, 3, 0, 1);
-INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste)
-VALUES (N'Atualização', N'Publicação da alteração no ambiente do cliente.', 1, 4, 0, 0);
-INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste)
-VALUES (N'Concluído', N'Item entregue e em uso pelo cliente.', 1, 5, 1, 0);
+INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste, EhEtapaElaboracao)
+VALUES (N'Elaboração', N'Desenvolvimento da funcionalidade ou correção solicitada.', 1, 2, 0, 0, 1);
+INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste, EhEtapaElaboracao)
+VALUES (N'Aprovação', N'Validação do que foi elaborado, antes de liberar ao cliente.', 1, 3, 0, 1, 0);
+INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste, EhEtapaElaboracao)
+VALUES (N'Atualização', N'Publicação da alteração no ambiente do cliente.', 1, 4, 0, 0, 0);
+INSERT INTO Etapa (Nome, Descricao, Ativo, Ordem, EhEtapaFinal, EhEtapaTeste, EhEtapaElaboracao)
+VALUES (N'Concluído', N'Item entregue e em uso pelo cliente.', 1, 5, 1, 0, 0);
 
 -- =============================================
 -- Setor

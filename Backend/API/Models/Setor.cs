@@ -11,6 +11,8 @@ namespace API.Models
         public string Nome { get; set; } = string.Empty;
         public string? Descricao { get; set; }
         public bool Ativo { get; set; } = true;
+        /// <summary>ETP-23: os colaboradores deste setor são os que podem ser responsáveis na etapa de teste.</summary>
+        public bool EhSetorTeste { get; set; } = false;
 
         public async Task<int> CriarAsync(DBContext dbContext)
         {
@@ -22,6 +24,9 @@ namespace API.Models
 
             Ativo = true;
 
+            if (EhSetorTeste)
+                await _setoresDAO.DesmarcarSetorTesteAsync(dbContext, null);
+
             return await _setoresDAO.CriarAsync(dbContext, this);
         }
 
@@ -32,6 +37,9 @@ namespace API.Models
 
             if (await _setoresDAO.VerificarExistenciaPorNomeAsync(dbContext, Nome, Id))
                 throw new ValidationException("Já existe outro setor com esse nome.");
+
+            if (EhSetorTeste)
+                await _setoresDAO.DesmarcarSetorTesteAsync(dbContext, Id);
 
             var atualizado = await _setoresDAO.AtualizarAsync(dbContext, this);
             if (!atualizado)

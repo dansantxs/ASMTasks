@@ -5,6 +5,7 @@ import { Badge } from '../../../../components/ui/base/badge';
 import { Button } from '../../../../components/ui/base/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../../components/ui/layout/card';
 import { Workflow, RefreshCw } from 'lucide-react';
+import MarcacoesDaEtapa from './MarcacoesDaEtapa';
 
 export default function DialogoVisualizarEtapa({ open, onOpenChange, etapa, aoReativar }) {
   if (!etapa) return null;
@@ -25,7 +26,10 @@ export default function DialogoVisualizarEtapa({ open, onOpenChange, etapa, aoRe
           <Card id="tour-etapa-view-card">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-xl">{etapa.name}</CardTitle>
+                <div className="flex items-center gap-2 min-w-0">
+                  <CardTitle className="text-xl">{etapa.name}</CardTitle>
+                  <MarcacoesDaEtapa etapa={etapa} />
+                </div>
                 <Badge
                   variant={etapa.active ? 'default' : 'secondary'}
                   className={etapa.active ? 'bg-brand-blue hover:bg-brand-blue-dark' : ''}

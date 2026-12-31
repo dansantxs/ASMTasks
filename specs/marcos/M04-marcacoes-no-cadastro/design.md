@@ -88,3 +88,8 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
 
 - 31/12 — rascunho, escrito a partir da spec antiga e do plano aprovado no chat.
 - 31/12 — D1 (a) escolhida por Daniel no chat, antes do G2.
+- 31/12 — M04a: colunas, `migration_M04.sql`, cadastro e aviso na tela de Etapas. A marcação ausente no pedido mantém a
+  que está gravada: uma tela aberta desde antes do deploy não a desmarca sem querer. No formulário, a chave da elaboração
+  e a do setor ficam sempre livres, com o aviso de qual deixa de ser a marcada (as da final e da de teste continuam
+  bloqueadas quando outra etapa as tem). O script vai sem acentos, aspas duplas e `GO`, porque o `db.ps1` o passa inteiro
+  no `-Q` do `sqlcmd`; `MigracaoM04Testes` confere isso.

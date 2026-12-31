@@ -5,6 +5,7 @@ import { Badge } from '../../../../components/ui/base/badge';
 import { Button } from '../../../../components/ui/base/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../../../components/ui/layout/card';
 import { RefreshCw, Building2 } from 'lucide-react';
+import MarcacaoSetorTeste from './MarcacaoSetorTeste';
 
 export default function DialogoVisualizarSetor({ open, onOpenChange, setor, aoReativar }) {
   if (!setor) return null;
@@ -26,7 +27,10 @@ export default function DialogoVisualizarSetor({ open, onOpenChange, setor, aoRe
           <Card id="tour-setor-view-card">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-xl">{setor.name}</CardTitle>
+                <div className="flex items-center gap-2 min-w-0">
+                  <CardTitle className="text-xl">{setor.name}</CardTitle>
+                  <MarcacaoSetorTeste setor={setor} />
+                </div>
                 <Badge variant={setor.active ? "default" : "secondary"} className={setor.active ? "bg-brand-blue hover:bg-brand-blue-dark" : ""}>
                   {setor.active ? 'Ativo' : 'Inativo'}
                 </Badge>

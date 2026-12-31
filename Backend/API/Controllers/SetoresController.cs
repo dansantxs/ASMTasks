@@ -40,7 +40,8 @@ namespace API.Controllers
                 var setor = new Setor
                 {
                     Nome = request.Nome,
-                    Descricao = request.Descricao
+                    Descricao = request.Descricao,
+                    EhSetorTeste = request.EhSetorTeste ?? false
                 };
 
                 var id = await setor.CriarAsync(dbContext);
@@ -83,6 +84,7 @@ namespace API.Controllers
 
                 setor.Nome = request.Nome;
                 setor.Descricao = request.Descricao;
+                setor.EhSetorTeste = request.EhSetorTeste ?? setor.EhSetorTeste;
 
                 await setor.AtualizarAsync(dbContext);
                 return NoContent();
@@ -178,6 +180,7 @@ namespace API.Controllers
                 Nome = setor.Nome,
                 Descricao = setor.Descricao,
                 Ativo = setor.Ativo,
+                EhSetorTeste = setor.EhSetorTeste,
                 PossuiFuncionariosAtivos = Setor.VerificarColaboradoresAtivosAsync(dbContext, setor.Id).Result,
                 PossuiTarefasAtivas = false
             });
@@ -207,6 +210,7 @@ namespace API.Controllers
                 Nome = setor.Nome,
                 Descricao = setor.Descricao,
                 Ativo = setor.Ativo,
+                EhSetorTeste = setor.EhSetorTeste,
                 PossuiFuncionariosAtivos = await Setor.VerificarColaboradoresAtivosAsync(dbContext, setor.Id),
                 PossuiTarefasAtivas = false
             };

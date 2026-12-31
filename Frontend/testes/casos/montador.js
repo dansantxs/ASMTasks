@@ -61,6 +61,7 @@ export function montarCadastro(dado, padrao) {
         nome: et.nome ?? chave,
         ordem: et.ordem ?? 0,
         ehEtapaTeste: et.teste ?? false,
+        ehEtapaElaboracao: et.elaboracao ?? false,
         ehEtapaFinal: et.final ?? false,
         ativo: et.ativo ?? true,
       },

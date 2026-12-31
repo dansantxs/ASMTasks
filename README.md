@@ -45,8 +45,8 @@ Backend\Database\seed.sql
 
 > `schema.sql` e `seed.sql` são a **única** fonte da estrutura do banco — não há
 > pasta de migrations. Toda alteração de estrutura (coluna, índice, FK) entra
-> direto no `schema.sql`; em bancos já existentes, aplique o `ALTER TABLE`
-> correspondente à mão (veja `db.ps1` no [`GUIA-POWERSHELL.md`](GUIA-POWERSHELL.md)).
+> direto no `schema.sql`; em bancos já existentes, aplique o `migration_<marco>.sql`
+> correspondente (veja `db.ps1` no [`GUIA-POWERSHELL.md`](GUIA-POWERSHELL.md)).
 
 ### 2. Backend (.NET)
 

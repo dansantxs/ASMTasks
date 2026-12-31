@@ -2,7 +2,7 @@
   "$comentario": "Cadastro que todo caso recebe antes do próprio 'dado' (personagens e etapas da spec do M01). O 'dado' de cada caso acrescenta, altera ou remove itens por chave; ver caso.schema.json, propriedade 'dado'. Mudar este arquivo muda todos os casos: prefira mudar o 'dado' do caso.",
   "setores": {
     "desenvolvimento": { "nome": "Desenvolvimento" },
-    "suporte": { "nome": "Suporte" },
+    "suporte": { "nome": "Suporte", "teste": true },
     "administracao": { "nome": "Administração" }
   },
   "colaboradores": {
@@ -14,7 +14,7 @@
   },
   "etapas": {
     "analise": { "nome": "Análise", "ordem": 1 },
-    "elaboracao": { "nome": "Elaboração", "ordem": 2 },
+    "elaboracao": { "nome": "Elaboração", "ordem": 2, "elaboracao": true },
     "aprovacao": { "nome": "Aprovação", "ordem": 3, "teste": true },
     "concluido": { "nome": "Concluído", "ordem": 4, "final": true }
   },
