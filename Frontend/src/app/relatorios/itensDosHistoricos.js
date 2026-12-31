@@ -2,7 +2,6 @@
  * O que os dois Históricos fazem na visão Agrupada com os itens que o servidor monta (M03-04): quais aparecem, em
  * que ordem, e o cabeçalho de cada bloco. Funções puras, sem React; nenhuma regra de comissão mora aqui (ADR 0003).
  */
-import { ehEtapaElaboracao } from '../../utils/situacaoTarefa';
 
 // A primeira linha de todo item: quem lançou a tarefa ou o atendimento. O nome vem do servidor
 // (MontagemDeItens.EtapaLancamento).
@@ -20,9 +19,9 @@ function dataDoLancamento(item) {
   }, null);
 }
 
-/** A primeira linha de elaboração do item, inclusive a deduzida. */
+/** A primeira linha de elaboração do item (ETP-22), inclusive a deduzida. */
 const dataDaElaboracao = (item) =>
-  instante(item.linhas.find((linha) => ehEtapaElaboracao(linha.etapaNome))?.dataHora);
+  instante(item.linhas.find((linha) => linha.ehEtapaElaboracao)?.dataHora);
 
 /**
  * Histórico de Tarefas: os itens das tarefas de `registros` (os que passaram pelo filtro de situação), pela data

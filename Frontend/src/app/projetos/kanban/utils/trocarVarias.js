@@ -9,13 +9,13 @@
 // e ETP-07 aqui são uma cópia para o diálogo riscar o que vai ser recusado (ADR 0003, item 3). Mudou a
 // regra lá, mude aqui.
 
-import { ehSetorSuporte, montarOpcoesColaboradores, montarOpcoesSuporte } from './opcoesResponsavel';
-import { avisoSuporteVazio, motivoParaNaoMover, setorComumDasTarefas } from './regrasMover';
+import { montarOpcoesColaboradores, montarOpcoesDoSetorDeTeste } from './opcoesResponsavel';
+import { avisoSetorDeTesteVazio, motivoParaNaoMover, setorComumDasTarefas } from './regrasMover';
 
 // ETP-04: em Atendimento a tarefa não tem responsável; o lote não a altera, nem para o administrador.
 export const MOTIVO_ATENDIMENTO = 'Em Atendimento a tarefa não tem responsável';
-// ETP-07: na etapa de teste, só o setor Suporte.
-export const MOTIVO_TESTE_SO_SUPORTE = 'Na etapa de teste, só o Suporte';
+// ETP-07: na etapa de teste, só o setor de teste (ETP-23).
+export const MOTIVO_TESTE_SO_SETOR_DE_TESTE = 'Na etapa de teste, só o setor de teste';
 
 const etapaDaTarefa = (tarefa, etapas) => etapas.find((e) => e.id === tarefa.etapaId) ?? null;
 
@@ -28,8 +28,8 @@ const estaNoTeste = (tarefa, etapas) => !!etapaDaTarefa(tarefa, etapas)?.ehEtapa
  * - ETP-03: com responsável, só ele ou um administrador troca; riscada com o texto de
  *   motivoParaNaoMover ("está com Ana"). O ramo de Atendimento de ETP-15 não se aplica aqui: a tarefa
  *   do Atendimento já saiu no motivo anterior;
- * - ETP-07: com um escolhido fora do Suporte (reconhecido pelo nome do setor, ehSetorSuporte), a
- *   tarefa na etapa de teste fica riscada com MOTIVO_TESTE_SO_SUPORTE.
+ * - ETP-07: com um escolhido fora do setor de teste (`ehSetorTeste` do colaborador), a
+ *   tarefa na etapa de teste fica riscada com MOTIVO_TESTE_SO_SETOR_DE_TESTE.
  * As que já estão com o escolhido são ignoradas: não vão em `aEnviar` e não têm motivo (CA-5).
  * `alteraveis` são as que passaram por ETP-04 e ETP-03 (as que o seletor considera); `aEnviar`, as
  * que o lote envia ao confirmar. `motivo` é injetável para os testes, como em separarPorPermissao.
@@ -41,7 +41,7 @@ export function separarParaTrocar(tarefas, { ehAdmin, colaboradorLogadoId, escol
   const ignoradas = [];
   const aEnviar = [];
   const escolhido = escolhidoId == null ? null : colaboradores.find((c) => c.id === escolhidoId) ?? null;
-  const escolhidoDoSuporte = escolhido ? ehSetorSuporte(escolhido.setorNome) : false;
+  const escolhidoDoTeste = !!escolhido?.ehSetorTeste;
 
   for (const tarefa of tarefas) {
     if ((tarefa.etapaId ?? null) === null) {
@@ -59,8 +59,8 @@ export function separarParaTrocar(tarefas, { ehAdmin, colaboradorLogadoId, escol
       aEnviar.push(tarefa);
       continue;
     }
-    if (!escolhidoDoSuporte && estaNoTeste(tarefa, etapas)) {
-      riscadas.push({ tarefa, motivo: MOTIVO_TESTE_SO_SUPORTE });
+    if (!escolhidoDoTeste && estaNoTeste(tarefa, etapas)) {
+      riscadas.push({ tarefa, motivo: MOTIVO_TESTE_SO_SETOR_DE_TESTE });
       continue;
     }
     if (tarefa.colaboradorResponsavelId === escolhidoId) {
@@ -79,8 +79,8 @@ const semOpcaoVazia = (opcoes) => opcoes.filter((o) => o.value !== '');
  * ETP-19: o seletor de responsável do lote, sobre as `alteraveis` (separarParaTrocar). `colaboradores`
  * são os ativos (colaboradoresAtivos, em opcoesResponsavel.js). `mostrarTodosSetores` é a caixinha
  * "Mostrar todos os setores".
- * - ETP-07: todas no teste, só o Suporte, sem a caixinha; sem ninguém ativo no Suporte, o aviso de
- *   avisoSuporteVazio;
+ * - ETP-07: todas no teste, só o setor de teste, sem a caixinha; sem ninguém ativo nele, o aviso de
+ *   avisoSetorDeTesteVazio;
  * - ETP-08: nenhuma no teste, o setor comum das tarefas, com a caixinha; de setores diferentes (ou sem
  *   setor), todos os setores, sem a caixinha;
  * - misturadas (algumas no teste e outras não), todos os setores, sem a caixinha.
@@ -92,10 +92,10 @@ export function seletorDaTroca({ alteraveis, etapas = [], colaboradores = [], mo
   if (alteraveis.length > 0 && noTeste.length === alteraveis.length) {
     const etapaDeTeste = etapaDaTarefa(noTeste[0], etapas);
     return {
-      opcoes: semOpcaoVazia(montarOpcoesSuporte(colaboradores)),
+      opcoes: semOpcaoVazia(montarOpcoesDoSetorDeTeste(colaboradores)),
       mostrarTodosSetores: false,
       podeMostrarTodosSetores: false,
-      aviso: avisoSuporteVazio(etapaDeTeste, colaboradores),
+      aviso: avisoSetorDeTesteVazio(etapaDeTeste, colaboradores),
     };
   }
   const setorComum = noTeste.length === 0 ? setorComumDasTarefas(alteraveis) : null;

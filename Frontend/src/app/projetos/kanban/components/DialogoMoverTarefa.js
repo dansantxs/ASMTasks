@@ -7,7 +7,7 @@ import { Label } from '../../../../components/ui/form/label';
 import { Combobox } from '../../../../components/ui/form/combobox';
 import {
   MANTER_SUGERIDO,
-  avisoSuporteVazio,
+  avisoSetorDeTesteVazio,
   opcoesDoSeletor,
   responsaveisEscolhidos,
   setorComumDasTarefas,
@@ -31,7 +31,7 @@ export default function DialogoMoverTarefa({ open, onOpenChange, tarefas = [], b
   const tarefa = tarefas[0] ?? null;
   const moverParaAtendimento = etapaDestino?.id == null;
   const moverParaTeste = !moverParaAtendimento && !!etapaDestino?.ehEtapaTeste;
-  const semSuporte = avisoSuporteVazio(etapaDestino, colaboradores);
+  const semNinguemNoTeste = avisoSetorDeTesteVazio(etapaDestino, colaboradores);
 
   // ETP-06: a sugestão de cada tarefa (regrasMover.js).
   const sugestoes = useMemo(
@@ -61,7 +61,7 @@ export default function DialogoMoverTarefa({ open, onOpenChange, tarefas = [], b
   if (!tarefa) return null;
 
   const nomeEtapaDestino = etapaDestino?.nome ?? 'Atendimento';
-  // ETP-07 (só o Suporte no teste), ETP-08 e ETP-16 (regrasMover.js).
+  // ETP-07 (só o setor de teste no teste), ETP-08 e ETP-16 (regrasMover.js).
   const opcoes = opcoesDoSeletor({ etapaDestino, colaboradores, setorComum, mostrarTodosSetores, sugestoesIguais });
 
   return (
@@ -122,7 +122,7 @@ export default function DialogoMoverTarefa({ open, onOpenChange, tarefas = [], b
                   searchPlaceholder="Buscar colaborador..."
                   options={opcoes}
                 />
-                {semSuporte && <p className="text-xs text-gray-500 mt-1">{semSuporte}</p>}
+                {semNinguemNoTeste && <p className="text-xs text-gray-500 mt-1">{semNinguemNoTeste}</p>}
                 {!varias && (
                   <p className="text-xs text-gray-400 mt-1">
                     Atual: {tarefa.colaboradorResponsavelNome ?? 'Sem responsável'}

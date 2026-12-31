@@ -4,8 +4,7 @@
 // ETP-15 aqui são uma cópia para o quadro não oferecer o que vai ser recusado (ADR 0003, item 3).
 // Mudou a regra lá, mude aqui.
 
-import { colaboradoresDoSuporte, montarOpcoesColaboradores, montarOpcoesSuporte } from './opcoesResponsavel';
-import { ehEtapaElaboracao } from '../../../../utils/situacaoTarefa';
+import { colaboradoresDoSetorDeTeste, montarOpcoesColaboradores, montarOpcoesDoSetorDeTeste } from './opcoesResponsavel';
 
 /**
  * Motivo pelo qual a pessoa não pode mover a tarefa, ou null se pode.
@@ -65,10 +64,10 @@ export function responsavelSugerido(tarefa, etapaDestino, colaboradores) {
 
   if (etapaDestino?.ehEtapaTeste) {
     // Primeira vez no teste: sem responsável. Voltando: quem estava nele da última vez, desde que
-    // ainda seja do Suporte, senão a opção nem existe na lista.
+    // ainda seja do setor de teste, senão a opção nem existe na lista.
     const anterior = tarefa?.ultimoResponsavelTesteId ?? null;
-    const suporte = colaboradoresDoSuporte(colaboradores);
-    return { colaboradorId: suporte.some((col) => col.id === anterior) ? anterior : null, mostrarTodosSetores: false };
+    const doTeste = colaboradoresDoSetorDeTeste(colaboradores);
+    return { colaboradorId: doTeste.some((col) => col.id === anterior) ? anterior : null, mostrarTodosSetores: false };
   }
 
   // ETP-08: quem é de outro setor só aparece na lista com "todos os setores". Sem isso, o seletor mostraria
@@ -78,8 +77,8 @@ export function responsavelSugerido(tarefa, etapaDestino, colaboradores) {
     mostrarTodosSetores: !!tarefa?.setorId && colaborador.setorId !== tarefa.setorId,
   });
 
-  // Voltando para a elaboração: quem desenvolveu na última passagem por ela.
-  if (ehEtapaElaboracao(etapaDestino?.nome)) {
+  // Voltando para a elaboração (ETP-22): quem desenvolveu na última passagem por ela.
+  if (etapaDestino?.ehEtapaElaboracao) {
     const ultimoDev = tarefa?.ultimoResponsavelElaboracaoId ?? null;
     const dev = ultimoDev != null ? colaboradores.find((col) => col.id === ultimoDev) : null;
     if (dev) return sugerir(dev);
@@ -129,26 +128,26 @@ export function setorComumDasTarefas(tarefas) {
 
 /**
  * Opções do seletor de responsável do diálogo de mover. ETP-07: na etapa de teste, só o setor
- * Suporte. ETP-08: nas outras, o setor da tarefa, com a opção de todos os setores. ETP-16: com
+ * de teste. ETP-08: nas outras, o setor da tarefa, com a opção de todos os setores. ETP-16: com
  * sugestões diferentes, a primeira opção é "Manter o sugerido de cada tarefa".
  */
 export function opcoesDoSeletor({ etapaDestino, colaboradores, setorComum, mostrarTodosSetores, sugestoesIguais }) {
   const moverParaTeste = etapaDestino?.id != null && !!etapaDestino?.ehEtapaTeste;
   const base = moverParaTeste
-    ? montarOpcoesSuporte(colaboradores)
+    ? montarOpcoesDoSetorDeTeste(colaboradores)
     : montarOpcoesColaboradores(colaboradores, setorComum, mostrarTodosSetores);
   return sugestoesIguais ? base : [{ value: MANTER_SUGERIDO, label: 'Manter o sugerido de cada tarefa' }, ...base];
 }
 
 /**
- * ETP-07: sem ninguém ativo no setor Suporte, o diálogo de mover para a etapa de teste avisa.
- * Devolve o aviso, ou null quando o destino não é a etapa de teste ou há alguém no Suporte.
+ * ETP-07: sem ninguém ativo no setor de teste, o diálogo de mover para a etapa de teste avisa.
+ * Devolve o aviso, ou null quando o destino não é a etapa de teste ou há alguém no setor.
  * `colaboradores` são os ativos (colaboradoresAtivos, em opcoesResponsavel.js).
  */
-export function avisoSuporteVazio(etapaDestino, colaboradores) {
+export function avisoSetorDeTesteVazio(etapaDestino, colaboradores) {
   const moverParaTeste = etapaDestino?.id != null && !!etapaDestino?.ehEtapaTeste;
   if (!moverParaTeste) return null;
-  return colaboradoresDoSuporte(colaboradores).length === 0 ? 'Nenhum colaborador ativo no setor Suporte.' : null;
+  return colaboradoresDoSetorDeTeste(colaboradores).length === 0 ? 'Nenhum colaborador ativo no setor de teste.' : null;
 }
 
 /**

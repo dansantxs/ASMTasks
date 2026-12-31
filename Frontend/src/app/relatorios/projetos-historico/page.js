@@ -26,7 +26,7 @@ import AvisoDeFalha from '../AvisoDeFalha';
 import { planilhaDoHistorico } from '../planilhaDosHistoricos';
 import { colaboradoresDoFiltro } from './colaboradoresDoFiltro';
 import { mesAtualParaInputs, periodoDoPedido } from '../../../utils/periodoRelatorio';
-import { ROTULO_RESERVADO, ehEtapaElaboracao } from '../../../utils/situacaoTarefa';
+import { ROTULO_RESERVADO } from '../../../utils/situacaoTarefa';
 import { opcaoDeCliente } from '../../../utils/nomeCliente';
 
 const columns = [
@@ -178,7 +178,7 @@ export default function HistoricoTarefasReportPage() {
       // Entrar na etapa de elaboração sem nunca ter sido iniciada é o momento em que a tarefa
       // ficou reservada. O fim desse período é a linha "Início de Elaboração".
       const reservada =
-        item.tipo === 'E' && ehEtapaElaboracao(item.etapaNome) && !item.elaboracaoJaIniciadaNoEvento;
+        item.tipo === 'E' && item.ehEtapaElaboracao && !item.elaboracaoJaIniciadaNoEvento;
 
       return {
         id: `t-${item.id}`,

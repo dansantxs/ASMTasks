@@ -19,14 +19,14 @@ const porNome = (a, b) =>
 
 /**
  * ETP-18 e ETP-09 (decisão P1): uma célula do resumo. `texto` é o número, ou "—" para zero. Na etapa
- * de elaboração (a coluna que o quadro divide em faixas, reconhecida pelo nome), a célula com tarefa
+ * de elaboração (a coluna que o quadro divide em faixas, ETP-22), a célula com tarefa
  * traz `divisao`, as faixas da coluna com quantas tarefas cada uma tem ("Reservado": nunca iniciada;
  * "Em elaboração": já iniciada, qualquer que seja o status), as duas sempre listadas, para somarem o
  * número. Nas outras colunas, e na célula vazia, `divisao` é null.
  */
 function celula(coluna, tarefas) {
   const quantidade = tarefas.length;
-  const faixas = quantidade > 0 ? faixasDaColuna({ titulo: coluna.nome, tarefas }) : null;
+  const faixas = quantidade > 0 ? faixasDaColuna({ ehEtapaElaboracao: coluna.ehEtapaElaboracao, tarefas }) : null;
   return {
     quantidade,
     texto: quantidade > 0 ? String(quantidade) : TRACO,
