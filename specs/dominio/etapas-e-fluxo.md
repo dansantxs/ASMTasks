@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-31, marco M07 (ETP-25, #20); antes, marco M06 (ETP-24, #22); antes, marco M05 (ETP-09, #25); antes, marco M04 (ETP-07, ETP-19, ETP-22 e ETP-23: marcações no cadastro, #23); antes, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39), ETP-21 (#71) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
+- **Última revisão:** 2026-12-31, marco M08 (ETP-26, #30); antes, marco M07 (ETP-25, #20); antes, marco M06 (ETP-24, #22); antes, marco M05 (ETP-09, #25); antes, marco M04 (ETP-07, ETP-19, ETP-22 e ETP-23: marcações no cadastro, #23); antes, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39), ETP-21 (#71) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
   ETP-04, ETP-07, ETP-15 e ETP-17), versão 1.15.0
 
 ## Propósito
@@ -164,6 +164,10 @@ o trabalho". Detalhes e exemplos em
   expediente seguinte, o que vier primeiro. Mudar o horário vale na hora: se o novo já passou, o que está em
   andamento é pausado ao salvar, com a hora de salvar. *Por quê:* quem esquece de pausar acumulava horas até a sessão
   acabar. *Origem: M07 (#20).*
+- **ETP-26. Aviso da pausa automática.** Nos 10 minutos antes da pausa (ETP-24, ETP-25), o responsável com o sistema
+  aberto recebe um aviso, uma vez, com a hora, o motivo e como continuar, e o cronômetro mostra a hora da pausa. Quando
+  a pausa do fim do expediente acontece, um segundo aviso diz a hora gravada. A pausa manual não avisa. *Por quê:* quem
+  faz hora extra precisa iniciar a tarefa de novo. *Origem: M08 (#30).*
 - **ETP-21. Elaborado por.** O detalhe da tarefa no Kanban mostra "Elaborado por" quando ela já passou pela
   elaboração: é o responsável pela última passagem por ela, o mesmo que a Comissão credita (COM-10). Se mais de
   uma pessoa elaborou, vale a última. Não aparece na tarefa que nunca passou pela elaboração (o crédito de COM-11 é
@@ -254,6 +258,8 @@ o trabalho". Detalhes e exemplos em
   `Frontend/src/app/cadastros/setores/utils/setorDaApi.js`
 - Marcação inicial em banco já existente: `Backend/Database/migration_M04.sql`. Testes das marcações e do
   script: `Backend/API.Testes/MarcacoesDoCadastroTestes.cs`
+- ETP-26: `Frontend/src/utils/avisoDePausa.js`, `Frontend/src/hooks/useAvisoDePausa.js`. Testes:
+  `Frontend/testes/avisoDePausa.test.js`
 - ETP-24 e ETP-25: `Backend/API/Regras/LimiteDaTarefa.cs`, `Backend/API/Services/PausaAutomaticaProcessor.cs` (rotina, login e
   mudança do horário na configuração). Testes:
   `Backend/API.Testes/PausaAutomaticaTestes.cs`

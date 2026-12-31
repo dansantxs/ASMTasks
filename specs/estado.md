@@ -4,14 +4,17 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M07a (#20): pausa automática no fim do expediente, branch `feat/M07-pausa-fim-expediente`. PR único do marco.
+- M08a (#30): aviso da pausa automática, branch `feat/M08-aviso-de-pausa`. PR único do marco.
 
 ## Marco atual
 
-**M07 — Pausa automática no fim do expediente** (#20), em `specs/marcos/M07-pausa-no-fim-do-expediente/`, um PR só, com
-spec e código. Sem script de banco.
+**M08 — Aviso da pausa automática** (#30), em `specs/marcos/M08-aviso-da-pausa-automatica/`, um PR só, com spec e código.
+Sem script de banco.
 
 ## Marcos anteriores
+
+**M07 — Pausa automática no fim do expediente** (#20), em `specs/marcos/M07-pausa-no-fim-do-expediente/`, PR #105:
+concluído, ainda sem deploy. Sem script de banco.
 
 **M06 — Pausa automática no limite da sessão, guardada no banco** (#22), em
 `specs/marcos/M06-pausa-automatica-no-banco/`, PR #104: concluído, ainda sem deploy. No deploy, `migration_M06.sql`
@@ -45,7 +48,7 @@ PRs #64 a #69.
 
 ## Próximos marcos já combinados
 
-- Nenhum além do M07.
+- Nenhum além do M08.
 
 ## Fluxo antigo em andamento
 
@@ -67,6 +70,8 @@ A juntar na 1.15.0:
   com a hora em que a sessão terminou, não a de quando o sistema percebeu (#22).
 - Fim do expediente: no horário da configuração (18:00), todos os dias, as tarefas em andamento são pausadas com esse
   horário. Quem inicia depois dele não é pausado naquele dia. O campo mudou de nome em Configurações (#20).
+- Aviso da pausa: 10 minutos antes da pausa automática, quem está com tarefa em andamento é avisado na tela, e de novo
+  quando a do fim do expediente acontece (#30).
 - Busca de cliente: nas combos, no filtro do Kanban e na lupa, o cliente é achado pela razão social e pelo nome
   fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).
 - Cadastro de Clientes: a tela abre e pesquisa rápido mesmo com milhares de clientes. A lista mostra 30 por página, e

@@ -1,0 +1,28 @@
+{
+  "marco": "M08",
+  "issue": 30,
+  "etapa": "AGUARDANDO_MERGE",
+  "branch": "feat/M08-aviso-de-pausa",
+  "pr": {
+    "id": "M08a",
+    "numero": null
+  },
+  "feitos": [],
+  "contadores": {
+    "devolucoesNaEtapa": 0,
+    "rodadasNoPr": 0
+  },
+  "verificacao": [
+    "node <raiz do plugin>/scripts/conferir-specs.mjs"
+  ],
+  "portoes": {
+    "G1": "Plano aprovado no chat, \"Sim\" (Daniel, 2026-12-31)",
+    "G2": "Plano aprovado no chat, \"Sim\" (Daniel, 2026-12-31): spec e código no mesmo PR"
+  },
+  "ressalvas": [
+    "Spec, design e código escritos sem os subagentes da fábrica"
+  ],
+  "bloqueios": [],
+  "bloqueadoEm": null,
+  "atualizadoEm": "2026-12-31"
+}
