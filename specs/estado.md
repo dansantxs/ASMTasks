@@ -4,14 +4,15 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M04a (#23): script de banco e marcações nos cadastros, branch `feat/M04a-banco-e-cadastros`.
+- M04b (#23): as regras usam as marcações do cadastro, branch `feat/M04b-regras-pelas-marcacoes`. Último PR do marco.
 
 ## Marco atual
 
 **M04 — Marcações da etapa de elaboração e do setor de teste no cadastro** (#23), em
-`specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aprovados (PR #100).
+`specs/marcos/M04-marcacoes-no-cadastro/`, dois PRs (M04a e M04b). Spec e design aprovados (PR #100); M04a mesclado (PR #101).
 
-No deploy: rodar `migration_M04.sql` antes de subir o servidor, e conferir antes a consulta da seção 6 da spec.
+Ordem do deploy: a consulta da seção 6 da spec, `migration_M04.sql`, conferir na saída a etapa e o setor marcados, o
+servidor e, por último, a tela.
 
 ## Marco anterior
 
@@ -47,6 +48,8 @@ dela (30/12) é acertada para o dia do deploy.
 
 A juntar na 1.15.0:
 
+- Cadastros: a etapa de elaboração e o setor de teste agora são escolhidos por uma marcação em Etapas e em Setores.
+  Renomear a etapa ou o setor não afeta mais o Reservado, o responsável sugerido, a etapa de teste nem a Comissão (#23).
 - Busca de cliente: nas combos, no filtro do Kanban e na lupa, o cliente é achado pela razão social e pelo nome
   fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).
 - Cadastro de Clientes: a tela abre e pesquisa rápido mesmo com milhares de clientes. A lista mostra 30 por página, e

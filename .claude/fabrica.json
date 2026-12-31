@@ -35,7 +35,7 @@
   "casosObrigatorios": [
     "permissão negada: quem não é o responsável nem administrador (ETP-03, ETP-15)",
     "dado inválido ou vazio: campo em branco, cadastro sem o item, lista sem nenhum registro",
-    "regra que depende do nome do cadastro: o que acontece se a etapa ou o setor for renomeado",
+    "cadastro renomeado ou sem a marcação: o que acontece com a etapa ou o setor de nome trocado, e sem nenhum marcado",
     "nome do cliente conforme a configuração \"Exibição do nome do cliente\"",
     "filtro de colaborador do Início e do Kanban, quando a tela tem um"
   ],

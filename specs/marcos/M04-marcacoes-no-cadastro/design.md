@@ -93,3 +93,9 @@ Uma linha por PR: o que entrou e as decisões não óbvias que surgiram na imple
   e a do setor ficam sempre livres, com o aviso de qual deixa de ser a marcada (as da final e da de teste continuam
   bloqueadas quando outra etapa as tem). O script vai sem acentos, aspas duplas e `GO`, porque o `db.ps1` o passa inteiro
   no `-Q` do `sqlcmd`; `MigracaoM04Testes` confere isso.
+- 31/12 — M04b: servidor e telas só pela marcação. A marcação chega ao cálculo no próprio evento do histórico
+  (`EhEtapaElaboracao`, lido pelo `EtapaId` contra o cadastro de hoje): Comissão, ranking, "Elaborado por" e Históricos
+  leem do mesmo lugar. Além dos casos da lista da seção 1, mudaram o M02-28, o M02-50 e o M02-51, que também registravam a
+  quebra ao renomear, e o M01-31: nele, a tarefa t2 passava por duas etapas com nome de elaboração, e o crédito era da
+  segunda. Agora só a marcada conta (M04-15). O M03-38 continua igual, e o M02-51 saiu da lista do M03-54, porque o quadro
+  não barra mais a tarefa.
