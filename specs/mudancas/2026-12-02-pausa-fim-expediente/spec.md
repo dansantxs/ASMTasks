@@ -1,6 +1,6 @@
 # Pausa automática no fim do expediente
 
-- **Status:** aprovada (2026-12-02)
+- **Status:** implementada (2026-12-31) no marco [M07](../../marcos/M07-pausa-no-fim-do-expediente/spec.md), que muda o CA-5
 - **Pedido por:** Daniel, 2026-12-02
 - **Branch:** `feat/pausa-fim-expediente`
 - **Versão:** <!-- preencher ao implementar -->
