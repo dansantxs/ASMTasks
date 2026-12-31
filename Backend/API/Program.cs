@@ -171,13 +171,14 @@ builder.Services.AddScoped<ClientesDAO>();
 builder.Services.AddScoped<AtendimentosDAO>();
 builder.Services.AddScoped<ProjetosDAO>();
 builder.Services.AddScoped<UsuariosDAO>();
+builder.Services.AddScoped<ConfiguracoesSistemaDAO>();
 builder.Services.AddScoped<NiveisAcessoDAO>();
 builder.Services.AddScoped<NotificacoesDAO>();
 builder.Services.AddScoped<AtendimentoNotificacaoProcessor>();
 builder.Services.AddHostedService<AtendimentoNotificacaoBackgroundService>();
 
-builder.Services.AddScoped<SessaoExpiradaProcessor>();
-builder.Services.AddHostedService<SessaoExpiradaBackgroundService>();
+builder.Services.AddScoped<PausaAutomaticaProcessor>();
+builder.Services.AddHostedService<PausaAutomaticaBackgroundService>();
 
 var app = builder.Build();
 

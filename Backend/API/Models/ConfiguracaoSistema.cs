@@ -45,10 +45,12 @@ namespace API.Models
         /// <summary>Os relatórios mostram o nome fantasia do cliente, quando ele tem.</summary>
         public bool MostraNomeFantasia => ExibicaoNomeCliente == "nomeFantasia";
 
-        public async Task SalvarAsync(DBContext dbContext)
+        /// <param name="antesDeGravar">Roda com a configuração já validada, antes de ela valer.</param>
+        public async Task SalvarAsync(DBContext dbContext, Func<Task>? antesDeGravar = null)
         {
             Normalizar();
             Validar();
+            if (antesDeGravar != null) await antesDeGravar();
             await _configuracoesSistemaDAO.UpsertAsync(dbContext, this);
         }
 

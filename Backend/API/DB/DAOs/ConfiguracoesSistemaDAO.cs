@@ -5,6 +5,15 @@ namespace API.DB.DAOs
 {
     public class ConfiguracoesSistemaDAO
     {
+        /// <summary>ETP-25: só o fim do expediente, para a rotina de cada minuto não ler as logos junto.</summary>
+        public async Task<TimeSpan> ObterHoraFimAgendaAsync(DBContext dbContext)
+        {
+            await using var con = await dbContext.GetConnectionAsync();
+            await using var cmd = con.CreateCommand();
+            cmd.CommandText = "SELECT HoraFimAgenda FROM ConfiguracaoSistema WHERE Id = 1";
+            return await cmd.ExecuteScalarAsync() as TimeSpan? ?? new ConfiguracaoSistema().HoraFimAgenda;
+        }
+
         public async Task<ConfiguracaoSistema> ObterAsync(DBContext dbContext)
         {
             await using var con = await dbContext.GetConnectionAsync();

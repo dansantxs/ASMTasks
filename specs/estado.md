@@ -4,15 +4,18 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- M06a (#22): pausa automática com o limite no banco, branch `feat/M06-pausa-automatica-no-banco`. PR único do marco.
+- M07a (#20): pausa automática no fim do expediente, branch `feat/M07-pausa-fim-expediente`. PR único do marco.
 
 ## Marco atual
 
-**M06 — Pausa automática no limite da sessão, guardada no banco** (#22), em
-`specs/marcos/M06-pausa-automatica-no-banco/`, um PR só, com spec e código. No deploy, `migration_M06.sql` depois do
-`migration_M04.sql` e antes do servidor.
+**M07 — Pausa automática no fim do expediente** (#20), em `specs/marcos/M07-pausa-no-fim-do-expediente/`, um PR só, com
+spec e código. Sem script de banco.
 
 ## Marcos anteriores
+
+**M06 — Pausa automática no limite da sessão, guardada no banco** (#22), em
+`specs/marcos/M06-pausa-automatica-no-banco/`, PR #104: concluído, ainda sem deploy. No deploy, `migration_M06.sql`
+depois do `migration_M04.sql` e antes do servidor.
 
 **M05 — Reservado conta só o início feito na elaboração** (#25), em
 `specs/marcos/M05-reservado-inicio-na-elaboracao/`, PR #103: concluído, ainda sem deploy. Sem script de banco.
@@ -42,7 +45,7 @@ PRs #64 a #69.
 
 ## Próximos marcos já combinados
 
-- Nenhum além do M06.
+- Nenhum além do M07.
 
 ## Fluxo antigo em andamento
 
@@ -62,6 +65,8 @@ A juntar na 1.15.0:
   até ser iniciada nela, no Kanban, no Início, em Projetos, no Histórico e na Comissão. O crédito não muda (#25).
 - Pausa automática: a tarefa esquecida em andamento é pausada no fim da sessão mesmo que o servidor tenha reiniciado, e
   com a hora em que a sessão terminou, não a de quando o sistema percebeu (#22).
+- Fim do expediente: no horário da configuração (18:00), todos os dias, as tarefas em andamento são pausadas com esse
+  horário. Quem inicia depois dele não é pausado naquele dia. O campo mudou de nome em Configurações (#20).
 - Busca de cliente: nas combos, no filtro do Kanban e na lupa, o cliente é achado pela razão social e pelo nome
   fantasia, com ou sem acento, qualquer que seja o nome mostrado (#39).
 - Cadastro de Clientes: a tela abre e pesquisa rápido mesmo com milhares de clientes. A lista mostra 30 por página, e

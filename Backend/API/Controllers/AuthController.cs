@@ -17,7 +17,7 @@ namespace API.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
-    public class AuthController(DBContext dbContext, IConfiguration configuration, SessaoExpiradaProcessor sessaoExpirada) : ControllerBase
+    public class AuthController(DBContext dbContext, IConfiguration configuration, PausaAutomaticaProcessor pausaAutomatica) : ControllerBase
     {
 
         [HttpPost("login")]
@@ -37,11 +37,11 @@ namespace API.Controllers
             var jwtAudience = configuration["Jwt:Audience"] ?? "ASMTasks.Frontend";
 
             var agora = DateTime.Now;
-            var expiresAt = agora.ToUniversalTime() + LimiteDaSessao.Duracao(configuration);
+            var expiresAt = agora.ToUniversalTime() + LimiteDaTarefa.Duracao(configuration);
             var token = GerarToken(usuario, jwtKey, jwtIssuer, jwtAudience, expiresAt);
 
             // ETP-24: o limite das tarefas em andamento passa a ser o desta sessão.
-            await sessaoExpirada.RenovarSessaoAsync(usuario.Id, usuario.ColaboradorId, agora, HttpContext.RequestAborted);
+            await pausaAutomatica.RenovarSessaoAsync(usuario.Id, usuario.ColaboradorId, agora, HttpContext.RequestAborted);
 
             // SameSite=None é necessário quando frontend e backend estão em origens distintas (dev).
             // Em produção, com mesmo domínio, defina Jwt:SameSite=Strict no appsettings.

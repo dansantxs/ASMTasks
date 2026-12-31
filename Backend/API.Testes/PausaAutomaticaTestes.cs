@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace API.Testes
 {
     /// <summary>
-    /// ETP-24: a pausa automática no limite da sessão (M06). Cada execução da rotina parte só do banco, como a primeira
+    /// A pausa automática no limite da sessão (ETP-24, M06) e no fim do expediente (ETP-25, M07). Cada execução da rotina parte só do banco, como a primeira
     /// depois de a API reiniciar. Precisam do Docker (ou de ASMTASKS_TESTES_SQL).
     /// </summary>
     [Collection(ColecaoDoBanco.Nome)]
@@ -27,6 +27,10 @@ namespace API.Testes
         private static readonly DateTime FimDaSessao = Ontem.AddHours(20);
         private static readonly DateTime HojeCedo = DateTime.Today.AddHours(7);
 
+        // Nos testes da sessão, o expediente acaba depois dela.
+        private static readonly TimeSpan DepoisDaSessao = new(23, 59, 0);
+        private static readonly TimeSpan Expediente = new(18, 0, 0);
+
         private const string DuasTarefas = """
             { "tarefas": { "t1": { "etapa": "elaboracao", "responsavel": "ana" }, "t2": { "etapa": "analise", "responsavel": "caio" } } }
             """;
@@ -35,11 +39,12 @@ namespace API.Testes
         public async Task PausaComAHoraDoLimite()
         {
             var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(DepoisDaSessao);
             await AbrirCronometroAsync(cadastro, "t1", Inicio, FimDaSessao);
 
             Assert.Equal(1, await RodarRotinaAsync(HojeCedo));
 
-            Assert.Equal([$"{FimDaSessao:dd HH:mm} Ana Elaboração {SessaoExpiradaProcessor.ObservacaoPausaAutomatica}"], await PausasAsync(cadastro, "t1"));
+            Assert.Equal([$"{FimDaSessao:dd HH:mm} Ana Elaboração {PausaAutomaticaProcessor.ObservacaoSessaoExpirada}"], await PausasAsync(cadastro, "t1"));
             Assert.Null(await InicioAsync(cadastro, "t1"));
             Assert.Equal(0, await RodarRotinaAsync(HojeCedo));
         }
@@ -48,6 +53,7 @@ namespace API.Testes
         public async Task NaoTocaNasOutras()
         {
             var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(DepoisDaSessao);
             await AbrirCronometroAsync(cadastro, "t1", Inicio, FimDaSessao);
             await ExecutarAsync($"UPDATE Usuario SET SessaoExpiraEm = '{FimDaSessao:s}'"); // t2, de Caio, está pausada
 
@@ -60,6 +66,7 @@ namespace API.Testes
         public async Task LoginDepoisDoLimite()
         {
             var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(DepoisDaSessao);
             await AbrirCronometroAsync(cadastro, "t1", Inicio, FimDaSessao);
             await AbrirCronometroAsync(cadastro, "t2", Inicio, FimDaSessao);
 
@@ -77,6 +84,7 @@ namespace API.Testes
         {
             var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
             var inicio = DateTime.Now.AddHours(-11);
+            await FimDoExpedienteAsync(HoraDe(DateTime.Now.AddHours(12.5)));
             await AbrirCronometroAsync(cadastro, "t1", inicio, DateTime.Now.AddHours(1));
 
             await EntrarAsync(cadastro, "ana");
@@ -98,6 +106,7 @@ namespace API.Testes
         public async Task SemSessaoDoResponsavel(bool jaEntrou)
         {
             var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(HoraDe(DateTime.Now.AddHours(12.5)));
             if (jaEntrou)
                 await ExecutarAsync($"UPDATE Usuario SET SessaoExpiraEm = '{FimDaSessao:s}' WHERE Id = {cadastro.Colaborador("ana").UsuarioId}");
 
@@ -114,6 +123,7 @@ namespace API.Testes
         public async Task FalhaAoGravar()
         {
             var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(DepoisDaSessao);
             await AbrirCronometroAsync(cadastro, "t1", Inicio, FimDaSessao);
             await AbrirCronometroAsync(cadastro, "t2", Inicio, FimDaSessao);
 
@@ -133,6 +143,85 @@ namespace API.Testes
 
             Assert.Equal(1, await RodarRotinaAsync(HojeCedo));
             Assert.StartsWith($"{FimDaSessao:dd HH:mm}", Assert.Single(await PausasAsync(cadastro, "t1")));
+        }
+
+        [Theory(DisplayName = "ETP-25 · M07-01 · com a API fora do ar no fim do expediente, a tarefa é pausada com esse horário, em qualquer etapa")]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task PausaNoFimDoExpediente(bool configurado)
+        {
+            var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            if (configurado) await FimDoExpedienteAsync(Expediente); // sem configuração gravada, vale o padrão, 18:00
+            await AbrirCronometroAsync(cadastro, "t1", Inicio, FimDaSessao);
+            await AbrirCronometroAsync(cadastro, "t2", Inicio, FimDaSessao);
+
+            Assert.Equal(0, await RodarRotinaAsync(Ontem.AddHours(17.9)));
+            Assert.Equal(2, await RodarRotinaAsync(HojeCedo));
+
+            Assert.Equal([$"{Ontem:dd} 18:00 Ana Elaboração {PausaAutomaticaProcessor.ObservacaoFimDoExpediente}"], await PausasAsync(cadastro, "t1"));
+            Assert.Equal([$"{Ontem:dd} 18:00 Caio Análise {PausaAutomaticaProcessor.ObservacaoFimDoExpediente}"], await PausasAsync(cadastro, "t2"));
+        }
+
+        [Fact(DisplayName = "ETP-25 · M07-02 · iniciada depois do expediente, a tarefa segue até o limite da sessão")]
+        public async Task IniciadaDepoisDoExpediente()
+        {
+            var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(Expediente);
+            await AbrirCronometroAsync(cadastro, "t1", Ontem.AddHours(18.5), FimDaSessao);
+
+            Assert.Equal(0, await RodarRotinaAsync(Ontem.AddHours(19.9)));
+            Assert.Equal(1, await RodarRotinaAsync(HojeCedo));
+            Assert.Equal([$"{FimDaSessao:dd HH:mm} Ana Elaboração {PausaAutomaticaProcessor.ObservacaoSessaoExpirada}"], await PausasAsync(cadastro, "t1"));
+        }
+
+        [Fact(DisplayName = "ETP-25 · M07-03 · o login depois do expediente pausa com o horário dele antes de renovar a sessão")]
+        public async Task LoginDepoisDoExpediente()
+        {
+            var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(Expediente);
+            await AbrirCronometroAsync(cadastro, "t1", Inicio, FimDaSessao);
+
+            await EntrarAsync(cadastro, "ana");
+
+            Assert.StartsWith($"{Ontem:dd} 18:00", Assert.Single(await PausasAsync(cadastro, "t1")));
+        }
+
+        [Fact(DisplayName = "ETP-25 · M07-05 · mudar para um horário que já passou pausa na hora de salvar, sem perder o tempo trabalhado")]
+        public async Task MudarParaHorarioPassado()
+        {
+            var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            var agora = DateTime.Now;
+            await FimDoExpedienteAsync(HoraDe(agora.AddHours(1)));
+            await AbrirCronometroAsync(cadastro, "t1", agora.AddHours(-3), agora.AddHours(9));
+            // A de Caio já tinha vencido pela sessão: fica com a hora do limite dela, e não a de salvar.
+            await AbrirCronometroAsync(cadastro, "t2", agora.AddHours(-3), agora.AddHours(-2));
+
+            // Recusada, a configuração não pausa ninguém.
+            Assert.Equal(HttpStatusCode.BadRequest, (await SalvarFimAsync(cadastro, HoraDe(agora.AddHours(-1)), email: "invalido")).StatusCode);
+            Assert.Empty(await PausasAsync(cadastro, "t1"));
+
+            var resposta = await SalvarFimAsync(cadastro, HoraDe(agora.AddHours(-1)));
+            Assert.True(resposta.IsSuccessStatusCode, await resposta.Content.ReadAsStringAsync(Cancelamento));
+
+            Assert.EndsWith(PausaAutomaticaProcessor.ObservacaoFimDoExpediente, Assert.Single(await PausasAsync(cadastro, "t1")));
+            Assert.Equal(DateTime.Now, (await LerDataAsync($"SELECT DataHoraAcao FROM ProjetoTarefaHistorico WHERE Tipo = 'P' AND TarefaId = {cadastro.Tarefas["t1"]}"))!.Value, TimeSpan.FromMinutes(1));
+            Assert.StartsWith($"{agora.AddHours(-2):dd HH:mm}", Assert.Single(await PausasAsync(cadastro, "t2")));
+        }
+
+        [Fact(DisplayName = "ETP-25 · M07-06 · mudar para um horário que ainda não passou vale no mesmo dia")]
+        public async Task MudarParaHorarioFuturo()
+        {
+            var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            var agora = DateTime.Now;
+            await FimDoExpedienteAsync(HoraDe(agora.AddHours(1)));
+            await AbrirCronometroAsync(cadastro, "t1", agora.AddHours(-3), agora.AddHours(9));
+
+            var resposta = await SalvarFimAsync(cadastro, HoraDe(agora.AddHours(3)));
+            Assert.True(resposta.IsSuccessStatusCode, await resposta.Content.ReadAsStringAsync(Cancelamento));
+
+            Assert.Equal(0, await RodarRotinaAsync(agora.AddHours(2)));
+            Assert.Equal(1, await RodarRotinaAsync(agora.AddHours(4)));
+            Assert.StartsWith($"{agora.AddHours(3):dd HH:mm}", Assert.Single(await PausasAsync(cadastro, "t1")));
         }
 
         [Fact(DisplayName = "ETP-24 · M06-08 · o script cria a coluna na estrutura anterior, pode rodar de novo, e a versão anterior continua gravando")]
@@ -159,10 +248,26 @@ namespace API.Testes
             Assert.Equal(new DateTime(2026, 12, 31, 20, 0, 0), await ler.ExecuteScalarAsync(Cancelamento));
         });
 
+        /// <summary>A hora do dia, sem os segundos, como a tela grava. Nunca 00:00, que a configuração recusa.</summary>
+        private static TimeSpan HoraDe(DateTime data)
+        {
+            var hora = new TimeSpan(data.Hour, data.Minute, 0);
+            return hora == TimeSpan.Zero ? TimeSpan.FromMinutes(1) : hora;
+        }
+
+        private Task FimDoExpedienteAsync(TimeSpan fim) => ExecutarAsync($"""
+            DELETE FROM ConfiguracaoSistema;
+            INSERT INTO ConfiguracaoSistema (Id, HoraInicioAgenda, HoraFimAgenda) VALUES (1, '00:00', '{fim:hh\:mm}');
+            """);
+
+        private Task<HttpResponseMessage> SalvarFimAsync(CadastroMontado cadastro, TimeSpan fim, string? email = null) =>
+            ClientePara(cadastro, "adm").PutAsJsonAsync("api/configuracoessistema",
+                new { horaInicioAgenda = "00:00", horaFimAgenda = fim.ToString(@"hh\:mm"), email }, Cancelamento);
+
         private async Task<int> RodarRotinaAsync(DateTime agora)
         {
             await using var escopo = Banco.Api.Services.CreateAsyncScope();
-            return await escopo.ServiceProvider.GetRequiredService<SessaoExpiradaProcessor>().ProcessarAsync(agora, Cancelamento);
+            return await escopo.ServiceProvider.GetRequiredService<PausaAutomaticaProcessor>().ProcessarAsync(agora, Cancelamento);
         }
 
         private async Task EntrarAsync(CadastroMontado cadastro, string quem)
@@ -216,6 +321,24 @@ namespace API.Testes
         }
     }
 
+    /// <summary>ETP-25: a conta do fim do expediente. Sem banco.</summary>
+    public class LimiteDaTarefaTestes
+    {
+        private static readonly TimeSpan Fim = new(18, 0, 0);
+
+        [Theory(DisplayName = "ETP-25 · M07-04 · o limite é o primeiro fim de expediente depois do início, todos os dias, ou a sessão, o que vier antes")]
+        [InlineData("2026-11-06T17:00", "2026-11-06T20:00", "2026-11-06T18:00", MotivoDoLimite.FimDoExpediente)] // sexta
+        [InlineData("2026-11-07T17:00", "2026-11-07T20:00", "2026-11-07T18:00", MotivoDoLimite.FimDoExpediente)] // sábado
+        [InlineData("2026-11-08T17:00", "2026-11-08T20:00", "2026-11-08T18:00", MotivoDoLimite.FimDoExpediente)] // domingo
+        [InlineData("2026-11-06T10:00", "2026-11-06T16:00", "2026-11-06T16:00", MotivoDoLimite.SessaoExpirada)]
+        [InlineData("2026-11-06T18:00", "2026-11-07T06:00", "2026-11-07T06:00", MotivoDoLimite.SessaoExpirada)]
+        [InlineData("2026-11-06T19:00", "2026-11-07T19:00", "2026-11-07T18:00", MotivoDoLimite.FimDoExpediente)] // renovou a sessão
+        [InlineData("2026-11-06T10:00", "2026-11-06T18:00", "2026-11-06T18:00", MotivoDoLimite.FimDoExpediente)]
+        public void OQueVierPrimeiro(string inicio, string sessao, string limite, MotivoDoLimite motivo) =>
+            Assert.Equal((DateTime.Parse(limite), motivo),
+                LimiteDaTarefa.Da(DateTime.Parse(inicio), DateTime.Parse(sessao), TimeSpan.FromHours(12), Fim));
+    }
+
     /// <summary>A conta do limite e o que o db.ps1 exige do script. Sem banco.</summary>
     public partial class MigracaoM06Testes
     {
@@ -234,13 +357,13 @@ namespace API.Testes
         {
             var configuracao = new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?> { ["Jwt:ExpirationMinutes"] = minutos }).Build();
-            var duracao = LimiteDaSessao.Duracao(configuracao);
+            var duracao = LimiteDaTarefa.Duracao(configuracao);
             Assert.Equal(TimeSpan.FromHours(horas), duracao);
 
             var inicio = new DateTime(2026, 11, 3, 17, 0, 0);
-            Assert.Equal(inicio.AddHours(3), LimiteDaSessao.DaTarefa(inicio, inicio.AddHours(3), duracao));
-            Assert.Equal(inicio.AddHours(horas), LimiteDaSessao.DaTarefa(inicio, inicio.AddHours(-1), duracao));
-            Assert.Equal(inicio.AddHours(horas), LimiteDaSessao.DaTarefa(inicio, null, duracao));
+            Assert.Equal(inicio.AddHours(3), LimiteDaTarefa.DaSessao(inicio, inicio.AddHours(3), duracao));
+            Assert.Equal(inicio.AddHours(horas), LimiteDaTarefa.DaSessao(inicio, inicio.AddHours(-1), duracao));
+            Assert.Equal(inicio.AddHours(horas), LimiteDaTarefa.DaSessao(inicio, null, duracao));
         }
     }
 }
