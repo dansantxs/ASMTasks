@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `ETP`
 - **Telas:** Projetos › Kanban; Cadastros › Etapas
-- **Última revisão:** 2026-12-30, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39), ETP-21 (#71) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
+- **Última revisão:** 2026-12-31, marco M04 (ETP-07, ETP-19, ETP-22 e ETP-23: marcações no cadastro, #23); antes, ETP-06 (#50, #89), ETP-17 (#42), ETP-20 (#39), ETP-21 (#71) e fim da divergência do `I` e do `P` (#48); antes, marco M03 (acréscimos em
   ETP-04, ETP-07, ETP-15 e ETP-17), versão 1.15.0
 
 ## Propósito
@@ -18,8 +18,8 @@ relatórios de histórico e de comissão.
 | **Atendimento** | Primeira coluna do Kanban. **Não** é uma etapa cadastrada: é a tarefa sem etapa. |
 | **Etapa final** | A etapa marcada com "Etapa Final". Chegar nela conclui a tarefa. |
 | **Etapa de teste** | A etapa marcada com "Etapa de Teste". |
-| **Etapa de elaboração** | A etapa cujo **nome** contém "elabora" ou "desenvolv". Não há flag no cadastro (ver [mudança proposta](../mudancas/2026-10-30-flag-etapa-elaboracao/spec.md)). |
-| **Setor Suporte** | O setor cujo **nome** contém "suporte". |
+| **Etapa de elaboração** | A etapa marcada com "Etapa de Elaboração" (ETP-22), qualquer que seja o nome. |
+| **Setor de teste** | O setor marcado com "Setor de Teste" (ETP-23), qualquer que seja o nome. Hoje é o Suporte. |
 | **Reservado** | Faixa dentro da etapa de elaboração (ETP-09). Não é etapa nem coluna. |
 
 ### Eventos do histórico da tarefa
@@ -51,12 +51,11 @@ o trabalho". Detalhes e exemplos em
   outra etapa desmarca a anterior.
 - **ETP-22. Etapa de elaboração.** É a etapa com a marcação "Etapa de Elaboração". Só uma pode
   tê-la: marcar outra desmarca a anterior. Ela não pode ser a etapa final nem a de teste. Sem etapa
-  ativa marcada, a tela de Etapas avisa.
+  ativa marcada, a tela de Etapas avisa. Sem nenhuma marcada, nada aparece como Reservado e o
+  crédito segue COM-11. *Origem: M04 (#23).*
 - **ETP-23. Setor de teste.** É o setor com a marcação "Setor de Teste". Só um pode tê-la: marcar
-  outro desmarca o anterior.
-
-  *Até o M04b, as regras abaixo ainda reconhecem a etapa de elaboração e o setor pelo nome
-  (glossário); as marcações já podem ser feitas, mas ainda não mudam nenhuma delas.*
+  outro desmarca o anterior. Os colaboradores ativos dele são os que podem ser responsáveis na etapa
+  de teste (ETP-07). *Origem: M04 (#23).*
 
 ### Mover a tarefa
 
@@ -80,16 +79,16 @@ o trabalho". Detalhes e exemplos em
      a etapa **não** mudou, antes dele um `P` com a observação "Troca de colaborador");
   3. se a etapa mudou, um `E` com o responsável de antes.
 - **ETP-06. Responsável sugerido ao mover.** O diálogo de mover já abre com:
-  - **teste:** quem fez o teste da última vez, se ainda for do setor Suporte; senão, ninguém;
+  - **teste:** quem fez o teste da última vez, se ainda for do setor de teste; senão, ninguém;
   - **elaboração:** quem desenvolveu na última passagem por ela; se essa pessoa for de outro
     setor, a lista abre mostrando todos os setores para ela aparecer selecionada;
   - **Atendimento:** ninguém (ETP-04);
   - **demais etapas:** o responsável atual; se for de outro setor, a lista também abre mostrando todos os
     setores. *Acréscimo: #50.* Se estiver inativo, ninguém: a tarefa vai sem responsável. *Acréscimo: #89.*
-- **ETP-07. Teste só com o Suporte.** Na etapa de teste, o seletor de responsável oferece apenas
-  os colaboradores do setor Suporte. Sem ninguém ativo no setor, o diálogo avisa.
+- **ETP-07. Teste só com o setor de teste.** Na etapa de teste, o seletor de responsável oferece apenas
+  os colaboradores do setor de teste (ETP-23). Sem ninguém ativo no setor, o diálogo avisa.
   O servidor recusa, ao mover para a etapa de teste e ao trocar o responsável nela, quem não é colaborador
-  ativo do Suporte, também para o administrador. Sem responsável é aceito. A tarefa que já estava no teste com
+  ativo do setor de teste, também para o administrador. Sem responsável é aceito. A tarefa que já estava no teste com
   alguém de fora pode sair normalmente. *Acréscimo: M03 (#41, #43).*
 - **ETP-17. Trocar o responsável sem mover.** Fora do diálogo de mover, a troca de responsável
   segue a mesma permissão de ETP-03 (com responsável, só ele ou um administrador). Trocar para o
@@ -104,7 +103,7 @@ o trabalho". Detalhes e exemplos em
   "Trocar responsável" da barra de seleção troca o responsável de todas sem mudar a etapa. É
   obrigatório escolher alguém (não há "Sem responsável" no lote). Ficam de fora, riscadas e com o
   motivo: as do Atendimento (ETP-04), as que a pessoa não pode alterar (ETP-03) e, se o escolhido
-  não for do Suporte, as da etapa de teste (ETP-07). As que já estão com o escolhido são ignoradas.
+  não for do setor de teste, as da etapa de teste (ETP-07). As que já estão com o escolhido são ignoradas.
   Se nenhuma pode ser alterada, o diálogo abre com todas riscadas e o confirmar desabilitado. Se
   todas as que podem ser alteradas já estão com o escolhido, o confirmar fica habilitado, nada é
   enviado nem gravado, e o aviso final diz "Nenhuma tarefa precisou mudar: todas já estavam com
@@ -170,8 +169,8 @@ o trabalho". Detalhes e exemplos em
 |---|---|---|
 | Etapa final | flag | Seguro contra renomeação. |
 | Etapa de teste | flag | Seguro contra renomeação. |
-| Etapa de elaboração | nome contém "elabora" ou "desenvolv" | A faixa Reservado some, a sugestão de ETP-06 deixa de funcionar, o crédito da comissão muda e a divisão Reservado / Em elaboração do resumo do Kanban (ETP-18) some. Nenhum erro aparece. |
-| Setor Suporte | nome contém "suporte" | O seletor da etapa de teste fica vazio. No lote (ETP-19), com todas as marcadas no teste o seletor fica vazio; na seleção misturada, as do teste ficam riscadas ("Na etapa de teste, só o Suporte") para qualquer escolhido. O servidor também recusa qualquer responsável no teste; mover sem responsável continua possível. Nenhum outro erro aparece. |
+| Etapa de elaboração | flag (ETP-22) | Seguro contra renomeação. Sem nenhuma marcada, ETP-22 diz o que acontece. |
+| Setor de teste | flag (ETP-23) | Seguro contra renomeação. Sem nenhum marcado, ninguém pode ser responsável na etapa de teste: o seletor fica vazio, com o aviso, e o servidor recusa; mover sem responsável continua possível. |
 
 ## Problemas conhecidos
 
@@ -201,7 +200,7 @@ o trabalho". Detalhes e exemplos em
   `Frontend/src/utils/situacaoTarefa.js` (faixa "Reservado" da coluna em `faixasDaColuna`, chamada por `ColunaKanban`)
 - Diálogo de mover e seletor de responsável: `Frontend/src/app/projetos/kanban/components/DialogoMoverTarefa.js`,
   que chama `Frontend/src/app/projetos/kanban/utils/regrasMover.js` (ETP-06: `responsavelSugerido`,
-  `sugestoesDoDialogo`, `valorInicialDoSeletor`; ETP-07 e ETP-08: `opcoesDoSeletor`, `avisoSuporteVazio`;
+  `sugestoesDoDialogo`, `valorInicialDoSeletor`; ETP-07 e ETP-08: `opcoesDoSeletor`, `avisoSetorDeTesteVazio`;
   ETP-16: `responsaveisEscolhidos` e o "Manter o sugerido de cada tarefa") e
   `Frontend/src/app/projetos/kanban/utils/opcoesResponsavel.js` (`colaboradoresAtivos`, chamado por
   `kanban/page.js`, e as opções por setor); o último responsável pelo teste e pela elaboração vem de
@@ -244,6 +243,9 @@ o trabalho". Detalhes e exemplos em
   `Frontend/src/app/cadastros/setores/utils/setorDaApi.js`
 - Marcação inicial em banco já existente: `Backend/Database/migration_M04.sql`. Testes das marcações e do
   script: `Backend/API.Testes/MarcacoesDoCadastroTestes.cs`
+- As regras pela marcação: `TarefaSql.EhEtapaElaboracao` e `PassagemPelaElaboracao` nas consultas; a API devolve
+  `ehEtapaElaboracao` (etapas, tarefas, eventos e linhas) e `ehSetorTeste` (colaborador), e a tela só lê esses campos.
+  Testes: `Backend/API.Testes/RegrasPelasMarcacoesTestes.cs` e os casos M04
 - Conclusão do projeto: `ProjetosDAO.AtualizarStatusConclusaoProjetoAsync`
 - Casos de teste: `Testes/casos/kanban/` (um por cenário do M01 e do M02; os filtros do quadro,
   `abrirKanban` e `filtrarQuadro`, a partir do M02-60; o resumo, `abrirResumo`, de M02-03 a M02-20 e de

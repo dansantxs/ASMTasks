@@ -249,6 +249,7 @@ export default function QuadroKanban({ tarefas, etapas, colaboradores, colaborad
               isAtendimento={coluna.id === null}
               isEtapaFinal={coluna.ehEtapaFinal ?? false}
               ehEtapaTeste={coluna.ehEtapaTeste ?? false}
+              ehEtapaElaboracao={coluna.ehEtapaElaboracao ?? false}
               onVisualizarTarefa={onVisualizarTarefa}
               exibicaoNomeCliente={exibicaoNomeCliente}
               selecionadas={selecionadas}

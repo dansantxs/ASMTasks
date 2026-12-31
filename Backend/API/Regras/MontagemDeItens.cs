@@ -19,9 +19,12 @@ namespace API.Regras
     /// <summary>Quem recebe a comissão de um item. O nome é o da passagem de onde veio o crédito.</summary>
     public sealed record Credito(int ColaboradorId, string Nome);
 
-    /// <summary>Uma linha do item. <c>EtapaId</c> null: linha que não é etapa do cadastro, ou volta ao Atendimento.</summary>
+    /// <summary>
+    /// Uma linha do item. <c>EtapaId</c> null: linha que não é etapa do cadastro, ou volta ao Atendimento.
+    /// <c>EhElaboracao</c>: passagem pela etapa de elaboração (ETP-22), ou a linha deduzida no lugar dela (COM-11).
+    /// </summary>
     public sealed record LinhaDoItem(int? EtapaId, string EtapaNome, int? ColaboradorId, string ColaboradorNome,
-        DateTime? DataHora, string? Observacao = null);
+        DateTime? DataHora, string? Observacao = null, bool EhElaboracao = false);
 
     /// <summary>Uma tarefa ou um atendimento, com as passagens por etapa dentro dele.</summary>
     public sealed record ItemDoRelatorio
@@ -112,17 +115,9 @@ namespace API.Regras
         {
             var eventos = EmOrdem(eventosDaTarefa);
             var etapaAtual = eventos.LastOrDefault(e => e.Tipo == 'E');
-            if (etapaAtual == null || EhEtapaElaboracao(etapaAtual.EtapaNome ?? SemNome)) return null;
+            if (etapaAtual == null || etapaAtual.EhEtapaElaboracao) return null;
             return CreditoDaLinha(UltimaElaboracao(UltimaPassagemPorEtapa(Passagens(eventos))));
         }
-
-        /// <summary>
-        /// A etapa de elaboração é reconhecida pelo nome ("Dependências do cadastro" de comissao.md), como em
-        /// TarefaSql.EhEtapaElaboracao e na tela. Vale o nome gravado na passagem, não o atual.
-        /// </summary>
-        private static bool EhEtapaElaboracao(string nome) =>
-            nome.Contains("elabora", StringComparison.OrdinalIgnoreCase)
-            || nome.Contains("desenvolv", StringComparison.OrdinalIgnoreCase);
 
         private static string NomeDoCliente(string nome, string? nomeFantasia, bool usarNomeFantasia) =>
             usarNomeFantasia && !string.IsNullOrEmpty(nomeFantasia) ? nomeFantasia : nome;
@@ -152,9 +147,9 @@ namespace API.Regras
         private static List<TarefaHistoricoRelatorioResponse> EmOrdem(IEnumerable<TarefaHistoricoRelatorioResponse> eventos) =>
             eventos.OrderBy(e => e.DataHoraAcao).ThenBy(e => e.Id).ToList();
 
-        /// <summary>COM-10: a última passagem pela elaboração que tenha responsável.</summary>
+        /// <summary>COM-10: a última passagem pela elaboração (a etapa marcada hoje, ETP-22) que tenha responsável.</summary>
         private static LinhaDoItem? UltimaElaboracao(List<LinhaDoItem> passagens) =>
-            passagens.LastOrDefault(l => EhEtapaElaboracao(l.EtapaNome) && l.ColaboradorId != null);
+            passagens.LastOrDefault(l => l.EhElaboracao && l.ColaboradorId != null);
 
         /// <summary>
         /// COM-03: a última mudança de etapa leva à final e aconteceu a partir do início do período (o fim já
@@ -177,7 +172,7 @@ namespace API.Regras
             public string Nome { get; } = entrada.EtapaNome ?? SemNome;
 
             /// <summary>COM-08: entrou na elaboração antes de qualquer início.</summary>
-            public bool Reservada => EhEtapaElaboracao(Nome) && !Entrada.ElaboracaoJaIniciadaNoEvento;
+            public bool Reservada => Entrada.EhEtapaElaboracao && !Entrada.ElaboracaoJaIniciadaNoEvento;
             public DateTime? InicioDaElaboracao { get; set; }
             public TarefaHistoricoRelatorioResponse? ReservadaPor { get; set; }
         }
@@ -230,7 +225,7 @@ namespace API.Regras
                         aberta.Entrada.DataHoraAcao));
                 }
                 linhas.Add(new LinhaDoItem(aberta.Entrada.EtapaId, aberta.Nome, quem.ColaboradorId, quem.ColaboradorNome,
-                    aberta.InicioDaElaboracao ?? aberta.Entrada.DataHoraAcao, quem.Observacao));
+                    aberta.InicioDaElaboracao ?? aberta.Entrada.DataHoraAcao, quem.Observacao, aberta.Entrada.EhEtapaElaboracao));
             }
         }
 
@@ -271,7 +266,7 @@ namespace API.Regras
             if (elaboracao == null && referencia != null)
             {
                 var deduzida = new LinhaDoItem(null, fluxo.NomeDaElaboracao, referencia.ColaboradorId, referencia.ColaboradorNome,
-                    referencia.DataHora, $"Sem passagem pela elaboração — creditado pela etapa {referencia.EtapaNome}");
+                    referencia.DataHora, $"Sem passagem pela elaboração — creditado pela etapa {referencia.EtapaNome}", EhElaboracao: true);
                 var posicaoDaFinal = linhas.FindIndex(l => l.EtapaId == fluxo.EtapaFinalId);
                 linhas.Insert(posicaoDaFinal >= 0 ? posicaoDaFinal : linhas.Count, deduzida);
             }
@@ -327,7 +322,7 @@ namespace API.Regras
             public Fluxo(IEnumerable<Etapa> etapas)
             {
                 var lista = etapas.ToList();
-                var elaboracao = lista.FirstOrDefault(e => EhEtapaElaboracao(e.Nome));
+                var elaboracao = lista.FirstOrDefault(e => e.EhEtapaElaboracao);
                 EtapaFinalId = lista.FirstOrDefault(e => e.EhEtapaFinal)?.Id;
                 NomeDaElaboracao = elaboracao?.Nome ?? "Elaboração";
                 _ordemDaElaboracao = elaboracao?.Ordem ?? 0;
@@ -351,7 +346,7 @@ namespace API.Regras
                 if (linha.EtapaId is { } id) return _ordemPorEtapa.TryGetValue(id, out var ordem) ? ordem : double.MaxValue;
                 if (linha.EtapaNome == EtapaLancamento) return double.MinValue;
                 if (linha.EtapaNome == EtapaReservado) return _ordemDaElaboracao - 0.5;
-                if (linha.EtapaNome == NomeDaElaboracao) return _ordemDaElaboracao;
+                if (linha.EhElaboracao) return _ordemDaElaboracao;
                 return double.MaxValue;
             }
         }

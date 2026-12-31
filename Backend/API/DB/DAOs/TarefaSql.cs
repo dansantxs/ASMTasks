@@ -36,12 +36,18 @@ namespace API.DB.DAOs
 
         /// <summary>
         /// A etapa de elaboração é a única dividida em "Reservado" (ociosa: alguém vai fazer, mas
-        /// não começou) e a própria etapa (já começou). É reconhecida pelo NOME, como no Relatório
-        /// de Comissão e em Frontend/src/utils/situacaoTarefa.js — renomear a etapa exige ajustar
-        /// os três. <paramref name="aliasEtapa"/> é o alias de Etapa na consulta.
+        /// não começou) e a própria etapa (já começou). É a que tem a marcação no cadastro (ETP-22).
+        /// <paramref name="aliasEtapa"/> é o alias de Etapa na consulta.
         /// </summary>
         public static string EhEtapaElaboracao(string aliasEtapa) =>
-            $"(LOWER({aliasEtapa}.Nome) LIKE '%elabora%' OR LOWER({aliasEtapa}.Nome) LIKE '%desenvolv%')";
+            $"{aliasEtapa}.EhEtapaElaboracao = 1";
+
+        /// <summary>
+        /// ETP-22: a etapa com este id é a de elaboração, em consulta que não junta a tabela Etapa. É a marcada hoje,
+        /// também para as passagens antigas (COM-10). <paramref name="etapaId"/> é a coluna com o id da etapa.
+        /// </summary>
+        public static string PassagemPelaElaboracao(string etapaId) =>
+            $"EXISTS (SELECT 1 FROM Etapa em WHERE em.Id = {etapaId} AND {EhEtapaElaboracao("em")})";
 
         /// <summary>
         /// Tabela derivada com as saídas de etapa de uma tarefa: cada evento 'E' com a etapa que

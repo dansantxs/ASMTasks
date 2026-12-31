@@ -49,9 +49,9 @@ namespace API.Testes
         public void CasosBarradosDaSpec()
         {
             var conferidos = Casos.Carregar().SelectMany(c => BarradasNoQuadro.Do(c).Select(t => $"{c.Cenario} {t}")).ToHashSet();
-            // Os seis da spec e os outros três que existem hoje, com as tarefas barradas de cada um.
+            // Os seis da spec e os outros dois que existem hoje, com as tarefas barradas de cada um.
             string[] conhecidos = ["M01-59 t1", "M01-60 t1", "M01-81 t3", "M02-37 t1", "M02-38 t2", "M02-48 t1",
-                "M01-03 t1", "M02-42 t1", "M02-42 t2", "M02-51 t1"];
+                "M01-03 t1", "M02-42 t1", "M02-42 t2"];
             Assert.Empty(conhecidos.Except(conferidos));
         }
 
@@ -99,11 +99,11 @@ namespace API.Testes
         private const int Ana = 100, Caio = 101;
         private const int Elaboracao = 2, Aprovacao = 3;
 
-        [Fact(DisplayName = "ETP-07 · M03-42 · quem já estava no teste fora do Suporte pede a mesma etapa com o mesmo responsável e é aceito")]
+        [Fact(DisplayName = "ETP-07 · M03-42 · quem já estava no teste fora do setor de teste pede a mesma etapa com o mesmo responsável e é aceito")]
         public void MesmaEtapaEMesmoResponsavelNoTesteNaoSaoConferidos()
         {
-            // Fora do Suporte, e do Suporte mas inativo: nenhum dos dois poderia ser escolhido agora.
-            foreach (var escolhido in new[] { new ColaboradorEscolhido(true, "Desenvolvimento"), new ColaboradorEscolhido(false, "Suporte") })
+            // Fora do setor de teste, e do setor de teste mas inativo: nenhum dos dois poderia ser escolhido agora.
+            foreach (var escolhido in new[] { new ColaboradorEscolhido(true, false), new ColaboradorEscolhido(false, true) })
             {
                 var decisao = RegrasDeMover.Mover(new TarefaAtual(Aprovacao, Caio, false),
                     new PedidoDeMover(Aprovacao, true, Caio, escolhido), new QuemPede(Caio, false));
@@ -144,20 +144,20 @@ namespace API.Testes
             Assert.Empty(decisao.Eventos);
         }
 
-        [Theory(DisplayName = "ETP-07 · M03-48 · a troca no teste recusa inativo do Suporte, quem não existe e quem é de outro setor, também para o administrador")]
-        [InlineData(false, "Suporte", false)]
-        [InlineData(null, null, false)]
-        [InlineData(false, "Suporte", true)]
-        [InlineData(null, null, true)]
-        [InlineData(true, "Desenvolvimento", true)]
-        public void TrocaNoTesteExigeSuporteAtivo(bool? ativo, string? setor, bool administrador)
+        [Theory(DisplayName = "ETP-07 · M03-48 · a troca no teste recusa inativo do setor de teste, quem não existe e quem é de outro setor, também para o administrador")]
+        [InlineData(false, true, false)]
+        [InlineData(null, false, false)]
+        [InlineData(false, true, true)]
+        [InlineData(null, false, true)]
+        [InlineData(true, false, true)]
+        public void TrocaNoTesteExigeAlguemAtivoDoSetorDeTeste(bool? ativo, bool doSetorDeTeste, bool administrador)
         {
-            var escolhido = ativo is { } a ? new ColaboradorEscolhido(a, setor!) : null;
+            var escolhido = ativo is { } a ? new ColaboradorEscolhido(a, doSetorDeTeste) : null;
 
             var decisao = RegrasDeMover.Trocar(new TarefaAtual(Aprovacao, Ana, true),
                 new PedidoDeTrocar(true, Caio, escolhido), new QuemPede(Ana, administrador));
 
-            Assert.Equal(new Recusa(MotivoDaRecusa.EscolhaInvalida, RegrasDeMover.TesteSoComSuporte), decisao.Recusa);
+            Assert.Equal(new Recusa(MotivoDaRecusa.EscolhaInvalida, RegrasDeMover.TesteSoComSetorDeTeste), decisao.Recusa);
             Assert.Empty(decisao.Eventos);
         }
 
@@ -165,7 +165,7 @@ namespace API.Testes
         public void MesmoResponsavelNoAtendimentoNaoEConferido()
         {
             var decisao = RegrasDeMover.Trocar(new TarefaAtual(null, Caio, false),
-                new PedidoDeTrocar(false, Caio, new ColaboradorEscolhido(true, "Desenvolvimento")), new QuemPede(Caio, false));
+                new PedidoDeTrocar(false, Caio, new ColaboradorEscolhido(true, false)), new QuemPede(Caio, false));
 
             Assert.Null(decisao.Recusa);
             Assert.Empty(decisao.Eventos);
@@ -175,7 +175,7 @@ namespace API.Testes
         public void PermissaoDaTrocaEConferidaAntesDaEscolha()
         {
             var decisao = RegrasDeMover.Trocar(new TarefaAtual(null, Ana, false),
-                new PedidoDeTrocar(false, Caio, new ColaboradorEscolhido(true, "Desenvolvimento")), new QuemPede(Caio, false));
+                new PedidoDeTrocar(false, Caio, new ColaboradorEscolhido(true, false)), new QuemPede(Caio, false));
 
             Assert.Equal(new Recusa(MotivoDaRecusa.SemPermissao, RegrasDeMover.SoResponsavelOuAdministradorTroca), decisao.Recusa);
             Assert.Empty(decisao.Eventos);
@@ -207,7 +207,7 @@ namespace API.Testes
                 ? null
                 : new ColaboradorEscolhido(
                     cadastrado["ativo"]?.GetValue<bool>() ?? true,
-                    efetivo["setores"]![Texto(cadastrado, "setor")!]!["nome"]!.GetValue<string>());
+                    efetivo["setores"]![Texto(cadastrado, "setor")!]!["teste"]?.GetValue<bool>() ?? false);
             var quem = new QuemPede(idsDosColaboradores[por], colaboradores[por]!["administrador"]?.GetValue<bool>() ?? false);
             bool EhTeste(string? etapa) => etapa != null && (etapas[etapa]!["teste"]?.GetValue<bool>() ?? false);
 

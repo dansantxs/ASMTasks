@@ -59,6 +59,8 @@ namespace API.DTOs.Dashboard
         public string? StatusAtual { get; set; }
         /// <summary>Tarefa: a elaboração já foi iniciada alguma vez. Separa Reservado de Em elaboração.</summary>
         public bool ElaboracaoJaIniciada { get; set; }
+        /// <summary>Tarefa: está na etapa de elaboração (ETP-22). Atendimento e projeto: falso.</summary>
+        public bool EhEtapaElaboracao { get; set; }
         /// <summary>Desde quando está assim: atribuição da tarefa, ou agendamento do atendimento.</summary>
         public DateTime? DesdeQuando { get; set; }
         /// <summary>Tarefa: quando foi lançada. Atendimento: vazio.</summary>
@@ -122,6 +124,8 @@ namespace API.DTOs.Dashboard
         public string Etapa { get; set; } = "";
         public int Ordem { get; set; }
         public bool EhEtapaFinal { get; set; }
+        /// <summary>ETP-22: as duas faixas da etapa de elaboração, Reservado e a própria etapa.</summary>
+        public bool EhEtapaElaboracao { get; set; }
         public int Total { get; set; }
         public List<DashboardLinhaDTO> Itens { get; set; } = new();
     }

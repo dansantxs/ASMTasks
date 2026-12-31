@@ -31,6 +31,7 @@ namespace API.Regras
             {
                 EtapaId = l.EtapaId,
                 EtapaNome = l.EtapaNome,
+                EhEtapaElaboracao = l.EhElaboracao,
                 ColaboradorId = l.ColaboradorId,
                 ColaboradorNome = l.ColaboradorNome,
                 DataHora = l.DataHora,

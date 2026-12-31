@@ -1,0 +1,124 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "A etapa continua se chamando Elaboração: o nome não conta. A linha deduzida tem o nome genérico e vai para o começo do fluxo.",
+  "cenario": "M04-17",
+  "regras": [
+    "COM-11",
+    "ETP-22"
+  ],
+  "descricao": "sem nenhuma etapa marcada como de elaboração, o crédito segue a COM-11 e vai para Beto",
+  "dado": {
+    "etapas": {
+      "elaboracao": {
+        "elaboracao": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "F",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T16:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-03T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-03T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-04T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "minutosElaboracao": 360,
+          "elaboracaoIniciadaDesde": 2
+        }
+      }
+    },
+    "entram": [
+      "t1"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "beto",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "beto",
+            "observacao": "Sem passagem pela elaboração — creditado pela etapa Aprovação"
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "ana",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "observacao": null
+          }
+        ]
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "beto",
+        "itens": [
+          "t1"
+        ]
+      }
+    ]
+  }
+}

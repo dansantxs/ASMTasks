@@ -5,10 +5,6 @@ const SEM_RESPONSAVEL = { value: '', label: 'Sem responsável' };
 const rotulo = (col) => `${col.nome}${col.cargoNome ? ` — ${col.cargoNome}` : ''}`;
 const opcao = (col, prefixo = '') => ({ value: String(col.id), label: `${prefixo}${rotulo(col)}` });
 
-// A etapa de teste só aceita o setor Suporte, reconhecido pelo NOME do setor — o cadastro de
-// Setor não tem uma marcação para isso. Se o setor for renomeado, ajuste aqui.
-export const ehSetorSuporte = (setorNome) => /suporte/i.test(setorNome ?? '');
-
 // Colaboradores que os seletores de responsável do Kanban oferecem: só os ativos, por nome
 // (ETP-07: "sem ninguém ativo no setor, o diálogo avisa"). O cadastro devolve também os inativos.
 export const colaboradoresAtivos = (colaboradores) =>
@@ -16,11 +12,11 @@ export const colaboradoresAtivos = (colaboradores) =>
     .filter((c) => c.ativo !== false)
     .sort((a, b) => (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR', { sensitivity: 'base' }));
 
-export const colaboradoresDoSuporte = (colaboradores) =>
-  colaboradores.filter((col) => ehSetorSuporte(col.setorNome));
+// ETP-07: a etapa de teste só aceita o setor de teste, o que tem a marcação no cadastro (ETP-23).
+export const colaboradoresDoSetorDeTeste = (colaboradores) => colaboradores.filter((col) => !!col.ehSetorTeste);
 
-export function montarOpcoesSuporte(colaboradores) {
-  return [SEM_RESPONSAVEL, ...colaboradoresDoSuporte(colaboradores).map((col) => opcao(col))];
+export function montarOpcoesDoSetorDeTeste(colaboradores) {
+  return [SEM_RESPONSAVEL, ...colaboradoresDoSetorDeTeste(colaboradores).map((col) => opcao(col))];
 }
 
 export function montarOpcoesColaboradores(colaboradores, setorId, mostrarTodosSetores) {

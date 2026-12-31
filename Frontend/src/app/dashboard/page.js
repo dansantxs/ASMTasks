@@ -32,7 +32,7 @@ import TourGuia from '../../components/TourGuia';
 import { Combobox } from '../../components/ui/form/combobox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/form/select';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { ehEtapaElaboracao, ehReservado, rotuloEtapa } from '../../utils/situacaoTarefa';
+import { ehReservado, rotuloEtapa } from '../../utils/situacaoTarefa';
 
 const PERIODOS = [
   { value: 'mesAtual', label: 'Mês atual' },
@@ -58,10 +58,10 @@ const juntar = (...partes) => partes.filter((p) => p != null && p !== '').join('
  */
 function LinhaIndicador({ item }) {
   // "Reservado" já diz que a tarefa não foi iniciada: repetir "Ociosa" ao lado só polui.
-  const reservado = ehReservado(item.etapaNome, item.elaboracaoJaIniciada);
+  const reservado = ehReservado(item);
   const situacao = juntar(
     item.colaboradorNome ?? 'Sem responsável',
-    rotuloEtapa(item.etapaNome, item.elaboracaoJaIniciada),
+    rotuloEtapa(item.etapaNome, item),
     reservado ? null : item.statusAtual
   );
   // Sem última ação a linha ficava sem data nenhuma — o caso dos atendimentos ainda pendentes,
@@ -497,7 +497,7 @@ function aparenciaFaixaEtapa(item) {
     corIcone: 'text-violet-600',
     corFundo: 'bg-violet-50',
     corBarra: '#8b5cf6',
-    descricao: ehEtapaElaboracao(item.etapa) ? 'Já iniciadas ou pausadas nesta etapa.' : 'Tarefas nesta etapa agora.',
+    descricao: item.ehEtapaElaboracao ? 'Já iniciadas ou pausadas nesta etapa.' : 'Tarefas nesta etapa agora.',
   };
 }
 

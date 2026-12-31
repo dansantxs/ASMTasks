@@ -1,0 +1,120 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "Decisão P1 do M04: vale a etapa marcada hoje, também para os meses passados.",
+  "cenario": "M04-19",
+  "regras": [
+    "COM-10",
+    "ETP-22"
+  ],
+  "descricao": "com a marcação trocada da Elaboração para a Análise, o crédito de novembro passa a Caio",
+  "dado": {
+    "etapas": {
+      "analise": {
+        "elaboracao": true
+      },
+      "elaboracao": {
+        "elaboracao": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "caio",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "caio",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T09:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-05T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-06T09:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "entram": [
+      "t1"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "caio",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "observacao": null
+          },
+          {
+            "etapa": "Análise",
+            "colaborador": "caio",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "ana",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "observacao": null
+          }
+        ]
+      }
+    },
+    "secoes": [
+      {
+        "colaborador": "caio",
+        "itens": [
+          "t1"
+        ]
+      }
+    ]
+  }
+}

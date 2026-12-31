@@ -1,11 +1,11 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Dependências do cadastro (etapas-e-fluxo.md): o setor Suporte é reconhecido pelo nome. Sem erro: a lista só fica vazia.",
+  "$comentario": "Até o M04 a renomeação quebrava esta regra; agora o setor é reconhecido pela marcação do cadastro (ETP-23).",
   "cenario": "M01-80",
   "regras": [
     "ETP-07"
   ],
-  "descricao": "Com o setor Suporte renomeado para Atendimento ao Cliente, o seletor da Aprovação fica vazio",
+  "descricao": "Com o setor Suporte renomeado para Atendimento ao Cliente, o seletor da Aprovação oferece Beto e Bia",
   "dado": {
     "setores": {
       "suporte": {
@@ -52,7 +52,10 @@
     "sugeridos": {
       "t1": null
     },
-    "opcoes": [],
-    "aviso": "Nenhum colaborador ativo no setor Suporte."
+    "opcoes": [
+      "beto",
+      "bia"
+    ],
+    "aviso": null
   }
 }

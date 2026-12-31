@@ -54,7 +54,7 @@
         }
       },
       "recusas": {
-        "t2": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte."
+        "t2": "Na etapa de teste, o responsável tem de ser um colaborador ativo do setor de teste."
       }
     },
     "dialogo": {
@@ -76,7 +76,7 @@
     ],
     "aviso": {
       "tipo": "aviso",
-      "texto": "1 de 2 passaram para Caio. Não foi possível trocar: t2 (Na etapa de teste, o responsável tem de ser um colaborador ativo do setor Suporte.)"
+      "texto": "1 de 2 passaram para Caio. Não foi possível trocar: t2 (Na etapa de teste, o responsável tem de ser um colaborador ativo do setor de teste.)"
     },
     "tarefas": {
       "t1": {

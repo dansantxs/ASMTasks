@@ -10,14 +10,14 @@ import CartaoTarefa from './CartaoTarefa';
 import { nomeClienteDaTarefa } from '../../../../utils/nomeCliente';
 import { podeMoverTarefa } from '../utils/regrasMover';
 
-function ColunaKanban({ etapaId, titulo, tarefas, ehAdmin, colaboradorLogadoId, isAtendimento, isEtapaFinal, ehEtapaTeste = false, onVisualizarTarefa, exibicaoNomeCliente = 'razaoSocial', selecionadas, onAlternarSelecao }) {
+function ColunaKanban({ etapaId, titulo, tarefas, ehAdmin, colaboradorLogadoId, isAtendimento, isEtapaFinal, ehEtapaTeste = false, ehEtapaElaboracao = false, onVisualizarTarefa, exibicaoNomeCliente = 'razaoSocial', selecionadas, onAlternarSelecao }) {
   const podeReordenar = ehAdmin && !isAtendimento && !isEtapaFinal;
 
   // ETP-09: na etapa de elaboração, o que alguém vai fazer (Reservado) fica separado do que já
   // começou. A ordem de cada faixa é a mesma da coluna, que já chega ordenada.
   const faixas = useMemo(
-    () => faixasDaColuna({ titulo, tarefas, isAtendimento }),
-    [isAtendimento, titulo, tarefas]
+    () => faixasDaColuna({ ehEtapaElaboracao, tarefas, isAtendimento }),
+    [isAtendimento, ehEtapaElaboracao, tarefas]
   );
 
   const renderizarCartao = (tarefa) => (

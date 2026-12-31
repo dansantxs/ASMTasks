@@ -5,30 +5,29 @@
 // teste para a elaboração fica ociosa de novo, mas NÃO volta a ser reservada, porque ela já foi
 // elaborada. Quem responde isso é o campo `elaboracaoJaIniciada` (ver TarefaSql no backend).
 //
-// A etapa de elaboração é reconhecida pelo NOME, igual ao Relatório de Comissão e a
-// TarefaSql.EhEtapaElaboracao. Renomear a etapa exige ajustar os três.
+// A etapa de elaboração é a que tem a marcação no cadastro (ETP-22). A tela recebe isso pronto do
+// servidor, em `ehEtapaElaboracao`, e nunca olha o nome da etapa.
 
 export const ROTULO_RESERVADO = 'Reservado';
 
-export const ehEtapaElaboracao = (nomeEtapa) => /elabora|desenvolv/i.test(nomeEtapa ?? '');
-
-export const ehReservado = (nomeEtapa, elaboracaoJaIniciada) =>
-  ehEtapaElaboracao(nomeEtapa) && !elaboracaoJaIniciada;
+/** `tarefa`: o que o servidor devolve, com `ehEtapaElaboracao` (a etapa em que está) e `elaboracaoJaIniciada`. */
+export const ehReservado = ({ ehEtapaElaboracao, elaboracaoJaIniciada }) => !!ehEtapaElaboracao && !elaboracaoJaIniciada;
 
 /** Nome a exibir para a etapa atual da tarefa: "Reservado" no lugar da elaboração não iniciada. */
-export const rotuloEtapa = (nomeEtapa, elaboracaoJaIniciada) =>
-  ehReservado(nomeEtapa, elaboracaoJaIniciada) ? ROTULO_RESERVADO : nomeEtapa;
+export const rotuloEtapa = (nomeEtapa, tarefa) =>
+  ehReservado(tarefa) ? ROTULO_RESERVADO : nomeEtapa;
 
 /**
- * ETP-09: faixas da coluna do Kanban. Na etapa de elaboração (reconhecida pelo nome), o que alguém
+ * ETP-09: faixas da coluna do Kanban. Na etapa de elaboração (`ehEtapaElaboracao` da coluna, ETP-22), o que alguém
  * vai fazer ("Reservado": nunca iniciada, `elaboracaoJaIniciada` do servidor) fica separado do que
  * já começou ("Em elaboração"); nas outras colunas, e no Atendimento, não há faixas (null). A ordem
  * de cada faixa é a das tarefas recebidas. Chamada pelo ColunaKanban e pelo executor dos casos.
  */
-export function faixasDaColuna({ titulo, tarefas, isAtendimento = false }) {
-  if (isAtendimento || !ehEtapaElaboracao(titulo)) return null;
+export function faixasDaColuna({ ehEtapaElaboracao, tarefas, isAtendimento = false }) {
+  if (isAtendimento || !ehEtapaElaboracao) return null;
+  const reservada = (t) => ehReservado({ ehEtapaElaboracao, elaboracaoJaIniciada: t.elaboracaoJaIniciada });
   return [
-    { chave: 'reservado', titulo: ROTULO_RESERVADO, tarefas: tarefas.filter((t) => ehReservado(titulo, t.elaboracaoJaIniciada)) },
-    { chave: 'em-elaboracao', titulo: 'Em elaboração', tarefas: tarefas.filter((t) => !ehReservado(titulo, t.elaboracaoJaIniciada)) },
+    { chave: 'reservado', titulo: ROTULO_RESERVADO, tarefas: tarefas.filter(reservada) },
+    { chave: 'em-elaboracao', titulo: 'Em elaboração', tarefas: tarefas.filter((t) => !reservada(t)) },
   ];
 }

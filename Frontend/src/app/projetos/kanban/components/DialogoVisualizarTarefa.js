@@ -9,7 +9,7 @@ import { getHistoricoTarefa, getHistoricoProjeto } from '../api/kanban';
 import DialogoPausarTarefa from './DialogoPausarTarefa';
 import DialogoAnexosTarefa from '../../components/DialogoAnexosTarefa';
 import { Combobox } from '../../../../components/ui/form/combobox';
-import { montarOpcoesColaboradores, montarOpcoesSuporte } from '../utils/opcoesResponsavel';
+import { montarOpcoesColaboradores, montarOpcoesDoSetorDeTeste } from '../utils/opcoesResponsavel';
 import { nomeClienteDaTarefa } from '../../../../utils/nomeCliente';
 import { acoesDoHistorico } from '../utils/acoesDoHistorico';
 
@@ -291,7 +291,7 @@ export default function DialogoVisualizarTarefa({
                         searchPlaceholder="Buscar colaborador..."
                         options={
                           ehEtapaTeste
-                            ? montarOpcoesSuporte(colaboradores)
+                            ? montarOpcoesDoSetorDeTeste(colaboradores)
                             : montarOpcoesColaboradores(colaboradores, tarefa?.setorId, mostrarTodosSetores)
                         }
                       />

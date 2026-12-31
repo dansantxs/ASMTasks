@@ -40,9 +40,3 @@ Resumo do que é obrigatório:
   própria, por último. Siga a regra de versionamento escrita no topo do arquivo.
 - Não fazer merge nem push sem pedido explícito.
 - Texto de interface, comentários, specs e mensagens de commit em português.
-
-## Pontos frágeis conhecidos
-
-Algumas regras reconhecem etapas e setores pelo **nome**, não por flag do cadastro. Renomear
-o cadastro quebra essas regras sem nenhum erro aparente. Detalhes em `specs/dominio/comissao.md`
-(seção "Dependências do cadastro").

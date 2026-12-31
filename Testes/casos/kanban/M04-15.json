@@ -1,0 +1,49 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "t2, na etapa marcada, aparece.",
+  "cenario": "M04-15",
+  "regras": [
+    "ETP-09",
+    "ETP-22"
+  ],
+  "descricao": "a tarefa nunca iniciada na etapa Desenvolvimento de testes, sem a marcação, não aparece como Reservada",
+  "dado": {
+    "etapas": {
+      "testesDev": {
+        "nome": "Desenvolvimento de testes",
+        "ordem": 1
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "testesDev",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      },
+      "t2": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "carregarKanban",
+    "por": "ana"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "elaboracaoJaIniciada": false
+        },
+        "t2": {
+          "elaboracaoJaIniciada": false
+        }
+      }
+    },
+    "reservadas": [
+      "t2"
+    ]
+  }
+}

@@ -1,12 +1,12 @@
 {
   "$schema": "../caso.schema.json",
-  "$comentario": "Dependência do cadastro: com o nome do setor sem \"suporte\", ninguém é do Suporte, e Beto (antes do Suporte) não pode ficar com a tarefa da etapa de teste.",
+  "$comentario": "Até o M04 a renomeação quebrava esta regra; agora o setor é reconhecido pela marcação do cadastro (ETP-23).",
   "cenario": "M02-51",
   "regras": [
     "ETP-19",
     "ETP-07"
   ],
-  "descricao": "Com o setor Suporte renomeado escolher Beto deixa riscada a tarefa da Aprovação",
+  "descricao": "Com o setor Suporte renomeado escolher Beto não risca a tarefa da Aprovação",
   "dado": {
     "setores": {
       "suporte": {
@@ -36,12 +36,7 @@
     "responsavel": "beto"
   },
   "entao": {
-    "riscadas": [
-      {
-        "tarefa": "t1",
-        "motivo": "Na etapa de teste, só o Suporte"
-      }
-    ],
+    "riscadas": [],
     "responsavel": "beto",
     "confirmarHabilitado": true
   }

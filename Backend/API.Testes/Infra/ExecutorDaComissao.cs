@@ -300,6 +300,7 @@ namespace API.Testes.Infra
                         ColaboradorNome = colaborador?.Nome,
                         EtapaId = etapa == null ? null : cadastro.Etapas[etapa],
                         EtapaNome = MontadorDeCadastro.NomeDaEtapaNoEvento(efetivo, evento),
+                        EhEtapaElaboracao = EhDeElaboracao(efetivo, etapa),
                         Observacao = Texto(evento, "observacao"),
                         DataHoraAcao = Data(evento, "dataHora")!.Value,
                         CadastradoPorColaboradorId = lancadoPor.Id,
@@ -374,7 +375,8 @@ namespace API.Testes.Infra
                     Nome = Texto(p.Item, "nome") ?? p.Chave,
                     Ordem = Inteiro(p.Item, "ordem") ?? 0,
                     EhEtapaFinal = p.Item["final"]?.GetValue<bool>() ?? false,
-                    EhEtapaTeste = p.Item["teste"]?.GetValue<bool>() ?? false
+                    EhEtapaTeste = p.Item["teste"]?.GetValue<bool>() ?? false,
+                    EhEtapaElaboracao = EhDeElaboracao(efetivo, p.Chave)
                 })
                 .OrderBy(e => e.EhEtapaFinal).ThenBy(e => e.Ordem).ThenBy(e => e.Id);
             return new DadosDoRelatorio(
@@ -385,6 +387,10 @@ namespace API.Testes.Infra
                 etapas,
                 usarNomeFantasia);
         }
+
+        /// <summary>ETP-22: a marcação do cadastro do caso, como a consulta do histórico a lê pelo id da etapa.</summary>
+        private static bool EhDeElaboracao(JsonObject efetivo, string? etapa) =>
+            etapa != null && (efetivo["etapas"]![etapa]!["elaboracao"]?.GetValue<bool>() ?? false);
 
         private static List<(string Chave, JsonObject Item)> Itens(JsonObject cadastro, string secao) =>
             cadastro[secao]!.AsObject().Select(p => (p.Key, p.Value as JsonObject ?? new JsonObject())).ToList();

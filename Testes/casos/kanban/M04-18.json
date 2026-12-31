@@ -1,0 +1,46 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O setor continua se chamando Suporte: o nome não conta. Com o setor marcado e ninguém ativo, M01-79. A recusa do servidor está em RegrasPelasMarcacoesTestes.",
+  "cenario": "M04-18",
+  "regras": [
+    "ETP-07",
+    "ETP-23"
+  ],
+  "descricao": "sem nenhum setor marcado como de teste, o diálogo de mover para a Aprovação avisa e abre sem responsável",
+  "dado": {
+    "setores": {
+      "suporte": {
+        "teste": false
+      }
+    },
+    "tarefas": {
+      "t1": {
+        "etapa": "elaboracao",
+        "responsavel": "ana",
+        "setor": "desenvolvimento"
+      }
+    }
+  },
+  "quando": {
+    "acao": "abrirDialogoMover",
+    "tarefas": [
+      "t1"
+    ],
+    "para": "aprovacao"
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "ultimoResponsavelTeste": null,
+          "ultimoResponsavelElaboracao": null
+        }
+      }
+    },
+    "sugeridos": {
+      "t1": null
+    },
+    "opcoes": [],
+    "aviso": "Nenhum colaborador ativo no setor de teste."
+  }
+}

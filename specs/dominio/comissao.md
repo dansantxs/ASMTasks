@@ -2,7 +2,7 @@
 
 - **Prefixo das regras:** `COM`
 - **Tela:** Relatórios › Comissão
-- **Última revisão:** 2026-12-30, COM-04 (#59, #73) e COM-12 (#58); antes, 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
+- **Última revisão:** 2026-12-31, marco M04 (COM-10 e dependências: marcação da etapa de elaboração, #23); antes, COM-04 (#59, #73) e COM-12 (#58); antes, 2026-12-25, marco M03 (COM-22; acréscimos em COM-02, COM-10 e COM-11; versão a definir)
 - **Origem:** `RelOrcaTempoDesenv.frm` do sistema antigo (SisAlwaysNFe), reformulado na 1.9.0;
   crédito por teste na 1.12.0.
 
@@ -20,7 +20,7 @@ O relatório não calcula valores, só conta itens por colaborador.
 | **Passagem** | Período em que a tarefa ficou numa etapa com um responsável. |
 | **Etapa final** | A etapa marcada com "Etapa Final" no cadastro de Etapas. |
 | **Etapa de teste** | Etapa marcada com "Etapa de Teste" no cadastro de Etapas. |
-| **Etapa de elaboração** | Etapa cujo **nome** contém "desenvolv" ou "elabora" (sem diferenciar maiúsculas). Não há flag no cadastro. |
+| **Etapa de elaboração** | A etapa marcada com "Etapa de Elaboração" no cadastro, qualquer que seja o nome (ETP-22, em [etapas-e-fluxo.md](etapas-e-fluxo.md)). |
 | **Desenvolvedor** | Quem recebe o crédito por elaboração (COM-10 a COM-13). |
 | **Aprovador** | Quem fez a última passagem pela etapa de teste (COM-14). |
 
@@ -72,9 +72,10 @@ O relatório não calcula valores, só conta itens por colaborador.
 
 ### Crédito por elaboração (padrão)
 
-- **COM-10. Tarefa: quem elaborou.** O desenvolvedor é o responsável pela última passagem por uma
-  etapa de elaboração que tenha responsável. Vale o nome que a etapa tinha na passagem: renomeá-la depois não
-  muda o crédito das passagens anteriores. *Acréscimo: M03 (#43), decisão P2.*
+- **COM-10. Tarefa: quem elaborou.** O desenvolvedor é o responsável pela última passagem pela
+  etapa de elaboração que tenha responsável. Vale a etapa marcada hoje, também para as passagens antigas:
+  renomeá-la não muda nada, e trocar a marcação para outra etapa muda o crédito dos meses passados.
+  *Alterada: M04 (#23), decisão P1; até a 1.14 valia o nome da etapa na passagem.*
 - **COM-11. Tarefa que não passou pela elaboração.** Se não há passagem pela elaboração, o crédito
   vai, nesta ordem, para:
   1. o responsável pela passagem mais recente que **não** seja a etapa final;
@@ -139,18 +140,17 @@ O relatório não calcula valores, só conta itens por colaborador.
 
 ## Dependências do cadastro
 
-O relatório depende do cadastro de Etapas, e duas dessas dependências são pelo **nome**:
+O relatório depende do cadastro de Etapas, sempre por marcação, nunca pelo nome:
 
 | Depende de | Como é reconhecido | Se mudar |
 |---|---|---|
 | Etapa final | flag "Etapa Final" | Sem etapa final cadastrada, o recorte de COM-03 deixa de existir e entram todas as tarefas com movimento no período, sem aviso. Decidido em 2026-10-30 que continua assim. |
 | Etapa de teste | flag "Etapa de Teste" | Seguro contra renomeação. |
-| Etapa de elaboração | nome contém "desenvolv" ou "elabora" | Renomear para algo sem esses trechos faz o crédito das passagens seguintes cair no COM-11 e a linha "Reservado" delas sumir. Só afeta as passagens feitas depois da renomeação (COM-10). Nenhum erro aparece. |
+| Etapa de elaboração | flag "Etapa de Elaboração" (ETP-22) | Seguro contra renomeação. Trocar a marcação para outra etapa muda o crédito, inclusive o dos meses passados (COM-10). Sem nenhuma marcada, o crédito segue COM-11 e a linha "Reservado" some, sem erro; a tela de Etapas avisa. |
 
 ## Problemas conhecidos
 
-- **Elaboração reconhecida pelo nome.** Será trocada por flag no cadastro (decidido em
-  2026-10-30): [flag-etapa-elaboracao](../mudancas/2026-10-30-flag-etapa-elaboracao/spec.md).
+- Nenhum.
 
 ## Perguntas em aberto
 

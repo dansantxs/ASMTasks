@@ -55,6 +55,8 @@ namespace API.DTOs.Relatorios
         /// <summary>Null nas linhas que não são etapa do cadastro: Atendimento, Reservado, elaboração deduzida.</summary>
         public int? EtapaId { get; set; }
         public string EtapaNome { get; set; } = string.Empty;
+        /// <summary>Passagem pela etapa de elaboração (ETP-22), ou a deduzida no lugar dela (COM-11).</summary>
+        public bool EhEtapaElaboracao { get; set; }
         public int? ColaboradorId { get; set; }
         public string ColaboradorNome { get; set; } = string.Empty;
         public DateTime? DataHora { get; set; }

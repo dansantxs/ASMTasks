@@ -1,6 +1,6 @@
 # Flag "Etapa de Elaboração" e "Setor de Teste" no cadastro
 
-- **Status:** aprovada (2026-10-30)
+- **Status:** implementada (2026-12-31) no marco [M04](../../marcos/M04-marcacoes-no-cadastro/spec.md)
 - **Pedido por:** Daniel, 2026-10-30
 - **Branch:** `feat/flag-etapa-elaboracao`
 - **Versão:**

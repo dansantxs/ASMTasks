@@ -223,6 +223,7 @@ namespace API.Controllers
                 Ativo = c.Ativo,
                 SetorId = c.SetorId,
                 SetorNome = c.SetorNome,
+                EhSetorTeste = c.EhSetorTeste,
                 CargoId = c.CargoId,
                 CargoNome = c.CargoNome,
                 PossuiTarefasAtivas = false
@@ -265,6 +266,7 @@ namespace API.Controllers
                 Ativo = colaborador.Ativo,
                 SetorId = colaborador.SetorId,
                 SetorNome = colaborador.SetorNome,
+                EhSetorTeste = colaborador.EhSetorTeste,
                 CargoId = colaborador.CargoId,
                 PossuiTarefasAtivas = false
             };

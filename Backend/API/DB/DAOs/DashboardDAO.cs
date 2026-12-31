@@ -33,6 +33,7 @@ namespace API.DB.DAOs
                     e.Nome AS EtapaNome,
                     {TarefaSql.StatusAtual("t")} AS StatusAtual,
                     {TarefaSql.ElaboracaoJaIniciada("t")} AS ElaboracaoJaIniciada,
+                    COALESCE(e.EhEtapaElaboracao, 0) AS EhEtapaElaboracao,
                     t.DataHoraAtribuicao AS DesdeQuando,
                     t.DataCadastro AS DataLancamento,
                     ult.UltimaAcaoPor,
@@ -89,6 +90,7 @@ namespace API.DB.DAOs
                     CAST(NULL AS nvarchar(200)) AS EtapaNome,
                     CASE a.Status WHEN 'R' THEN 'Realizado' WHEN 'A' THEN 'Agendado' ELSE 'Cancelado' END AS StatusAtual,
                     CAST(0 AS bit) AS ElaboracaoJaIniciada,
+                    CAST(0 AS bit) AS EhEtapaElaboracao,
                     a.DataHoraInicio AS DesdeQuando,
                     CAST(NULL AS datetime2) AS DataLancamento,
                     conc.Nome AS UltimaAcaoPor,
@@ -124,6 +126,7 @@ namespace API.DB.DAOs
                     CAST(NULL AS nvarchar(200)) AS EtapaNome,
                     CASE WHEN p.Concluido = 1 THEN 'Concluído' WHEN p.Ativo = 0 THEN 'Inativo' ELSE 'Ativo' END AS StatusAtual,
                     CAST(0 AS bit) AS ElaboracaoJaIniciada,
+                    CAST(0 AS bit) AS EhEtapaElaboracao,
                     p.DataCadastro AS DesdeQuando";
 
         private const string DeProjeto = @"
@@ -276,6 +279,7 @@ namespace API.DB.DAOs
                 EtapaNome = Texto(reader, "EtapaNome"),
                 StatusAtual = Texto(reader, "StatusAtual"),
                 ElaboracaoJaIniciada = Convert.ToBoolean(reader["ElaboracaoJaIniciada"]),
+                EhEtapaElaboracao = Convert.ToBoolean(reader["EhEtapaElaboracao"]),
                 DesdeQuando = Data(reader, "DesdeQuando"),
                 // Só as listas de tarefa (e, vazia, as de atendimento) trazem a coluna; as de
                 // projeto, que também passam por aqui, não.
@@ -630,14 +634,13 @@ namespace API.DB.DAOs
                             t.EtapaId AS EtapaIdFaixa,
                             e.Ordem AS EtapaOrdem,
                             e.EhEtapaFinal AS EtapaFinal,
-                            ROW_NUMBER() OVER (ORDER BY{OrdemDasTarefas}) AS PosicaoNaOrdem,
-                            CASE WHEN {TarefaSql.EhEtapaElaboracao("e")} THEN 1 ELSE 0 END AS EtapaElaboracao
+                            ROW_NUMBER() OVER (ORDER BY{OrdemDasTarefas}) AS PosicaoNaOrdem
                         {DeTarefa}
                         WHERE t.EtapaId IS NOT NULL
                           {ProjetoAtivo}{filtro}
                     ) base
                     CROSS APPLY (
-                        SELECT CASE WHEN base.EtapaElaboracao = 1 AND base.ElaboracaoJaIniciada = 0 THEN 1 ELSE 0 END AS Reservado
+                        SELECT CASE WHEN base.EhEtapaElaboracao = 1 AND base.ElaboracaoJaIniciada = 0 THEN 1 ELSE 0 END AS Reservado
                     ) r
                 ) faixas
                 WHERE faixas.Posicao <= @Limite
@@ -659,6 +662,7 @@ namespace API.DB.DAOs
                             Etapa = reservado ? "Reservado" : Texto(reader, "EtapaNome") ?? "",
                             Ordem = Convert.ToInt32(reader["EtapaOrdem"]),
                             EhEtapaFinal = Convert.ToBoolean(reader["EtapaFinal"]),
+                            EhEtapaElaboracao = Convert.ToBoolean(reader["EhEtapaElaboracao"]),
                             Total = Convert.ToInt32(reader["TotalGeral"])
                         };
                         dto.PorEtapa.Add(faixa);
