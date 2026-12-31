@@ -23,6 +23,10 @@ namespace API.Services
         public async Task<int> ProcessarAsync(DateTime agora, CancellationToken cancellationToken) =>
             (await PausarVencidasAsync(agora, colaboradorId: null, novoFimDoExpediente: null, cancellationToken)).Pausadas;
 
+        /// <summary>ETP-26: quando a tarefa em andamento será pausada, e por quê, para a tela avisar antes.</summary>
+        public async Task<(DateTime Hora, MotivoDoLimite Motivo)> ObterLimiteAsync(DateTime inicio, DateTime? sessaoExpiraEm) =>
+            LimiteDaTarefa.Da(inicio, sessaoExpiraEm, LimiteDaTarefa.Duracao(configuracao), await configuracoesDAO.ObterHoraFimAgendaAsync(dbContext));
+
         /// <summary>
         /// O login renova o limite. Antes, pausa o que já tinha vencido: sem isso, o limite antigo se perderia, e o tempo
         /// entre ele e o login entraria na tarefa. Se a pausa ou a gravação falhar, o limite antigo fica, a rotina tenta de

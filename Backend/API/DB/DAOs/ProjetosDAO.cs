@@ -651,9 +651,10 @@ namespace API.DB.DAOs
             await using var con = await dbContext.GetConnectionAsync();
             await using var cmd = con.CreateCommand();
             cmd.CommandText = @"
-                SELECT TOP 1 pt.Id, pt.Titulo, p.Titulo AS ProjetoTitulo, pt.DataHoraInicio
+                SELECT TOP 1 pt.Id, pt.Titulo, p.Titulo AS ProjetoTitulo, pt.DataHoraInicio, u.SessaoExpiraEm
                 FROM ProjetoTarefa pt
                 INNER JOIN Projeto p ON pt.ProjetoId = p.Id
+                LEFT JOIN Usuario u ON u.ColaboradorId = pt.ColaboradorResponsavelId
                 WHERE pt.ColaboradorResponsavelId = @ColaboradorId
                 AND pt.DataHoraInicio IS NOT NULL
                 ORDER BY pt.DataHoraInicio DESC;
@@ -669,7 +670,8 @@ namespace API.DB.DAOs
                 Id = reader.GetInt32(0),
                 Titulo = reader.GetString(1),
                 ProjetoTitulo = reader.GetString(2),
-                DataHoraInicio = reader.GetDateTime(3)
+                DataHoraInicio = reader.GetDateTime(3),
+                SessaoExpiraEm = reader.IsDBNull(4) ? null : reader.GetDateTime(4)
             };
         }
 

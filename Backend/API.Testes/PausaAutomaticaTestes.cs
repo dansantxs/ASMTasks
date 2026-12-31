@@ -224,6 +224,26 @@ namespace API.Testes
             Assert.StartsWith($"{agora.AddHours(3):dd HH:mm}", Assert.Single(await PausasAsync(cadastro, "t1")));
         }
 
+        [Theory(DisplayName = "ETP-26 · M08-01 · a tarefa em andamento traz a hora e o motivo da próxima pausa, e a pausa sai nessa hora")]
+        [InlineData(18, "expediente", "Pausada automaticamente: fim do expediente.")]
+        [InlineData(22, "sessao", "Pausada automaticamente: sessão expirada.")]
+        public async Task ProximaPausa(int fimDoExpediente, string motivo, string observacao)
+        {
+            var cadastro = await MontarAsync(JsonNode.Parse(DuasTarefas)!.AsObject());
+            await FimDoExpedienteAsync(TimeSpan.FromHours(fimDoExpediente));
+            await AbrirCronometroAsync(cadastro, "t1", Inicio, FimDaSessao);
+
+            var tarefa = JsonNode.Parse(await ClientePara(cadastro, "ana").GetStringAsync("api/projetos/tarefas/minha-atual", Cancelamento))!;
+            Assert.Equal(cadastro.Tarefas["t1"], tarefa["id"]!.GetValue<int>());
+            Assert.Equal(motivo, tarefa["pausaAutomaticaMotivo"]!.GetValue<string>());
+            Assert.Null(tarefa["sessaoExpiraEm"]);
+
+            // O texto é o que a tela procura no histórico (avisoDePausa.js).
+            await RodarRotinaAsync(HojeCedo);
+            var pausa = tarefa["pausaAutomaticaEm"]!.GetValue<DateTime>();
+            Assert.Equal([$"{pausa:dd HH:mm} Ana Elaboração {observacao}"], await PausasAsync(cadastro, "t1"));
+        }
+
         [Fact(DisplayName = "ETP-24 · M06-08 · o script cria a coluna na estrutura anterior, pode rodar de novo, e a versão anterior continua gravando")]
         public async Task Script() => await Banco.ComBancoProprioAsync(async con =>
         {
