@@ -1,0 +1,141 @@
+{
+  "$schema": "../caso.schema.json",
+  "$comentario": "O realizado soma 1h na Análise e 6h na Elaboração (COM-09). O servidor marca a elaboração iniciada a partir do segundo I (índice 5).",
+  "cenario": "M05-05",
+  "regras": [
+    "COM-08",
+    "ETP-09"
+  ],
+  "descricao": "a tarefa iniciada na Análise ganha a linha Reservado até o início na Elaboração, e o crédito e os tempos não mudam",
+  "dado": {
+    "tarefas": {
+      "t1": {
+        "etapa": "concluido",
+        "responsavel": "beto",
+        "setor": "desenvolvimento",
+        "dataCadastro": "2026-11-02T08:00:00",
+        "historico": [
+          {
+            "tipo": "A",
+            "colaborador": "ana",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "E",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T09:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T10:00:00"
+          },
+          {
+            "tipo": "P",
+            "colaborador": "ana",
+            "etapa": "analise",
+            "dataHora": "2026-11-03T11:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-03T12:00:00"
+          },
+          {
+            "tipo": "I",
+            "colaborador": "ana",
+            "etapa": "elaboracao",
+            "dataHora": "2026-11-04T10:00:00"
+          },
+          {
+            "tipo": "F",
+            "colaborador": "ana",
+            "dataHora": "2026-11-04T16:00:00"
+          },
+          {
+            "tipo": "A",
+            "colaborador": "beto",
+            "dataHora": "2026-11-04T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "ana",
+            "etapa": "aprovacao",
+            "dataHora": "2026-11-04T16:00:00"
+          },
+          {
+            "tipo": "E",
+            "colaborador": "beto",
+            "etapa": "concluido",
+            "dataHora": "2026-11-05T10:00:00"
+          }
+        ]
+      }
+    }
+  },
+  "quando": {
+    "acao": "gerarComissao",
+    "periodo": {
+      "inicio": "2026-11-01",
+      "fim": "2026-11-30"
+    }
+  },
+  "entao": {
+    "servidor": {
+      "tarefas": {
+        "t1": {
+          "minutosElaboracao": 420,
+          "elaboracaoIniciadaDesde": 5
+        }
+      }
+    },
+    "entram": [
+      "t1"
+    ],
+    "itens": {
+      "t1": {
+        "desenvolvedor": "ana",
+        "linhas": [
+          {
+            "etapa": "Atendimento",
+            "colaborador": "adm",
+            "data": "2026-11-02T08:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Análise",
+            "colaborador": "ana",
+            "data": "2026-11-03T09:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Reservado",
+            "colaborador": "ana",
+            "data": "2026-11-03T12:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Elaboração",
+            "colaborador": "ana",
+            "data": "2026-11-04T10:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Aprovação",
+            "colaborador": "beto",
+            "data": "2026-11-04T16:00:00",
+            "observacao": null
+          },
+          {
+            "etapa": "Concluído",
+            "colaborador": "beto",
+            "data": "2026-11-05T10:00:00",
+            "observacao": null
+          }
+        ]
+      }
+    }
+  }
+}

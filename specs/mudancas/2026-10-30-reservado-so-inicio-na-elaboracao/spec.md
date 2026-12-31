@@ -1,6 +1,6 @@
 # Reservado: só o início na elaboração conta
 
-- **Status:** rascunho
+- **Status:** implementada (2026-12-31) no marco [M05](../../marcos/M05-reservado-inicio-na-elaboracao/spec.md)
 - **Pedido por:** Daniel, 2026-10-30 (resposta à pergunta aberta de `etapas-e-fluxo.md`)
 - **Branch:** `fix/reservado-so-inicio-na-elaboracao` (depois de `feat/flag-etapa-elaboracao`)
 - **Versão:**

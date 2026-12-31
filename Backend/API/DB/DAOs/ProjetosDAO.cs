@@ -719,16 +719,12 @@ namespace API.DB.DAOs
             await using var cmd = con.CreateCommand();
 
             // Uma linha vira "Reservada" no relatório quando é a entrada na elaboração antes de
-            // qualquer início. O responsável gravado nela é o de ANTES da troca de etapa, então
+            // qualquer início dela (ETP-09). O responsável gravado nela é o de ANTES da troca de etapa, então
             // quem está com a reserva vem da atribuição do próprio movimento (OUTER APPLY assumiu).
             // A regra fica numa expressão só para a tela e o filtro não discordarem.
             string condicaoReservada = $@"h.Tipo = 'E'
                 AND {TarefaSql.PassagemPelaElaboracao("h.EtapaId")}
-                AND NOT EXISTS (
-                    SELECT 1 FROM ProjetoTarefaHistorico hr
-                    WHERE hr.TarefaId = h.TarefaId AND hr.Tipo = 'I'
-                      AND (hr.DataHoraAcao < h.DataHoraAcao
-                           OR (hr.DataHoraAcao = h.DataHoraAcao AND hr.Id <= h.Id)))";
+                AND NOT {TarefaSql.ElaboracaoIniciadaAte("h")}";
             // ETP-22: vale para todos os eventos, e não só para o 'E'; a tela e MontagemDeItens leem daqui.
             string colunaElaboracao = $@",
                     CASE WHEN {TarefaSql.PassagemPelaElaboracao("h.EtapaId")} THEN 1 ELSE 0 END AS EhEtapaElaboracao";
@@ -881,14 +877,8 @@ namespace API.DB.DAOs
                     COALESCE(pt.DataCadastro, p.DataCadastro) AS TarefaDataCadastro,
                     -- A elaboração já tinha sido iniciada ATÉ este evento? É o que diz se, naquele
                     -- instante, a tarefa estava reservada. Vem do banco porque o filtro de período
-                    -- do relatório pode esconder o início anterior. O <= no desempate faz a própria
-                    -- linha de início contar como já iniciada.
-                    CASE WHEN EXISTS (
-                        SELECT 1 FROM ProjetoTarefaHistorico hi
-                        WHERE hi.TarefaId = h.TarefaId AND hi.Tipo = 'I'
-                          AND (hi.DataHoraAcao < h.DataHoraAcao
-                               OR (hi.DataHoraAcao = h.DataHoraAcao AND hi.Id <= h.Id))
-                    ) THEN 1 ELSE 0 END AS ElaboracaoJaIniciadaNoEvento,
+                    -- do relatório pode esconder o início anterior.
+                    CASE WHEN " + TarefaSql.ElaboracaoIniciadaAte("h") + @" THEN 1 ELSE 0 END AS ElaboracaoJaIniciadaNoEvento,
                     " + colaboradorEfetivoId + @" AS ResponsavelReservaId,
                     " + colaboradorEfetivoNome + @" AS ResponsavelReservaNome" + colunaElaboracao + colunasTempos + colunaDentroDoFiltro + colunaTarefaConcluida + @"
                 FROM ProjetoTarefaHistorico h
@@ -921,12 +911,7 @@ namespace API.DB.DAOs
                                COALESCE(pt.CadastradoPorColaboradorId, p.CadastradoPorColaboradorId) AS CadastradoPorColaboradorId,
                                colCad.Nome AS CadastradoPorNome,
                                COALESCE(pt.DataCadastro, p.DataCadastro) AS TarefaDataCadastro,
-                               CASE WHEN EXISTS (
-                                   SELECT 1 FROM ProjetoTarefaHistorico hi
-                                   WHERE hi.TarefaId = h.TarefaId AND hi.Tipo = 'I'
-                                     AND (hi.DataHoraAcao < h.DataHoraAcao
-                                          OR (hi.DataHoraAcao = h.DataHoraAcao AND hi.Id <= h.Id))
-                               ) THEN 1 ELSE 0 END AS ElaboracaoJaIniciadaNoEvento,
+                               CASE WHEN {TarefaSql.ElaboracaoIniciadaAte("h")} THEN 1 ELSE 0 END AS ElaboracaoJaIniciadaNoEvento,
                                {colaboradorEfetivoId} AS ResponsavelReservaId,
                                {colaboradorEfetivoNome} AS ResponsavelReservaNome{colunaElaboracao},
                                pt.TempoExecucaoValor, pt.TempoExecucaoUnidade,
@@ -1053,9 +1038,10 @@ namespace API.DB.DAOs
             cmd.CommandText = $@"
                 SELECT h.Id, h.TarefaId, h.Tipo, h.ColaboradorId, h.ColaboradorNome, h.EtapaId, h.EtapaNome, h.DataHoraAcao,
                        CASE WHEN {TarefaSql.PassagemPelaElaboracao("h.EtapaId")} THEN 1 ELSE 0 END AS EhEtapaElaboracao,
-                       MAX(CASE WHEN h.Tipo = 'I' THEN 1 ELSE 0 END) OVER (
+                       MAX(inicio.DaElaboracao) OVER (
                            PARTITION BY h.TarefaId ORDER BY h.DataHoraAcao, h.Id ROWS UNBOUNDED PRECEDING) AS JaIniciada
                 FROM ProjetoTarefaHistorico h
+                CROSS APPLY (SELECT CASE WHEN {TarefaSql.EhInicioDaElaboracao("h")} THEN 1 ELSE 0 END AS DaElaboracao) inicio
                 WHERE h.Tipo IN ('E', 'A', 'I')
                   AND h.TarefaId IN (SELECT CAST([value] AS int) FROM OPENJSON(@Ids));";
             cmd.Parameters.AddWithValue("@Ids", System.Text.Json.JsonSerializer.Serialize(tarefaIds));
