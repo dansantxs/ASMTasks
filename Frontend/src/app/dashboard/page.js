@@ -25,6 +25,7 @@ import {
   ArrowUpDown,
 } from 'lucide-react';
 import { getDashboard } from './api/dashboard';
+import { ORDENS_DAS_LISTAS, ORDEM_PADRAO, ordemDasListas } from './utils/ordemDasListas';
 import { usePreferenciaLocal } from '../../hooks/usePreferenciaLocal';
 import { useUsuarioAtual } from '../../hooks/useUsuarioAtual';
 import TourGuia from '../../components/TourGuia';
@@ -378,7 +379,7 @@ function ProjetosSemMovimentacao({ itens }) {
 
 function ColaboradoresOciosos({ itens }) {
   if (!itens || itens.length === 0) {
-    return <p className="text-sm text-gray-400">Todos os colaboradores têm tarefas atribuídas.</p>;
+    return <p className="text-sm text-gray-400">Todos os colaboradores têm tarefas em aberto.</p>;
   }
 
   return (
@@ -519,9 +520,10 @@ export default function DashboardPage() {
 
   const [filtroColaboradorId, setFiltroColaboradorId] = useState('');
   const [periodoId, setPeriodoId] = useState('mesAtual');
-  // Ordem das listas de tarefas, guardada no navegador de cada pessoa. O padrão é a de sempre
-  // (etapa e colaborador); a ordem é feita no servidor, que escolhe quais itens entram no limite.
-  const [ordemListas, setOrdemListas] = usePreferenciaLocal('asm_inicio_ordem', 'etapa');
+  // Ordem das listas de tarefas, guardada no navegador de cada pessoa (DSH-03). A ordem é feita no
+  // servidor, que escolhe quais itens entram no limite.
+  const [ordemGuardada, setOrdemListas] = usePreferenciaLocal('asm_inicio_ordem', ORDEM_PADRAO);
+  const ordemListas = ordemDasListas(ordemGuardada);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['dashboard', filtroColaboradorId, periodoId, ordemListas],
@@ -694,8 +696,9 @@ export default function DashboardPage() {
                 <SelectValue placeholder="Ordem" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="etapa">Etapa e colaborador</SelectItem>
-                <SelectItem value="recentes">Mais recentes primeiro</SelectItem>
+                {ORDENS_DAS_LISTAS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -972,7 +975,7 @@ export default function DashboardPage() {
             <div className="bg-white rounded-xl border p-5 shadow-sm">
               <RankingColaboradores
                 titulo="Tarefas Concluídas por Colaborador"
-                descricao="Tarefas que chegaram na etapa final no período, por quem estava com a etapa."
+                descricao="Tarefas concluídas no período, por quem elaborou."
                 itens={colaboradores.tarefasConcluidasPeriodo}
                 corBadge="bg-emerald-500"
               />
@@ -1035,7 +1038,7 @@ export default function DashboardPage() {
                   <UserX className="h-4 w-4 text-gray-500" />
                   Colaboradores sem Tarefas Atribuídas
                 </p>
-                <p className="text-xs text-gray-400 mb-3">Colaboradores ativos sem nenhuma tarefa em projeto ativo.</p>
+                <p className="text-xs text-gray-400 mb-3">Colaboradores ativos sem nenhuma tarefa em aberto em projeto ativo.</p>
                 <ColaboradoresOciosos itens={colaboradores.semTarefasAtribuidas} />
               </div>
             </div>

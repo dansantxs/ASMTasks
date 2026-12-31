@@ -1,6 +1,7 @@
 import { requisicaoApi } from '../../../api/http';
+import { ORDEM_PADRAO } from '../utils/ordemDasListas';
 
-export async function getDashboard(colaboradorId = null, periodo = 'mesAtual', ordem = 'etapa') {
+export async function getDashboard(colaboradorId = null, periodo = 'mesAtual', ordem = ORDEM_PADRAO) {
   const params = new URLSearchParams();
   if (colaboradorId) params.set('colaboradorId', String(colaboradorId));
   if (periodo) params.set('periodo', periodo);
