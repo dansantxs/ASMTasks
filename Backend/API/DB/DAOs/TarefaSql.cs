@@ -25,13 +25,32 @@ namespace API.DB.DAOs
                     END";
 
         /// <summary>
-        /// A elaboração já foi iniciada alguma vez (existe evento 'I' no histórico). É o que separa
+        /// ETP-09: o evento é um início da elaboração. Vale a etapa gravada no evento: o início na análise ou no teste
+        /// não conta. O início sem etapa gravada conta, para nenhuma tarefa voltar a Reservada por falta de dado.
+        /// <paramref name="aliasEvento"/> é o alias de ProjetoTarefaHistorico na consulta. Tem subconsulta: dentro de
+        /// uma agregação, passe por um CROSS APPLY.
+        /// </summary>
+        public static string EhInicioDaElaboracao(string aliasEvento) =>
+            $"{aliasEvento}.Tipo = 'I' AND ({aliasEvento}.EtapaId IS NULL OR {PassagemPelaElaboracao($"{aliasEvento}.EtapaId")})";
+
+        /// <summary>
+        /// ETP-09, COM-08: até este evento, a elaboração já tinha sido iniciada. Sem isso, a tarefa estava reservada
+        /// naquele instante. O &lt;= no desempate faz a própria linha de início contar como já iniciada.
+        /// </summary>
+        public static string ElaboracaoIniciadaAte(string aliasEvento) => $@"EXISTS (
+                        SELECT 1 FROM ProjetoTarefaHistorico hi
+                        WHERE hi.TarefaId = {aliasEvento}.TarefaId AND {EhInicioDaElaboracao("hi")}
+                          AND (hi.DataHoraAcao < {aliasEvento}.DataHoraAcao
+                               OR (hi.DataHoraAcao = {aliasEvento}.DataHoraAcao AND hi.Id <= {aliasEvento}.Id)))";
+
+        /// <summary>
+        /// A elaboração já foi iniciada alguma vez (EhInicioDaElaboracao). É o que separa
         /// "Reservado" (ninguém começou ainda) de "Em elaboração" — inclusive quando a tarefa volta
         /// do teste para a elaboração: ela já foi elaborada, então não volta a ser reservada.
         /// </summary>
         public static string ElaboracaoJaIniciada(string aliasTarefa) => $@"CASE WHEN EXISTS (
                         SELECT 1 FROM ProjetoTarefaHistorico hi
-                        WHERE hi.TarefaId = {aliasTarefa}.Id AND hi.Tipo = 'I'
+                        WHERE hi.TarefaId = {aliasTarefa}.Id AND {EhInicioDaElaboracao("hi")}
                     ) THEN 1 ELSE 0 END";
 
         /// <summary>

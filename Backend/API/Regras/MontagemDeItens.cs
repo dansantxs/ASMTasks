@@ -171,7 +171,7 @@ namespace API.Regras
             public TarefaHistoricoRelatorioResponse Entrada { get; } = entrada;
             public string Nome { get; } = entrada.EtapaNome ?? SemNome;
 
-            /// <summary>COM-08: entrou na elaboração antes de qualquer início.</summary>
+            /// <summary>COM-08: entrou na elaboração antes de qualquer início feito nela (ETP-09).</summary>
             public bool Reservada => Entrada.EhEtapaElaboracao && !Entrada.ElaboracaoJaIniciadaNoEvento;
             public DateTime? InicioDaElaboracao { get; set; }
             public TarefaHistoricoRelatorioResponse? ReservadaPor { get; set; }
