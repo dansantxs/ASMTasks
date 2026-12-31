@@ -29,6 +29,7 @@ de forma verificável: dá para dizer, olhando um caso concreto, se o sistema cu
 
 | Área | Arquivo | Prefixo | Situação |
 |---|---|---|---|
+| Início | [inicio.md](dominio/inicio.md) | `DSH` | parcial |
 | Relatório de Comissão | [comissao.md](dominio/comissao.md) | `COM` | escrita |
 | Etapas e fluxo do Kanban (Reservado, teste, Suporte) | [etapas-e-fluxo.md](dominio/etapas-e-fluxo.md) | `ETP` | escrita |
 | Relatórios de histórico | `relatorios-historico.md` | `HIS` | a escrever |

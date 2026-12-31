@@ -143,7 +143,7 @@ namespace API.Testes.Infra
                 .Select(p => $"{p.Key}={Uri.EscapeDataString(p.Value!.GetValue<string>())}"));
 
         /// <summary>A configuração "Exibição do nome do cliente" gravada como a tela de Configurações faz.</summary>
-        private static async Task GravarExibicaoAsync(HttpClient administrador, string exibicao, CancellationToken cancelamento)
+        internal static async Task GravarExibicaoAsync(HttpClient administrador, string exibicao, CancellationToken cancelamento)
         {
             const string rota = "/api/configuracoessistema";
             var configuracao = (await administrador.GetFromJsonAsync<JsonObject>(rota, cancelamento))!;

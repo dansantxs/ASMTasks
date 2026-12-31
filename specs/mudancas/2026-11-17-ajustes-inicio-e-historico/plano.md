@@ -2,6 +2,13 @@
 
 Spec: [spec.md](spec.md)
 
+> **Revisto e aprovado por Daniel em 2026-12-31**, depois do M03. O que muda em relação ao texto abaixo:
+> - dois PRs em vez de seis branches: Início (A, B, E, F) e Histórico de Tarefas (C, D);
+> - cada regra ganha teste automático (cenários M01-119 em diante), além da conferência na tela;
+> - texto do card do item B: "Tarefas concluídas no período, por quem elaborou.", porque desde o M03 a tarefa devolvida
+>   depois não conta (COM-22);
+> - as specs de domínio são `dominio/inicio.md` e `dominio/relatorios-historico.md`, parciais.
+
 ## Abordagem
 
 Seis branches independentes, todas a partir da `main`, uma por item, na ordem abaixo (da mais

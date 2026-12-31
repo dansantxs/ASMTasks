@@ -4,7 +4,8 @@ Atualizado a cada PR. Versão em produção: **1.14.0**.
 
 ## Em revisão
 
-- Regra COM-12 e datas dos Históricos (#58 e #56), branch `chore/58-56-regra-e-datas`; nada muda para quem usa.
+- Ajustes no Início (#14, itens A, B, E e F), branch `feat/14-inicio`. O outro PR da #14 é o do Histórico de Tarefas
+  (itens C e D).
 
 ## Marco atual
 
@@ -30,7 +31,7 @@ PRs #64 a #69.
 
 ## Fluxo antigo em andamento
 
-- Ajustes no Início e no Histórico (#14): spec aprovada, plano aguardando aprovação.
+- Ajustes no Início e no Histórico (#14): plano revisto e aprovado em 31/12, em dois PRs.
 
 ## Próxima versão (changelog acumulado)
 
@@ -48,3 +49,6 @@ A juntar na 1.15.0:
   "Testando:" (#71).
 - Comissão e Histórico de Atendimentos: o atendimento reaberto e concluído de novo em outro mês conta só no mês da
   última conclusão. Antes entrava nos dois, e o mês antigo creditava quem fez a conclusão nova (#59, #73).
+- Início: a tarefa concluída não aparece mais em Em Atraso; quem só tem tarefas concluídas aparece em Colaboradores sem
+  Tarefas Atribuídas; e as listas de tarefas podem ser ordenadas por Cliente, agora a ordem padrão, no lugar de Etapa e
+  colaborador, inclusive em Por Etapa (#14).

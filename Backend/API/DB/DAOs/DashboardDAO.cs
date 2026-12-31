@@ -55,10 +55,9 @@ namespace API.DB.DAOs
 
         private const string ProjetoAtivo = " AND pr.Ativo = 1 AND pr.Concluido = 0";
 
-        // Ordem das listas de tarefa: etapa na ordem do fluxo — Atendimento (sem etapa) primeiro,
+        // Desempate de "recentes": etapa na ordem do fluxo — Atendimento (sem etapa) primeiro,
         // Reservado antes do resto da elaboração e a etapa final por último, como no Kanban — e,
-        // dentro da etapa, colaborador ("Sem responsável" no fim). Serve para o ORDER BY da lista
-        // e para o ORDER BY do ROW_NUMBER(), que decide quais itens entram no limite dela.
+        // dentro da etapa, colaborador ("Sem responsável" no fim).
         private static readonly string OrdemEtapaColaborador = $@"
                     CASE WHEN e.Id IS NULL THEN 0 WHEN e.EhEtapaFinal = 1 THEN 2 ELSE 1 END,
                     e.Ordem,
@@ -67,16 +66,18 @@ namespace API.DB.DAOs
                     col.Nome,
                     t.Titulo";
 
-        // Ordem escolhida no Início (seletor guardado no navegador): "etapa" é a de cima;
-        // "recentes" põe o lançamento mais recente primeiro, com a de cima como desempate. Tem de
-        // ser no SQL, e não na tela, porque o ROW_NUMBER() decide quais tarefas entram no limite.
-        private string OrdemTarefaEtapaColaborador = OrdemEtapaColaborador;
+        // DSH-03: ordem escolhida no Início (seletor guardado no navegador). "recentes" põe o lançamento
+        // mais recente primeiro; qualquer outro valor, inclusive o antigo "etapa", é por cliente, pelo nome
+        // que a tela mostra. Tem de ser no SQL, e não na tela, porque o ROW_NUMBER() decide quais tarefas
+        // entram no limite.
+        private string OrdemDasTarefas = "";
 
-        private static string OrdemTarefas(string? ordem) =>
+        private static string OrdemTarefas(string? ordem, bool usarNomeFantasia) =>
             ordem == "recentes"
                 ? $@"
                     t.DataCadastro DESC,{OrdemEtapaColaborador}"
-                : OrdemEtapaColaborador;
+                : $@"
+                    {NomeClienteSql(usarNomeFantasia, "cli")}, t.DataCadastro DESC, t.Id";
 
         private const string ColunasAtendimento = @"
                     a.Id,
@@ -160,13 +161,13 @@ namespace API.DB.DAOs
             string? ordem = null)
         {
             await using var con = await dbContext.GetConnectionAsync();
-            OrdemTarefaEtapaColaborador = OrdemTarefas(ordem);
 
             bool filtrarPorColaborador = !ehAdministrador || filtroColaboradorId.HasValue;
             int idParaFiltro = (ehAdministrador && filtroColaboradorId.HasValue)
                 ? filtroColaboradorId.Value
                 : colaboradorIdLogado;
             bool usarNomeFantasia = exibicaoNomeCliente == "nomeFantasia";
+            OrdemDasTarefas = OrdemTarefas(ordem, usarNomeFantasia);
             bool visaoGlobal = EhVisaoGlobal(ehAdministrador, filtroColaboradorId);
 
             var resultado = new DashboardDTO { EhAdministrador = ehAdministrador, Periodo = periodo };
@@ -250,8 +251,8 @@ namespace API.DB.DAOs
 
         // Nome do cliente (alias c) já escolhido no SQL, para as listas que não passam por
         // MapearLinha. Mesma regra de lá: nome fantasia quando a configuração pede e ele existe.
-        private static string NomeClienteSql(bool usarNomeFantasia) =>
-            usarNomeFantasia ? "COALESCE(NULLIF(LTRIM(RTRIM(c.NomeFantasia)), ''), c.Nome)" : "c.Nome";
+        private static string NomeClienteSql(bool usarNomeFantasia, string cliente = "c") =>
+            usarNomeFantasia ? $"COALESCE(NULLIF(LTRIM(RTRIM({cliente}.NomeFantasia)), ''), {cliente}.Nome)" : $"{cliente}.Nome";
 
         private static bool TemColuna(SqlDataReader reader, string coluna)
         {
@@ -484,7 +485,7 @@ namespace API.DB.DAOs
                 {DeTarefa}
                 WHERE t.EtapaId IS NULL
                   {ProjetoAtivo}{filtro}
-                ORDER BY{OrdemTarefaEtapaColaborador}
+                ORDER BY{OrdemDasTarefas}
             ", usarNomeFantasia);
 
             if (visaoGlobal)
@@ -499,7 +500,7 @@ namespace API.DB.DAOs
                     WHERE t.ColaboradorResponsavelId IS NULL
                       AND t.EtapaId IS NOT NULL AND e.EhEtapaFinal = 0
                       {ProjetoAtivo}
-                    ORDER BY{OrdemTarefaEtapaColaborador}
+                    ORDER BY{OrdemDasTarefas}
                 ", usarNomeFantasia);
             }
 
@@ -516,11 +517,12 @@ namespace API.DB.DAOs
                     WHERE h.Tipo = 'E' AND h.DataHoraAcao >= @Inicio AND h.DataHoraAcao < @Fim
                 ) concluidas ON concluidas.TarefaId = t.Id
                 WHERE 1 = 1{filtro}
-                ORDER BY{OrdemTarefaEtapaColaborador}
+                ORDER BY{OrdemDasTarefas}
             ", usarNomeFantasia);
 
             // Em atraso na execução: minutos somados de elaboração (pares 'I' → próximo evento,
-            // mais o cronômetro aberto) acima do tempo previsto da tarefa.
+            // mais o cronômetro aberto) acima do tempo previsto da tarefa. DSH-01: a tarefa que está
+            // na etapa final não tem mais o que atrasar; o corte fica na CTE para valer no número e na lista.
             dto.ExecucaoEmAtraso = await LerIndicadorAsync(cmd, $@"
                 WITH ExecHistory AS (
                     SELECT h.TarefaId, h.DataHoraAcao, h.Tipo,
@@ -537,8 +539,10 @@ namespace API.DB.DAOs
                     SELECT tx.Id
                     FROM ProjetoTarefa tx
                     INNER JOIN Projeto prx ON prx.Id = tx.ProjetoId AND prx.Ativo = 1 AND prx.Concluido = 0
+                    LEFT JOIN Etapa etx ON etx.Id = tx.EtapaId
                     LEFT JOIN ExecMin em ON em.TarefaId = tx.Id
                     WHERE tx.TempoExecucaoValor IS NOT NULL
+                      AND COALESCE(etx.EhEtapaFinal, 0) = 0
                       AND COALESCE(em.MinExec, 0)
                           + CASE WHEN tx.DataHoraInicio IS NOT NULL THEN DATEDIFF(MINUTE, tx.DataHoraInicio, GETDATE()) ELSE 0 END
                           > CASE tx.TempoExecucaoUnidade
@@ -551,11 +555,11 @@ namespace API.DB.DAOs
                 {DeTarefa}
                 INNER JOIN Atrasadas atr ON atr.Id = t.Id
                 WHERE 1 = 1{filtro}
-                ORDER BY{OrdemTarefaEtapaColaborador}
+                ORDER BY{OrdemDasTarefas}
             ", usarNomeFantasia);
 
             // Em atraso no teste: só os minutos de elaboração que caem dentro de uma passagem
-            // pela etapa marcada como Etapa de Teste.
+            // pela etapa marcada como Etapa de Teste. DSH-01: sem as que estão na etapa final.
             dto.TesteEmAtraso = await LerIndicadorAsync(cmd, $@"
                 WITH StageIntervals AS (
                     SELECT h.TarefaId, h.DataHoraAcao AS StageStart,
@@ -590,8 +594,10 @@ namespace API.DB.DAOs
                     SELECT tx.Id
                     FROM ProjetoTarefa tx
                     INNER JOIN Projeto prx ON prx.Id = tx.ProjetoId AND prx.Ativo = 1 AND prx.Concluido = 0
+                    LEFT JOIN Etapa etx ON etx.Id = tx.EtapaId
                     LEFT JOIN TestMin tm ON tm.TarefaId = tx.Id
                     WHERE tx.TempoTesteValor IS NOT NULL
+                      AND COALESCE(etx.EhEtapaFinal, 0) = 0
                       AND COALESCE(tm.MinTeste, 0)
                           > CASE tx.TempoTesteUnidade
                                 WHEN 'D' THEN tx.TempoTesteValor * 1440
@@ -603,11 +609,12 @@ namespace API.DB.DAOs
                 {DeTarefa}
                 INNER JOIN Atrasadas atr ON atr.Id = t.Id
                 WHERE 1 = 1{filtro}
-                ORDER BY{OrdemTarefaEtapaColaborador}
+                ORDER BY{OrdemDasTarefas}
             ", usarNomeFantasia);
 
             // Por etapa, com a lista de cada faixa: uma consulta só, com o total por faixa
-            // (COUNT OVER PARTITION) e a lista cortada por faixa (ROW_NUMBER). A etapa de
+            // (COUNT OVER PARTITION) e a lista cortada por faixa (ROW_NUMBER), na ordem escolhida (DSH-03),
+            // que é numerada na consulta de dentro, onde estão as tabelas dela. A etapa de
             // elaboração vira duas faixas: Reservado (ainda não iniciada) e a própria etapa (já
             // começou) — ver TarefaSql.EhEtapaElaboracao. As demais etapas têm só a faixa 0.
             cmd.CommandText = $@"
@@ -616,13 +623,14 @@ namespace API.DB.DAOs
                         COUNT(*) OVER (PARTITION BY base.EtapaIdFaixa, r.Reservado) AS TotalGeral,
                         ROW_NUMBER() OVER (
                             PARTITION BY base.EtapaIdFaixa, r.Reservado
-                            ORDER BY CASE WHEN base.ColaboradorNome IS NULL THEN 1 ELSE 0 END, base.ColaboradorNome, base.Titulo
+                            ORDER BY base.PosicaoNaOrdem
                         ) AS Posicao
                     FROM (
                         SELECT{ColunasTarefa},
                             t.EtapaId AS EtapaIdFaixa,
                             e.Ordem AS EtapaOrdem,
                             e.EhEtapaFinal AS EtapaFinal,
+                            ROW_NUMBER() OVER (ORDER BY{OrdemDasTarefas}) AS PosicaoNaOrdem,
                             CASE WHEN {TarefaSql.EhEtapaElaboracao("e")} THEN 1 ELSE 0 END AS EtapaElaboracao
                         {DeTarefa}
                         WHERE t.EtapaId IS NOT NULL
@@ -682,7 +690,7 @@ namespace API.DB.DAOs
                         p.Cor AS PrioridadeCor,
                         p.Ordem AS PrioridadeOrdem,
                         COUNT(*) OVER (PARTITION BY p.Id) AS TotalGeral,
-                        ROW_NUMBER() OVER (PARTITION BY p.Id ORDER BY{OrdemTarefaEtapaColaborador}) AS Posicao
+                        ROW_NUMBER() OVER (PARTITION BY p.Id ORDER BY{OrdemDasTarefas}) AS Posicao
                     {DeTarefa}
                     INNER JOIN Prioridade p ON p.Id = t.PrioridadeId
                     WHERE COALESCE(e.EhEtapaFinal, 0) = 0
@@ -722,7 +730,7 @@ namespace API.DB.DAOs
                         SELECT{ColunasTarefa},
                             col.Id AS CargaColaboradorId,
                             COUNT(*) OVER (PARTITION BY col.Id) AS TotalGeral,
-                            ROW_NUMBER() OVER (PARTITION BY col.Id ORDER BY{OrdemTarefaEtapaColaborador}) AS Posicao
+                            ROW_NUMBER() OVER (PARTITION BY col.Id ORDER BY{OrdemDasTarefas}) AS Posicao
                         {DeTarefa}
                         WHERE t.ColaboradorResponsavelId IS NOT NULL
                           AND COALESCE(e.EhEtapaFinal, 0) = 0
@@ -843,7 +851,7 @@ namespace API.DB.DAOs
                         colRank.Id AS RankId,
                         colRank.Nome AS RankNome,
                         COUNT(*) OVER (PARTITION BY colRank.Id) AS TotalGeral,
-                        ROW_NUMBER() OVER (PARTITION BY colRank.Id ORDER BY{OrdemTarefaEtapaColaborador}) AS Posicao
+                        ROW_NUMBER() OVER (PARTITION BY colRank.Id ORDER BY{OrdemDasTarefas}) AS Posicao
                     {DeTarefa}
                     INNER JOIN OPENJSON(@Creditos)
                         WITH (TarefaId int '$.TarefaId', ColaboradorId int '$.ColaboradorId') credito ON credito.TarefaId = t.Id
@@ -863,7 +871,9 @@ namespace API.DB.DAOs
                       SELECT 1
                       FROM ProjetoTarefa t
                       INNER JOIN Projeto pr ON pr.Id = t.ProjetoId AND pr.Ativo = 1 AND pr.Concluido = 0
+                      LEFT JOIN Etapa e ON e.Id = t.EtapaId
                       WHERE t.ColaboradorResponsavelId = c.Id
+                        AND COALESCE(e.EhEtapaFinal, 0) = 0
                   )
                 ORDER BY c.Nome
             ";
